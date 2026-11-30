@@ -12,56 +12,9 @@
 
 ![通知中心界面](docs/screenshot-notifications.png)
 
-· 部署教程：[GITHUB_DEPLOY.md](GITHUB_DEPLOY.md) · 排错手册：[TROUBLESHOOTING.md](TROUBLESHOOTING.md) · Webhook 接入与演进建议：[WEBHOOK.md](docs/WEBHOOK.md) · 产品改进路线图：[ROADMAP.md](docs/ROADMAP.md) · **v2.2 升级说明：[V22_RELEASE.md](docs/V22_RELEASE.md)** · v2.1 升级说明：[V21_RELEASE.md](docs/V21_RELEASE.md) · v2.0 升级说明：[V20_RELEASE.md](docs/V20_RELEASE.md)
+· 部署教程：[GITHUB_DEPLOY.md](GITHUB_DEPLOY.md) · 排错手册：[TROUBLESHOOTING.md](TROUBLESHOOTING.md) · Webhook 接入：[WEBHOOK.md](docs/WEBHOOK.md) · 产品路线图：[ROADMAP.md](docs/ROADMAP.md) · **更新日志：[GitHub Releases](https://github.com/P4x1s/cloudflare-notify/releases)**
 
----
-
-## v2.2.0 升级摘要
-
-v2.2 增加主密钥本地保存、企微/钉钉/飞书三渠道测试入口，并完成一轮安全加固与全量测试。单文件部署方式与旧接口保持兼容。
-
-| 分类 | 新增能力 |
-| --- | --- |
-| 主密钥 | 管理主密钥可勾选「记住」保存到本机浏览器，刷新自动回填；一键清除；不进 URL、不进日志、不随导出下载 |
-| 渠道测试 | 「发送测试通知」区新增钉钉、飞书测试按钮，三者统一走 `/api/test-channel`，按各自配置状态启用 |
-| 安全 | 管理端点禁止从 URL query 取主密钥；渠道测试补齐限流、可选 HMAC 签名与审计；飞书路径式 Webhook 脱敏 |
-| 验证 | 18 套测试脚本全部通过，其中 v2.2 专项 51 项后端 + 29 项界面交互；修复 1 个真实脱敏漏洞 |
-
-完整变更见 [docs/V22_RELEASE.md](docs/V22_RELEASE.md)。升级后 `/api/status` 的 `version` 返回 `2.2.0`。
-
----
-
-## v2.1.0 升级摘要
-
-v2.1 补齐路线图剩余项：代码高亮、品牌化登录页、消息导出、双语界面、统计看板、内嵌 API 文档与多租户准备。单文件部署方式不变，旧接口保持兼容。
-
-| 分类 | 新增能力 |
-| --- | --- |
-| 体验 | U4 代码高亮 / 行号 / 长代码折叠 / 密钥脱敏复制；E7 品牌化登录页（错误提示在输入框下方、公开模式提示、首页与文档入口） |
-| 数据 | L1 消息导出（JSON / CSV / Markdown，CSV 带 BOM 与公式注入防护）；L4 统计看板（近 14 天趋势、来源分布、渠道成功率） |
-| 国际化 | L3 中英文界面切换，偏好持久化，覆盖导航、区块、按钮、提示与登录页 |
-| 开放 API | L5 服务端内嵌 `/docs` 文档页与 `/openapi.json`（OpenAPI 3.0） |
-| 多租户 | L6 租户注册表、KV 前缀隔离、租户级密钥替换、每日配额、停用/注销；默认租户行为与旧版完全一致 |
-| 验证 | 16 套测试脚本全部通过，其中 v2.1 专项 51 项后端 + 28 项界面交互 |
-
-完整变更见 [docs/V21_RELEASE.md](docs/V21_RELEASE.md)。升级后 `/api/status` 的 `version` 返回 `2.1.0`。
-
----
-
-## v2.0.0 升级摘要
-
-v2.0 是一次面向「可交付给团队使用」的完整升级，单文件部署方式不变，旧接口保持兼容。
-
-| 分类 | 新增能力 |
-| --- | --- |
-| 渠道 | 统一渠道抽象层；企业微信 / 钉钉 / 飞书并行推送，面板可配置、可测试，逐渠道投递状态 |
-| 消息 | 单条删除、批量来源过滤、全文搜索、按天分组、重新推送、消息 90 天自动过期 |
-| 规则 | 通知模板、静默时段（只落库不外发）、幂等键（24 小时） |
-| 安全 | 发送限流（IP + 密钥双维度）、可选入站 HMAC 签名、Webhook 公网 HTTPS + 内网地址拦截、请求体 256KB 上限、审计日志 |
-| 界面 | 移动端深度适配、底部操作栏、手动深浅色主题、常驻服务状态组件、自定义确认弹窗、变量预览、自适应轮询 |
-| 容量 | 轮询从固定 5 秒改为 5→15→30 秒自适应，显著降低 KV 读次数 |
-
-完整变更、配置项与验证结果见 [docs/V20_RELEASE.md](docs/V20_RELEASE.md)。升级后 `/api/status` 的 `version` 返回 `2.0.0`。
+> 本 README 只描述项目**当前**的能力、原理、用法与部署方式。每个版本新增了什么、修了什么、测了什么，统一写在 [GitHub Releases](https://github.com/P4x1s/cloudflare-notify/releases) 的对应版本说明里。
 
 ---
 
@@ -71,27 +24,27 @@ v2.0 是一次面向「可交付给团队使用」的完整升级，单文件部
 | --- | --- |
 | URL 发消息 | `GET /send?token=...&title=...&content=...`，浏览器、curl、快捷指令、Webhook 都能用 |
 | API 发消息 | `POST /api/send`，支持 JSON 与表单，另接受 `text` / `desp` 等别名字段方便各类脚本接入 |
-| 即时查看 | Web 页面自动轮询，无需手动刷新；v2.0 起空闲时逐步从 5 秒降到 15/30 秒 |
+| 即时查看 | Web 页面自动轮询，无需手动刷新；空闲时逐步从 5 秒降到 15/30 秒 |
 | 通知折叠 | 折叠时显示**标题 + 内容摘要**（两行），不用展开也能读到正文；点击展开看全文，支持全部展开/折叠 |
 | **富文本通知** | 推送正文支持有限 HTML 渲染（加粗/链接/换行/列表/代码块/引用/标题），服务端白名单消毒防 XSS；纯文本消息保留原始换行，展示风格统一 |
-| **RouterHook 全兼容（v1.8）** | 专用接口 `/api/routerhook/{event}` 完整支持手动/定时/重拨/新设备上线与全部虚拟传感器；中文摘要 + 完整原始 JSON；高频传感器经 Durable Object 按设备独立聚合（固定 60 秒窗口），企业微信只收汇总消息不刷屏。详见 [docs/ROUTERHOOK.md](docs/ROUTERHOOK.md) |
+| **RouterHook 全兼容** | 专用接口 `/api/routerhook/{event}` 完整支持手动/定时/重拨/新设备上线与全部虚拟传感器；中文摘要 + 完整原始 JSON；高频传感器经 Durable Object 按设备独立聚合（固定 60 秒窗口），企业微信只收汇总消息不刷屏。详见 [docs/ROUTERHOOK.md](docs/ROUTERHOOK.md) |
 | 统一面板布局 | 整页一个外框，内部用发丝线分区，不再是四张各自浮起的卡片 |
-| **工具区细节优化（v1.9.2）** | 「推送接入 / 密钥轮换 / 测试通知」三模块统一卡片头、徽标与行内状态提示；9 种接入方式改为对齐网格，方糖专用地址只在对应标签下出现；页内发送改走 `X-Token` Header，成功/失败明确区分企微送达状态 |
+| **工具区细节优化** | 「推送接入 / 密钥轮换 / 测试通知」三模块统一卡片头、徽标与行内状态提示；9 种接入方式改为对齐网格，方糖专用地址只在对应标签下出现；页内发送改走 `X-Token` Header，成功/失败明确区分企微送达状态 |
 | 密钥分层与轮换 | `SEND_TOKEN` 为管理主密钥（只用于后台轮换），另有可一键随机生成的**轮换推送密钥**填给软件；换后旧密钥立即失效 |
 | 三种安全传参 | 密钥可放 Header（`X-Token` / `Authorization: Bearer`）、POST body 或 URL，避免密钥进入 URL 历史与日志 |
 | 双密钥 | `SEND_TOKEN` 控制发送/管理，`READ_TOKEN` 控制查看/清空；留空即公开 |
 | **服务端鉴权页面** | 配置 `READ_TOKEN` 后，未验证的请求**只会拿到最小登录页**——里面根本没有推送地址与密钥 DOM，删掉任何遮罩也看不到 |
 | **HttpOnly 会话 Cookie** | 验证通过签发 HMAC 签名的会话 Cookie（7 天），密钥不落 localStorage，JS/XSS 都读不到；改 `READ_TOKEN` 会让旧会话立即失效 |
 | **Turnstile 人机验证** | 可选开启（默认关闭）。登录接口增加 Cloudflare Turnstile 挑战，**服务端 Siteverify 校验**（不信任前端 token），防暴力破解与脚本自动化 |
-| **变量模板（v1.9）** | 正文/标题支持 `{date}` `{time}` `{source}` 等内置变量与自定义 `v.名称`，服务端落库前单次替换；CI、定时任务可让标题/正文自动带时间与来源。详见 [3.2.1](#321-变量模板动态内容-v19) |
-| **投递可观测 + 失败告警（v1.9.1）** | 最近 30 条企微投递结果（时间/成败/耗时/脱敏错误）存单 KV key，`/api/status` 的 `diagnostics.delivery` 可看最后成功时间、连续失败数；连续失败 3 次自动向通知中心写系统告警（防环、10 分钟静默窗口）；错误一律脱敏，不泄露 Webhook key。详见 [docs/WEBHOOK.md](docs/WEBHOOK.md) |
+| **变量模板** | 正文/标题支持 `{date}` `{time}` `{source}` 等内置变量与自定义 `v.名称`，服务端落库前单次替换；CI、定时任务可让标题/正文自动带时间与来源。详见 [3.2.1](#321-变量模板动态内容) |
+| **投递可观测 + 失败告警** | 最近 30 条企微投递结果（时间/成败/耗时/脱敏错误）存单 KV key，`/api/status` 的 `diagnostics.delivery` 可看最后成功时间、连续失败数；连续失败 3 次自动向通知中心写系统告警（防环、10 分钟静默窗口）；错误一律脱敏，不泄露 Webhook key。详见 [docs/WEBHOOK.md](docs/WEBHOOK.md) |
 | 自定义域名 | Cloudflare 控制台一键绑定，自动签发证书 |
 | 安全响应头 | 已设 CSP、nosniff、Referrer-Policy、X-Frame-Options、Permissions-Policy；CORS 默认收紧为同源 |
-| **多渠道（v2.0）** | 企业微信 / 钉钉 / 飞书统一抽象层，面板配置 Webhook、启停与测试；各渠道并行发送、独立记账，返回 `channels` 数组；Webhook 强制 HTTPS 且拒绝内网地址 |
-| **消息管理（v2.0）** | 单条删除、重新推送、关键词搜索、来源过滤、按天分组；消息默认 90 天自动过期，避免免费版 KV 存储被长期累积占满 |
-| **规则与模板（v2.0）** | 命名模板 + 变量预览；静默时段内消息仍落库但不外发；`X-Idempotency-Key` 支持 24 小时幂等，避免上游重试刷屏 |
-| **安全加固（v2.0）** | IP/密钥双维度限流、可选 HMAC 入站签名、256KB 请求体上限、操作审计日志；写操作需要管理主密钥或已启用的查看验证 |
-| **界面与容量（v2.0）** | 移动端底部操作栏、手动深浅色主题、服务状态组件、自定义确认弹窗；轮询按空闲程度降到 15/30 秒，减少 KV 读取 |
+| **多渠道** | 企业微信 / 钉钉 / 飞书统一抽象层，面板配置 Webhook、启停与测试；各渠道并行发送、独立记账，返回 `channels` 数组；Webhook 强制 HTTPS 且拒绝内网地址 |
+| **消息管理** | 单条删除、重新推送、关键词搜索、来源过滤、按天分组；消息默认 90 天自动过期，避免免费版 KV 存储被长期累积占满 |
+| **规则与模板** | 命名模板 + 变量预览；静默时段内消息仍落库但不外发；`X-Idempotency-Key` 支持 24 小时幂等，避免上游重试刷屏 |
+| **安全加固** | IP/密钥双维度限流、可选 HMAC 入站签名、256KB 请求体上限、操作审计日志；写操作需要管理主密钥或已启用的查看验证 |
+| **界面与容量** | 移动端底部操作栏、手动深浅色主题、服务状态组件、自定义确认弹窗；轮询按空闲程度降到 15/30 秒，减少 KV 读取 |
 
 ---
 
@@ -130,9 +83,9 @@ cloudflare-notify/
 │   └── ui.html          # 通知查看页面（内嵌进 Worker，无外部静态资源）
 ├── examples/            # 通用发送脚本（Python，零依赖）
 │   ├── notify.py            # 通用发送示例
-│   └── routerhook-test.sh   # RouterHook 接入一键自测脚本（v1.8）
+│   └── routerhook-test.sh   # RouterHook 接入一键自测脚本
 ├── docs/                # 界面截图 + RouterHook 接入教程
-│   ├── ROUTERHOOK.md                  # ★ RouterHook 完整中文接入教程（v1.8）
+│   ├── ROUTERHOOK.md                  # ★ RouterHook 完整中文接入教程
 │   ├── screenshot-notifications.png   # 通知中心（折叠态）
 │   ├── screenshot-expanded.png        # 单条展开（完整正文）
 │   └── screenshot-login.png           # 未鉴权时的独立登录页
@@ -145,7 +98,7 @@ cloudflare-notify/
 └── README.md
 ```
 
-设计取舍：把 UI 作为文本导入内嵌到 Worker 中，核心服务只有 **一个 Worker + 一个 KV**，没有 Pages 项目、没有构建步骤、没有数据库，部署与迁移成本最低。v1.8 起为 RouterHook 传感器聚合额外增加 **一个 Durable Object 绑定**（`ROUTERHOOK_SENSOR`）；不接 RouterHook 的话，即使不配该绑定也能正常使用原有全部功能（传感器会降级为逐条通知）。
+设计取舍：把 UI 作为文本导入内嵌到 Worker 中，核心服务只有 **一个 Worker + 一个 KV**，没有 Pages 项目、没有构建步骤、没有数据库，部署与迁移成本最低。为 RouterHook 传感器聚合额外增加 **一个 Durable Object 绑定**（`ROUTERHOOK_SENSOR`）；不接 RouterHook 的话，即使不配该绑定也能正常使用原有全部功能（传感器会降级为逐条通知）。
 
 > **RouterHook 接入请以单文件 `worker.js` 为准**（`src/` 是历史参考实现，功能滞后，不参与部署）。完整教程见 [docs/ROUTERHOOK.md](docs/ROUTERHOOK.md)。
 
@@ -173,18 +126,18 @@ cloudflare-notify/
 | `GET` | `/api/messages?limit=50&version=...` | `READ_TOKEN` 或会话 Cookie | 获取通知列表；带 `version` 且无变化时只返回 `unchanged` |
 | `GET` | `/api/count` | `READ_TOKEN` 或会话 Cookie | 通知总数 |
 | `POST` | `/api/clear` | `READ_TOKEN` 或会话 Cookie | 清空全部通知 |
-| `POST` | `/api/routerhook/{event}?device=<设备>` | 轮换密钥或 SEND_TOKEN | **RouterHook 专用接收接口**（v1.8）。`event` 支持 `manuINFO`/`cronINFO`/`ifUP`/`newDHCP`/`rh_*` 传感器及未知事件；响应体含 `success` 供路由器判定。详见 [docs/ROUTERHOOK.md](docs/ROUTERHOOK.md) |
+| `POST` | `/api/routerhook/{event}?device=<设备>` | 轮换密钥或 SEND_TOKEN | **RouterHook 专用接收接口**。`event` 支持 `manuINFO`/`cronINFO`/`ifUP`/`newDHCP`/`rh_*` 传感器及未知事件；响应体含 `success` 供路由器判定。详见 [docs/ROUTERHOOK.md](docs/ROUTERHOOK.md) |
 
-> **会话 Cookie 机制（v1.4.0）**：配置 `READ_TOKEN` 后，页面访问与只读 API 需要凭据。登录流程是
+> **会话 Cookie 机制**：配置 `READ_TOKEN` 后，页面访问与只读 API 需要凭据。登录流程是
 > `POST /api/login {"token":"<READ_TOKEN>"}` → 服务端校验通过后下发 `Set-Cookie: cfn_session=...`
 > （HMAC-SHA256 签名、HttpOnly、SameSite=Strict、7 天有效）。后续请求浏览器自动带上该 Cookie。
 >
-> - 会话 Cookie **不写进 localStorage**，JS 读不到，XSS 也偷不走；v2.2 起「记住主密钥」是用户显式选择，勾选后才把 `SEND_TOKEN` 存入本机 `localStorage`，可随时一键清除；
+> - 会话 Cookie **不写进 localStorage**，JS 读不到，XSS 也偷不走；「记住主密钥」是用户显式选择，勾选后才把 `SEND_TOKEN` 存入本机 `localStorage`，可随时一键清除；
 > - Cookie 签名用的是 `READ_TOKEN` 本身，所以**改了 `READ_TOKEN`，所有旧会话立刻失效**；
 > - 直接访问 `/?token=<READ_TOKEN>` 也能进入：服务端会换发 Cookie 并 **302 到不带 token 的干净地址**，避免密钥留在浏览器历史里。
 >
-> **Turnstile 人机验证（v1.5.0，可选）**：启用后 `/api/login` 还需携带 `turnstileToken`（前端组件产出，服务端 Siteverify 校验）。
-> 校验顺序是「先 Turnstile → 再比对 `READ_TOKEN`」，无法绕过；人机验证失败返回 **403**、密钥错误返回 **401**，均**不透露具体错误码**。详见 [4.3](#43-turnstile-人机验证可选v150-起)。
+> **Turnstile 人机验证（可选）**：启用后 `/api/login` 还需携带 `turnstileToken`（前端组件产出，服务端 Siteverify 校验）。
+> 校验顺序是「先 Turnstile → 再比对 `READ_TOKEN`」，无法绕过；人机验证失败返回 **403**、密钥错误返回 **401**，均**不透露具体错误码**。详见 [4.3](#43-turnstile-人机验证可选)。
 
 | `OPTIONS` | 任意 | 无 | CORS 预检 |
 
@@ -244,7 +197,7 @@ POST body 的 token 字段     ← 推荐：同上
 
 **失败响应**：HTTP 401 `{"ok":false,"error":"invalid token"}`；HTTP 400 表示标题和内容都为空。
 
-### 3.2.1 变量模板（动态内容，v1.9+）
+### 3.2.1 变量模板（动态内容）
 
 在 `title` / `content` 里写 `{名称}` 占位符，服务端在落库前自动替换。三种发送方式（URL 直发、JSON API、兼容端点）都支持。
 
@@ -268,7 +221,7 @@ GET https://你的域名/send?token=<密钥>&title={title}&content={time}&source
 | `{weekday}` | 中文星期 | `星期四` |
 | `{uuid}` | 随机 UUID | `9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d` |
 | `{random}` | 8 位随机串 | `a3f9k2lm` |
-| `{version}` | 服务版本号 | `2.2.0` |
+| `{version}` | 服务版本号 | `2.x.x`（当前部署版本） |
 | `{source}` | 当前消息来源字段 | `ci` |
 
 **自定义变量**（调用方传值，替换同名占位符；**优先于内置变量**）
@@ -302,7 +255,7 @@ curl -X POST "https://你的域名/api/send" -H "X-Token: <密钥>" \
 
 ### 3.3 密钥分层、轮换与安全加固
 
-系统采用两级密钥，职责分离（自 v1.3）：
+系统采用两级密钥，职责分离：
 
 | 密钥 | 存放位置 | 用途 | 能否轮换 |
 | --- | --- | --- | --- |
@@ -337,7 +290,7 @@ curl "https://你的域名/api/key/current" -H "X-Token: <SEND_TOKEN>"
 
 > 仍有边界需要说明：只要软件只能填 URL（如旧式推送端点），key 就必然出现在那一条 URL 里，无法做到"密钥完全不进 URL"。能做的上限是「用可随时作废的轮换密钥 + 定期轮换」，把泄露窗口压到最小；签名/HMAC 这类防重放机制对只支持填 URL 的软件无能为力，故本项目未引入。
 
-**平台侧纵深防御（v1.3.1 起，无需配置，已内置）**：
+**平台侧纵深防御（无需配置，已内置）**：
 
 | 措施 | 作用 |
 | --- | --- |
@@ -350,11 +303,11 @@ curl "https://你的域名/api/key/current" -H "X-Token: <SEND_TOKEN>"
 | 错误脱敏 | 内部异常只写 console、对客户端返回通用错误；`/api/status` 同样需要鉴权，不回传底层异常原文 |
 | 输出转义 | 所有通知字段经 HTML 实体转义后渲染，折叠交互用事件委托而非内联 `onclick` |
 
-**v1.4.0 新增的访问控制加固**：
+**访问控制加固**：
 
 | 措施 | 作用 |
 | --- | --- |
-| **服务端鉴权下发页面** | 配置 `READ_TOKEN` 后，未验证的请求**只返回最小登录页**。推送地址、密钥、通知列表这些 DOM 在未鉴权响应里**根本不存在**——用开发者工具删掉任何遮罩 div 也拿不到（v1.3 的遮罩只是纯前端显示，删掉即可见，属于真实漏洞） |
+| **服务端鉴权下发页面** | 配置 `READ_TOKEN` 后，未验证的请求**只返回最小登录页**。推送地址、密钥、通知列表这些 DOM 在未鉴权响应里**根本不存在**——用开发者工具删掉任何遮罩 div 也拿不到（纯前端遮罩删掉即可见，属于真实漏洞，已弃用） |
 | **HttpOnly 会话 Cookie** | 验证通过签发 HMAC-SHA256 签名的 `cfn_session` Cookie（HttpOnly / SameSite=Strict / 7 天）。密钥不落 localStorage，JS 与 XSS 都读不到 |
 | **签名可失效** | 会话签名密钥就是 `READ_TOKEN`，改 `READ_TOKEN` 等于一键踢掉所有旧会话 |
 | **常量时间比较** | 密钥比对用 `timingSafeEqual`，避免时序侧信道逐字节猜密钥 |
@@ -398,7 +351,7 @@ GET /api/messages?limit=50&version=<上次响应中的 version>   # 增量检查
 `limit` 取值 1–200，默认 50。`timestamp` 为毫秒级 Unix 时间戳。
 当客户端传入的 `version` 与服务端一致时，响应为 `{"ok":true,"unchanged":true,"version":"..."}`，Worker **不会读取全量列表**，这是控制免费额度的关键机制。
 
-**v1.7 起每条消息附加三个渲染字段**（原字段原样保留，旧客户端不受影响）：
+每条消息附加三个渲染字段（原字段原样保留，旧客户端不受影响）：
 
 | 字段 | 说明 |
 | --- | --- |
@@ -406,7 +359,7 @@ GET /api/messages?limit=50&version=<上次响应中的 version>   # 增量检查
 | `contentHtml` | 服务端白名单消毒后的 HTML，可直接 `innerHTML`；等价于 `content` 的安全渲染版 |
 | `previewText` | 剥离标签后的纯文本摘要（块级标签转换行，压缩连续空行，最长 220 字） |
 
-### 3.5 富文本消息（v1.7.0 起）
+### 3.5 富文本消息
 
 推送 `content` 支持有限的 HTML 渲染，网页通知会按格式展示：
 
@@ -414,7 +367,7 @@ GET /api/messages?limit=50&version=<上次响应中的 version>   # 增量检查
 curl -X POST "https://<你的域名>/send" \
   -H "X-Token: <轮换密钥>" \
   -d "title=部署完成" \
-  -d "content=<b>构建成功</b>：v1.7.0 已发布到 <a href=\"https://example.com\">生产环境</a>。<br>耗时 <code>42s</code>"
+  -d "content=<b>构建成功</b>：已发布到 <a href=\"https://example.com\">生产环境</a>。<br>耗时 <code>42s</code>"
 ```
 
 **支持的标签（白名单）**：`b strong i em u s del ins mark small sub sup`（行内强调）、`code pre`（代码）、`br hr`（换行/分隔线）、`p div span blockquote`（块级）、`h1–h6`（标题）、`ul ol li`（列表）、`a`（链接）。
@@ -430,7 +383,7 @@ curl -X POST "https://<你的域名>/send" \
 
 **企业微信推送**：正文自动做 HTML→markdown 转换（加粗/斜体/行内代码/链接/换行保留语义，其余标签剥离），群里不会出现 `<b>xxx</b>` 这类字面标签。
 
-### 3.4 KV 数据格式
+### 3.6 KV 数据格式
 
 每条消息一个 KV 对象：
 
@@ -486,7 +439,7 @@ npx wrangler secret put SEND_TOKEN
 npx wrangler secret put READ_TOKEN
 ```
 
-### 4.3 Turnstile 人机验证（可选，v1.5.0 起）
+### 4.3 Turnstile 人机验证（可选）
 
 给登录接口 `/api/login` 加一层 Cloudflare Turnstile 挑战，防暴力破解和脚本自动化。
 
