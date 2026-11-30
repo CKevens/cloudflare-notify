@@ -2,7 +2,7 @@
 
 本项目默认采用 **PolyForm Noncommercial License 1.0.0**（见仓库根目录 [LICENSE](LICENSE)）。个人及非营利用途免费；公司、团体及任何商业用途，须事先取得版权方的书面商业授权。
 
-联系方式：<issues，https://github.com/P4x1s/cloudflare-notify/issues
+联系方式：（[issues](https://github.com/P4x1s/cloudflare-notify/issues))
 
 ## 一、商业授权默认条款
 
