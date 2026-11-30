@@ -5345,6 +5345,13 @@ const OPENAPI_SPEC = {
     '/api/test-wecom': {
       post: apiOp('测试企业微信连通性（旧别名，等同 /api/test-channel?id=wecom）', [H_TENANT]),
     },
+    '/api/reach': {
+      get: apiOp('读取手机直达目标（密钥脱敏）', []),
+      put: apiOp('保存手机直达目标（管理主密钥；支持 Bark/PushDeer/Telegram/企业微信应用/自定义 Webhook）', []),
+    },
+    '/api/reach/test': {
+      post: apiOp('测试单个直达目标（管理主密钥；限流 + 可选签名 + 审计）', []),
+    },
     '/api/templates': {
       get: apiOp('读取通知模板', [H_TENANT]),
       put: apiOp('保存通知模板（管理主密钥）', [H_TENANT]),

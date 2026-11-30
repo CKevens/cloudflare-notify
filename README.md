@@ -1,4 +1,4 @@
-# Cloudflare Notify
+# Cloudflare Notify 通知中心
 
 > 我把它定为个人 / 非营利用途免费（PolyForm Noncommercial 1.0.0）；商用授权见 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)。
 
