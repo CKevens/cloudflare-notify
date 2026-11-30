@@ -275,10 +275,10 @@ section('8. 版本与接口一致性');
 {
   const { env } = makeEnv();
   const status = await call('/api/status', {}, env, reader());
-  ok('服务版本为 2.2.0', status.body.version === '2.2.0', status.body.version);
+  ok('服务版本 >= 2.2.0', /^\d+\.\d+\.\d+$/.test(status.body.version) && status.body.version >= '2.2.0', status.body.version);
   ok('features 含三渠道测试能力', status.body.features.includes('test-channels'));
   const spec = await call('/openapi.json', {}, env);
-  ok('OpenAPI 版本一致', spec.body.info.version === '2.2.0', spec.body.info.version);
+  ok('OpenAPI 版本与服务一致', spec.body.info.version === status.body.version, spec.body.info.version);
   ok('OpenAPI 覆盖新增测试端点', Boolean(spec.body.paths['/api/test-channel'] && spec.body.paths['/api/test-wecom']));
   const session = await call('/api/login', {
     method: 'POST', body: JSON.stringify({ token: READ }),
@@ -290,8 +290,8 @@ section('8. 版本与接口一致性');
   const fs = await import('node:fs');
   const src = fs.readFileSync('./src/index.js', 'utf8');
   const pkg = JSON.parse(fs.readFileSync('./package.json', 'utf8'));
-  ok('src/index.js 版本一致', src.includes("const VERSION = '2.2.0'"));
-  ok('package.json 版本一致', pkg.version === '2.2.0', pkg.version);
+  ok('src/index.js 版本一致', src.includes("const VERSION = '" + status.body.version + "'"));
+  ok('package.json 版本一致', pkg.version === status.body.version, pkg.version);
 }
 
 globalThis.fetch = realFetch;

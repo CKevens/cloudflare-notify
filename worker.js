@@ -474,6 +474,47 @@ const UI_CSS = `
   .channel-state { font-size:10px; color:var(--muted); }
   .channel-state.on { color:var(--ok); }
 
+  /* ---------- v2.3：版本切换（个人版 / 团队版）+ 直达目标 ---------- */
+  .edition-toggle {
+    display:inline-flex; align-items:center; gap:6px; padding:3px 5px 3px 9px;
+    border:var(--line); border-radius:999px; font-size:11px; color:var(--muted); cursor:pointer;
+    user-select:none; white-space:nowrap;
+  }
+  .edition-toggle .et-name { font-weight:600; color:var(--text); }
+  .edition-toggle .et-track {
+    position:relative; width:30px; height:16px; border-radius:999px;
+    background:var(--border); transition:background .2s; flex:none;
+  }
+  .edition-toggle .et-track::after {
+    content:''; position:absolute; left:2px; top:2px; width:12px; height:12px;
+    border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 2px rgba(0,0,0,.25);
+  }
+  .edition-toggle input { position:absolute; opacity:0; width:0; height:0; }
+  .edition-toggle input:checked + .et-track { background:var(--primary); }
+  .edition-toggle input:checked + .et-track::after { transform:translateX(14px); }
+  .team-only { display:none !important; }
+  body.team-mode .team-only { display:flex !important; }
+  body.team-mode .team-only.section { display:block !important; }
+  body.team-mode .personal-only { display:none !important; }
+  .reach-type-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:6px; margin:8px 0 12px; }
+  .reach-type-btn {
+    font-size:11px; padding:8px 4px; border:var(--line); border-radius:9px;
+    background:var(--bg); color:var(--muted); cursor:pointer; text-align:center;
+  }
+  .reach-type-btn.active { color:#fff; background:var(--primary); border-color:var(--primary); }
+  .reach-fields { display:none; }
+  .reach-fields.active { display:block; }
+  .reach-card .reach-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .reach-card .reach-tag { font-size:10px; color:var(--primary); border:var(--line); border-radius:999px; padding:1px 7px; }
+  .member-row {
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    border:var(--line); border-radius:9px; padding:9px 11px; margin-bottom:7px; font-size:12px;
+  }
+  .member-row .m-id { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; color:var(--muted); }
+  .member-row .m-quota { font-size:11px; color:var(--muted); }
+  .member-form { border:var(--line); border-radius:10px; padding:12px; background:var(--bg); margin-bottom:10px; }
+  .member-form .row { margin-top:10px; }
+
   /* ---------- v2.0：消息搜索/过滤/操作 ---------- */
   .search-box { position:relative; flex:1 1 220px; min-width:160px; }
   .search-box input { font-size:12px; padding:7px 10px 7px 28px; }
@@ -641,6 +682,19 @@ const I18N_JS = `
       'stats.channels': '渠道投递', 'stats.rate': '成功率', 'stats.sample': '基于最近 {n} 条统计',
       'login.title': '访问验证', 'login.lead': '该通知服务已开启查看验证。请输入查看密钥（READ_TOKEN）以查看通知与接入地址。',
       'login.token': '查看密钥', 'login.enter': '进入通知中心', 'login.err': '验证失败',
+      'nav.reach': '直达', 'nav.team': '团队',
+      'edition.personal': '个人版', 'edition.team': '团队版',
+      'sec.reach': '手机直达', 'sec.team': '团队成员',
+      'badge.reach': '读取中', 'badge.team': '成员 0',
+      'note.reach': '把通知直接推到你的手机：Bark / PushDeer / Telegram / 企业微信应用。密钥只存你自己的 KV，面板自动脱敏。',
+      'note.team': '团队版可添加成员、分配独立密钥与每日配额。成员数据与个人版隔离；关闭开关即回到个人版。',
+      'label.reachType': '推送方式', 'label.reachName': '备注名称',
+      'btn.addReach': '添加直达', 'btn.saveReach': '保存直达配置', 'btn.testReach': '测试',
+      'btn.addMember': '添加成员', 'btn.saveMember': '保存成员',
+      'toast.reachSaved': '直达配置已保存', 'toast.reachAdded': '已添加，记得点保存',
+      'toast.teamSaved': '成员已保存',
+      'empty.reach': '尚未配置直达目标。选一种推送方式，填入密钥即可添加。',
+      'empty.team': '还没有团队成员。添加一个成员，为其生成独立密钥与配额。',
       'toast.refreshed': '已刷新', 'toast.copied': '已复制', 'toast.exported': '已生成导出文件'
     },
     en: {
@@ -679,6 +733,19 @@ const I18N_JS = `
       'stats.channels': 'Delivery', 'stats.rate': 'Success rate', 'stats.sample': 'Based on the latest {n} messages',
       'login.title': 'Access verification', 'login.lead': 'This notification service requires verification. Enter READ_TOKEN to view messages and integration URLs.',
       'login.token': 'Read token', 'login.enter': 'Enter notification center', 'login.err': 'Verification failed',
+      'nav.reach': 'Reach', 'nav.team': 'Team',
+      'edition.personal': 'Personal', 'edition.team': 'Team',
+      'sec.reach': 'Mobile reach', 'sec.team': 'Team members',
+      'badge.reach': 'Loading', 'badge.team': '0 members',
+      'note.reach': 'Push notifications straight to your phone: Bark / PushDeer / Telegram / WeCom app. Keys stay in your own KV and are masked in the panel.',
+      'note.team': 'Team mode lets you add members with their own keys and daily quotas. Member data is isolated; turn the switch off to return to personal mode.',
+      'label.reachType': 'Push service', 'label.reachName': 'Display name',
+      'btn.addReach': 'Add reach', 'btn.saveReach': 'Save reach config', 'btn.testReach': 'Test',
+      'btn.addMember': 'Add member', 'btn.saveMember': 'Save member',
+      'toast.reachSaved': 'Reach config saved', 'toast.reachAdded': 'Added — click save to persist',
+      'toast.teamSaved': 'Member saved',
+      'empty.reach': 'No reach targets yet. Pick a push service and enter its key to add one.',
+      'empty.team': 'No team members yet. Add one to assign a dedicated key and quota.',
       'toast.refreshed': 'Refreshed', 'toast.copied': 'Copied', 'toast.exported': 'Export file generated'
     }
   };
@@ -786,6 +853,11 @@ const UI_HTML = `<!DOCTYPE html>
     <div class="status">
       <span class="dot" id="dot"></span>
       <span id="statusText">正在连接…</span>
+      <label class="edition-toggle" id="editionToggle" title="个人版 / 团队版切换">
+        <span class="et-name" id="editionName" data-i18n="edition.personal">个人版</span>
+        <input type="checkbox" id="chkTeamMode" />
+        <span class="et-track"></span>
+      </label>
       <button class="ghost" id="btnTheme" data-i18n-title="header.theme" title="切换主题">主题</button>
       <button class="ghost" id="btnLang" data-i18n="header.lang" title="切换语言">EN</button>
       <a class="ghost" href="/docs" title="API 文档" data-i18n-title="nav.docs">API 文档</a>
@@ -797,9 +869,11 @@ const UI_HTML = `<!DOCTYPE html>
   <nav class="quick-nav" id="quickNav">
     <a href="#sec-integration" data-nav="sec-integration" data-i18n="nav.integration">接入</a>
     <a href="#sec-channels" data-nav="sec-channels" data-i18n="nav.channels">渠道</a>
+    <a href="#sec-reach" data-nav="sec-reach" data-i18n="nav.reach">直达</a>
     <a href="#sec-rules" data-nav="sec-rules" data-i18n="nav.rules">规则</a>
     <a href="#sec-key" data-nav="sec-key" data-i18n="nav.keys">密钥</a>
     <a href="#sec-send" data-nav="sec-send" data-i18n="nav.send">发送</a>
+    <a href="#sec-team" data-nav="sec-team" data-i18n="nav.team" class="team-only">团队</a>
     <a href="#sec-list" data-nav="sec-list" data-i18n="nav.list">通知</a>
     <a href="#sec-stats" data-nav="sec-stats" data-i18n="nav.stats">统计</a>
     <a href="/docs" data-nav="docs" data-i18n="nav.docs">API 文档</a>
@@ -863,6 +937,57 @@ const UI_HTML = `<!DOCTYPE html>
             <button class="primary" id="btnSaveChannels">保存渠道配置</button>
           </div>
           <div class="hint" id="channelHint">保存需要管理主密钥 SEND_TOKEN。</div>
+        </section>
+
+        <section class="section" id="sec-reach">
+          <div class="tool-head">
+            <h2 data-i18n="sec.reach">手机直达</h2>
+            <span class="tool-badge" id="reachBadge" data-i18n="badge.reach">读取中</span>
+          </div>
+          <p class="tool-note" data-i18n="note.reach">把通知直接推到你的手机：Bark / PushDeer / Telegram / 企业微信应用。密钥只存你自己的 KV，面板自动脱敏。</p>
+          <div class="hint" data-i18n="label.reachType">推送方式</div>
+          <div class="reach-type-grid" id="reachTypes"></div>
+          <div class="reach-fields" id="reachFieldsBark">
+            <label>推送地址（Bark）</label>
+            <input type="text" id="fReachBarkUrl" placeholder="https://api.day.app/你的设备Key" autocomplete="off" />
+          </div>
+          <div class="reach-fields" id="reachFieldsPushdeer">
+            <label>PushDeer pushkey</label>
+            <input type="password" id="fReachPushdeerKey" placeholder="选填，留空用官方 API" autocomplete="off" />
+            <label>API 地址（自建可改）</label>
+            <input type="text" id="fReachPushdeerUrl" placeholder="https://api2.pushdeer.com/message/push" autocomplete="off" />
+          </div>
+          <div class="reach-fields" id="reachFieldsTelegram">
+            <label>Bot Token</label>
+            <input type="password" id="fReachTelegramToken" placeholder="123456:ABC-DEF..." autocomplete="off" />
+            <label>Chat ID</label>
+            <input type="text" id="fReachTelegramChat" placeholder="数字 ID 或 @频道名" autocomplete="off" />
+          </div>
+          <div class="reach-fields" id="reachFieldsWecomapp">
+            <label>CorpID</label>
+            <input type="text" id="fReachWecomCorp" autocomplete="off" />
+            <label>Secret</label>
+            <input type="password" id="fReachWecomSecret" autocomplete="off" />
+            <label>AgentID</label>
+            <input type="text" id="fReachWecomAgent" autocomplete="off" />
+            <label>成员账号（touser）</label>
+            <input type="text" id="fReachWecomTo" placeholder="如 @all 或成员 UserID" autocomplete="off" />
+          </div>
+          <div class="reach-fields" id="reachFieldsCustom">
+            <label>Webhook 地址（HTTPS）</label>
+            <input type="text" id="fReachCustomUrl" placeholder="https://your-domain.com/hook" autocomplete="off" />
+          </div>
+          <label data-i18n="label.reachName">备注名称</label>
+          <input type="text" id="fReachName" placeholder="例如：我的 iPhone" autocomplete="off" />
+          <div class="row" style="margin-top:10px">
+            <button class="primary" id="btnAddReach" data-i18n="btn.addReach">添加直达</button>
+          </div>
+          <div id="reachList" style="margin-top:12px"></div>
+          <div class="inline-status" id="reachStatus" role="status"></div>
+          <div class="row" style="margin-top:10px">
+            <button class="primary" id="btnSaveReach" data-i18n="btn.saveReach">保存直达配置</button>
+          </div>
+          <div class="hint" id="reachHint">保存需要管理主密钥 SEND_TOKEN。</div>
         </section>
 
         <section class="section" id="sec-rules">
@@ -937,6 +1062,30 @@ const UI_HTML = `<!DOCTYPE html>
       </div>
 
       <div class="panel-main">
+        <section class="section team-only" id="sec-team">
+          <div class="tool-head">
+            <h2 data-i18n="sec.team">团队成员</h2>
+            <span class="tool-badge" id="teamBadge" data-i18n="badge.team">成员 0</span>
+          </div>
+          <p class="tool-note" data-i18n="note.team">团队版可添加成员、分配独立密钥与每日配额。成员数据与个人版隔离；关闭开关即回到个人版。</p>
+          <div class="member-form" id="memberForm">
+            <div class="row">
+              <input type="text" id="fMemberId" placeholder="成员 ID（小写字母/数字，2-32 位）" autocomplete="off" style="flex:1" />
+              <input type="text" id="fMemberName" placeholder="显示名称" autocomplete="off" style="flex:1" />
+            </div>
+            <div class="row" style="margin-top:8px">
+              <input type="number" id="fMemberQuota" value="200" min="1" max="100000" placeholder="每日配额" style="flex:1" />
+              <input type="password" id="fMemberSendKey" placeholder="发送密钥（留空自动生成）" autocomplete="off" style="flex:1" />
+            </div>
+            <div class="row" style="margin-top:8px">
+              <button class="primary" id="btnSaveMember" data-i18n="btn.saveMember">保存成员</button>
+            </div>
+          </div>
+          <div id="memberList"></div>
+          <div class="inline-status" id="teamStatus" role="status"></div>
+          <div class="hint" id="teamHint">需要管理主密钥 SEND_TOKEN。成员密钥只显示一次「已设置」，不会回显。</div>
+        </section>
+
         <section class="section" id="sec-stats">
           <div class="tool-head">
             <h2 data-i18n="sec.stats">统计看板</h2>
@@ -1033,7 +1182,10 @@ const UI_HTML = `<!DOCTYPE html>
     settings: null,
     templates: {},
     deliveries: {},
-    adminMode: false
+    adminMode: false,
+    reachTargets: [],
+    teamMode: false,
+    teamMembers: []
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -1709,6 +1861,292 @@ const UI_HTML = `<!DOCTYPE html>
     if (btn) btn.addEventListener('click', function () { exportMessages(fmt); });
   });
 
+  // ==================== v2.3：最后一公里直达 + 团队版切换 ====================
+  var REACH_UI = [
+    { id: 'bark', label: 'Bark', fields: 'reachFieldsBark' },
+    { id: 'pushdeer', label: 'PushDeer', fields: 'reachFieldsPushdeer' },
+    { id: 'telegram', label: 'Telegram', fields: 'reachFieldsTelegram' },
+    { id: 'wecomapp', label: '企微应用', fields: 'reachFieldsWecomapp' },
+    { id: 'custom', label: '自定义', fields: 'reachFieldsCustom' },
+  ];
+  var reachChoice = 'bark';
+
+  function renderReachTypes() {
+    var box = $('reachTypes');
+    if (!box) return;
+    box.innerHTML = REACH_UI.map(function (t) {
+      return '<button type="button" class="reach-type-btn' + (t.id === reachChoice ? ' active' : '') +
+        '" data-reach="' + t.id + '">' + esc(t.label) + '</button>';
+    }).join('');
+    REACH_UI.forEach(function (t) {
+      var el = $(t.fields);
+      if (el) el.classList.toggle('active', t.id === reachChoice);
+    });
+  }
+
+  function collectReachDraft() {
+    var id = reachChoice;
+    var d = { type: id, name: ($('fReachName').value || '').trim() };
+    if (id === 'bark') {
+      d.url = $('fReachBarkUrl').value.trim();
+    } else if (id === 'pushdeer') {
+      d.token = $('fReachPushdeerKey').value.trim();
+      d.url = $('fReachPushdeerUrl').value.trim();
+    } else if (id === 'telegram') {
+      d.token = $('fReachTelegramToken').value.trim();
+      d.target = $('fReachTelegramChat').value.trim();
+    } else if (id === 'wecomapp') {
+      d.account = $('fReachWecomCorp').value.trim();
+      d.token = $('fReachWecomSecret').value.trim();
+      d.agentId = $('fReachWecomAgent').value.trim();
+      d.target = $('fReachWecomTo').value.trim();
+    } else if (id === 'custom') {
+      d.url = $('fReachCustomUrl').value.trim();
+    }
+    return d;
+  }
+
+  function renderReachList() {
+    var box = $('reachList');
+    if (!box) return;
+    var items = state.reachTargets || [];
+    if (!items.length) {
+      box.innerHTML = '<div class="hint">' + esc(T('empty.reach')) + '</div>';
+    } else {
+      box.innerHTML = items.map(function (t, i) {
+        var tag = esc(t.typeName || t.type);
+        // 绝不把真实密钥写进 DOM；只显示尾 4 位掩码。
+        var secret = String(t.token || '');
+        var shown = secret ? (secret.indexOf('***') === 0 ? secret : '***' + secret.slice(-4)) : '—';
+        var urlShown = String(t.url || '');
+        if (urlShown.indexOf('***') < 0) urlShown = urlShown.replace(/([?&](?:key|token|access_token)=)[^&\\s]+/gi, '$1***')
+          .replace(/\\/([A-Za-z0-9_-]{10,})$/, '/***');
+        return '<div class="channel-card reach-card" data-index="' + i + '">' +
+          '<div class="reach-top"><span class="channel-name">' + esc(t.name || tag) + '</span>' +
+          '<span class="reach-tag">' + tag + '</span></div>' +
+          '<div class="hint">' + (t.enabled !== false ? '已启用' : '已停用') +
+          ' · 密钥：' + esc(shown) + (urlShown ? ' · 地址：' + esc(urlShown) : '') + '</div>' +
+          '<div class="msg-actions">' +
+          '<button type="button" class="ghost" data-act="test" data-index="' + i + '">' + esc(T('btn.testReach')) + '</button>' +
+          '<button type="button" class="ghost" data-act="toggle" data-index="' + i + '">' + (t.enabled ? '停用' : '启用') + '</button>' +
+          '<button type="button" class="ghost danger" data-act="del" data-index="' + i + '">删除</button>' +
+          '</div></div>';
+      }).join('');
+    }
+    var badge = $('reachBadge');
+    var ready = items.filter(function (t) { return t.configured && t.enabled !== false; }).length;
+    badge.textContent = ready + '/' + items.length + ' 已配置';
+    badge.className = 'tool-badge' + (ready ? ' on' : '');
+  }
+
+  function loadReach() {
+    api('/api/reach').then(function (d) {
+      state.reachTargets = d.targets || [];
+      var types = d.types || REACH_UI.map(function (t) { return { id: t.id, name: t.label }; });
+      renderReachTypes();
+      renderReachList();
+    }).catch(function (err) {
+      if (err.message !== 'unauthorized') setInline('reachStatus', 'err', '直达配置读取失败：' + err.message);
+    });
+  }
+
+  function saveReach() {
+    var btn = $('btnSaveReach');
+    var headers = adminHeaders();
+    if (!headers) { setInline('reachStatus', 'err', '请先填入管理主密钥 SEND_TOKEN。'); return; }
+    btn.disabled = true;
+    setInline('reachStatus', 'info', '正在保存直达配置…');
+    // 全量替换：已存在且未被用户改动的条目用掩码占位，服务端保留原密钥。
+    var payload = state.reachTargets.map(function (t) {
+      return {
+        id: t.id, type: t.type, name: t.name, enabled: t.enabled,
+        url: t.url, token: t.token, target: t.target, account: t.account, agentId: t.agentId,
+        keepSecret: true,
+      };
+    });
+    api('/api/reach', { method: 'PUT', headers: headers, body: JSON.stringify({ targets: payload }) })
+      .then(function (d) {
+        state.reachTargets = d.targets || [];
+        renderReachList();
+        setInline('reachStatus', 'ok', T('toast.reachSaved'));
+      })
+      .catch(function (err) { setInline('reachStatus', 'err', '保存失败：' + friendlyAuthError(err)); })
+      .finally(function () { btn.disabled = false; });
+  }
+
+  function testReach(index) {
+    var t = state.reachTargets[index];
+    if (!t) return;
+    var btn = $('reachList').querySelector('[data-act="test"][data-index="' + index + '"]');
+    if (btn) btn.disabled = true;
+    var headers = adminHeaders();
+    if (!headers) { setInline('reachStatus', 'err', '请先填入管理主密钥 SEND_TOKEN。'); if (btn) btn.disabled = false; return; }
+    setInline('reachStatus', 'info', '正在测试 ' + (t.name || t.type) + '…');
+    api('/api/reach/test', { method: 'POST', headers: headers, body: JSON.stringify({ id: t.id }) })
+      .then(function () { setInline('reachStatus', 'ok', '测试消息已发出，请到手机查看。'); })
+      .catch(function (err) { setInline('reachStatus', 'err', '测试失败：' + friendlyAuthError(err)); })
+      .finally(function () { if (btn) btn.disabled = false; });
+  }
+
+  // ---------- 团队版开关 ----------
+  function initEdition() {
+    var sw = $('chkTeamMode');
+    if (!sw) return;
+    var stored = 'personal';
+    try { stored = localStorage.getItem('cfn_edition') === 'team' ? 'team' : 'personal'; } catch (e) {}
+    applyEdition(stored === 'team');
+    sw.addEventListener('change', function () {
+      applyEdition(sw.checked);
+      try { localStorage.setItem('cfn_edition', sw.checked ? 'team' : 'personal'); } catch (e) {}
+      if (sw.checked) loadTeamMembers();
+    });
+  }
+
+  function applyEdition(isTeam) {
+    var sw = $('chkTeamMode');
+    if (sw) sw.checked = Boolean(isTeam);
+    state.teamMode = Boolean(isTeam);
+    document.body.classList.toggle('team-mode', Boolean(isTeam));
+    var name = $('editionName');
+    if (name) name.textContent = T(isTeam ? 'edition.team' : 'edition.personal');
+    if (isTeam) loadTeamMembers();
+  }
+
+  // ---------- 团队成员（复用 L6 /api/tenants）----------
+  function loadTeamMembers() {
+    if (!state.teamMode) return;
+    var headers = adminHeaders();
+    if (!headers) return;
+    api('/api/tenants', { headers: headers }).then(function (d) {
+      state.teamMembers = d.tenants || [];
+      renderTeamMembers();
+    }).catch(function (err) {
+      if (err.message !== 'unauthorized') setInline('teamStatus', 'err', '成员读取失败：' + err.message);
+    });
+  }
+
+  function renderTeamMembers() {
+    var box = $('memberList');
+    if (!box) return;
+    var items = state.teamMembers || [];
+    if (!items.length) {
+      box.innerHTML = '<div class="hint">' + esc(T('empty.team')) + '</div>';
+    } else {
+      box.innerHTML = items.map(function (m, i) {
+        return '<div class="member-row" data-index="' + i + '">' +
+          '<div><div><b>' + esc(m.name || m.id) + '</b> <span class="m-id">' + esc(m.id) + '</span></div>' +
+          '<div class="m-quota">配额 ' + esc(m.dailyQuota) + '/天 · 今日 ' + esc(m.usedToday || 0) +
+          ' · 密钥 ' + (m.sendKeySet ? '已设置' : '未设置') + ' · ' + (m.enabled ? '启用' : '停用') + '</div></div>' +
+          '<div class="msg-actions" style="margin:0">' +
+          '<button type="button" class="ghost" data-act="toggle" data-index="' + i + '">' + (m.enabled ? '停用' : '启用') + '</button>' +
+          '<button type="button" class="ghost danger" data-act="del" data-index="' + i + '">删除</button>' +
+          '</div></div>';
+      }).join('');
+    }
+    var badge = $('teamBadge');
+    if (badge) {
+      badge.textContent = items.length + ' 成员';
+      badge.className = 'tool-badge' + (items.length ? ' on' : '');
+    }
+  }
+
+  function saveMember() {
+    var headers = adminHeaders();
+    if (!headers) { setInline('teamStatus', 'err', '请先填入管理主密钥 SEND_TOKEN。'); return; }
+    var id = ($('fMemberId').value || '').trim().toLowerCase();
+    var name = ($('fMemberName').value || '').trim();
+    var quota = Number($('fMemberQuota').value) || 200;
+    var key = ($('fMemberSendKey').value || '').trim();
+    if (!/^[a-z0-9][a-z0-9_-]{1,31}$/.test(id)) {
+      setInline('teamStatus', 'err', '成员 ID 需为 2-32 位小写字母、数字、下划线或短横线。'); return;
+    }
+    var existing = state.teamMembers.find(function (m) { return m.id === id; });
+    var body = { id: id, name: name || id, dailyQuota: quota, enabled: true, status: 'active' };
+    if (key) body.sendKey = key;
+    else if (existing) body.sendKey = ''; // PUT 合并时保留原值
+    var path = existing ? '/api/tenants/' + id : '/api/tenants';
+    var method = existing ? 'PUT' : 'POST';
+    setInline('teamStatus', 'info', '正在保存成员…');
+    api(path, { method: method, headers: headers, body: JSON.stringify(body) })
+      .then(function () {
+        $('fMemberId').value = ''; $('fMemberName').value = ''; $('fMemberSendKey').value = '';
+        setInline('teamStatus', 'ok', T('toast.teamSaved'));
+        loadTeamMembers();
+      })
+      .catch(function (err) { setInline('teamStatus', 'err', '保存失败：' + friendlyAuthError(err)); });
+  }
+
+  // ---------- 事件绑定（直达 + 团队）----------
+  (function bindReachTeam() {
+    var rt = $('reachTypes');
+    if (rt) rt.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-reach]');
+      if (!b) return;
+      reachChoice = b.getAttribute('data-reach');
+      renderReachTypes();
+    });
+    var add = $('btnAddReach');
+    if (add) add.addEventListener('click', function () {
+      var d = collectReachDraft();
+      var hasValue = Boolean(d.url || d.token);
+      if (!hasValue) { setInline('reachStatus', 'err', '请先填写所选方式的密钥或地址。'); return; }
+      if (!state.reachTargets) state.reachTargets = [];
+      // 内存里保留真实密钥（仅渲染时脱敏），否则保存时掩码会被当成「保持原值」而丢失。
+      state.reachTargets.push(Object.assign({}, d, {
+        id: 'reach_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36),
+        configured: true, enabled: true, typeName: (REACH_UI.find(function (x) { return x.id === d.type; }) || {}).label,
+      }));
+      renderReachList();
+      setInline('reachStatus', 'ok', T('toast.reachAdded'));
+      $('fReachName').value = '';
+      ['fReachBarkUrl', 'fReachPushdeerKey', 'fReachPushdeerUrl', 'fReachTelegramToken',
+       'fReachTelegramChat', 'fReachWecomCorp', 'fReachWecomSecret', 'fReachWecomAgent',
+       'fReachWecomTo', 'fReachCustomUrl'].forEach(function (id) { if ($(id)) $(id).value = ''; });
+    });
+    if ($('btnSaveReach')) $('btnSaveReach').addEventListener('click', saveReach);
+    var rl = $('reachList');
+    if (rl) rl.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-act]');
+      if (!b) return;
+      var i = Number(b.getAttribute('data-index'));
+      var act = b.getAttribute('data-act');
+      if (act === 'test') return testReach(i);
+      if (act === 'toggle') {
+        var t = state.reachTargets[i];
+        if (t) { t.enabled = t.enabled === false; renderReachList(); setInline('reachStatus', 'info', '已改动，记得点保存。'); }
+      } else if (act === 'del') {
+        state.reachTargets.splice(i, 1);
+        renderReachList();
+        setInline('reachStatus', 'info', '已移除，记得点保存。');
+      }
+    });
+    if ($('btnSaveMember')) $('btnSaveMember').addEventListener('click', saveMember);
+    var ml = $('memberList');
+    if (ml) ml.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-act]');
+      if (!b) return;
+      var i = Number(b.getAttribute('data-index'));
+      var act = b.getAttribute('data-act');
+      var m = state.teamMembers[i];
+      if (!m) return;
+      var headers = adminHeaders();
+      if (!headers) { setInline('teamStatus', 'err', '请先填入管理主密钥 SEND_TOKEN。'); return; }
+      if (act === 'del') {
+        confirmAction('删除成员', '确定删除成员 ' + (m.name || m.id) + '？历史数据保留。', function () {
+          api('/api/tenants/' + m.id, { method: 'DELETE', headers: headers })
+            .then(function () { loadTeamMembers(); })
+            .catch(function (err) { setInline('teamStatus', 'err', '删除失败：' + err.message); });
+        });
+      } else if (act === 'toggle') {
+        api('/api/tenants/' + m.id, {
+          method: 'PUT', headers: headers,
+          body: JSON.stringify({ id: m.id, name: m.name, dailyQuota: m.dailyQuota, enabled: !m.enabled }),
+        }).then(function () { loadTeamMembers(); })
+          .catch(function (err) { setInline('teamStatus', 'err', '操作失败：' + err.message); });
+      }
+    });
+  })();
+
   function init() {
     fetch('/api/status', { credentials: 'same-origin' }).then(function (r) {
       if (r.status === 401) { requireReauth(); throw new Error('unauthorized'); }
@@ -1756,6 +2194,8 @@ const UI_HTML = `<!DOCTYPE html>
       renderKeyStatus(s);
       renderServerchanUrl();
       loadChannels();
+      loadReach();
+      initEdition();
       loadRules();
       renderIntegrations();
       loadStats();
@@ -3186,6 +3626,17 @@ const IDEM_TTL_SECONDS = 24 * 60 * 60;
 const CHANNEL_IDS = Object.freeze(['wecom', 'dingtalk', 'feishu']);
 const CHANNEL_NAMES = Object.freeze({ wecom: '企业微信', dingtalk: '钉钉', feishu: '飞书' });
 const AUDIT_MAX = 30;
+
+// ============ v2.3 最后一公里触达（Reach）============
+// 与群机器人渠道解耦：直达目标存独立 KV key，推送到个人手机（Bark/PushDeer/Telegram/企业微信应用/自定义 Webhook）。
+// 不改 CHANNEL_IDS，避免影响现有渠道配置、静默、测试按钮与统计。
+const REACH_KEY = 'meta:reach';
+const REACH_IDS = Object.freeze(['bark', 'pushdeer', 'telegram', 'wecomapp', 'custom']);
+const REACH_NAMES = Object.freeze({
+  bark: 'Bark', pushdeer: 'PushDeer', telegram: 'Telegram',
+  wecomapp: '企业微信应用', custom: '自定义 Webhook',
+});
+const REACH_MAX = 20;
 const MAX_TIMESTAMP = Number.MAX_SAFE_INTEGER;
 
 async function getVersion(env) {
@@ -3367,7 +3818,9 @@ function maskWebhook(url) {
     // query 形态：企业微信 key / 钉钉 access_token 等
     .replace(/([?&](?:key|token|access_token|secret)=)[^&\s]+/gi, '$1***')
     // 路径形态：飞书 /open-apis/bot/v2/hook/<token>，以及通用 /hook/<token>
-    .replace(/(\/(?:hook|v2\/hook)\/)[A-Za-z0-9_-]{8,}/gi, '$1***');
+    .replace(/(\/(?:hook|v2\/hook)\/)[A-Za-z0-9_-]{8,}/gi, '$1***')
+    // Bark 路径形态：https://api.day.app/<device-key>（可能是自建域名，用 host 白名单判断）
+    .replace(/(day\.app\/)[A-Za-z0-9_-]{8,}/gi, '$1***');
 }
 
 function defaultChannelConfigs(env) {
@@ -3417,6 +3870,99 @@ function normalizeChannelConfigs(input) {
     });
   }
   return out;
+}
+
+// ---------------- v2.3 直达目标：配置读写 / 规范化 / 脱敏 ----------------
+function defaultReachTargets() { return []; }
+
+async function readReachTargets(env) {
+  try {
+    if (!env || !env.NOTIFICATIONS) return [];
+    const raw = await env.NOTIFICATIONS.get(REACH_KEY);
+    if (!raw) return [];
+    const v = JSON.parse(raw);
+    const items = v && Array.isArray(v.items) ? v.items : (Array.isArray(v) ? v : []);
+    return items.filter((x) => x && REACH_IDS.indexOf(x.type) >= 0).slice(0, REACH_MAX).map((x) => ({
+      id: String(x.id || '').slice(0, 40),
+      name: String(x.name || REACH_NAMES[x.type] || x.type).slice(0, 60),
+      type: x.type,
+      enabled: x.enabled !== false,
+      url: String(x.url || ''),
+      token: String(x.token || ''),
+      target: String(x.target || ''),
+      account: String(x.account || ''),
+      agentId: String(x.agentId || ''),
+    }));
+  } catch (_) { return []; }
+}
+
+/** 掩码值（面板回显的 ***xxxx）视为「保持原值」，从旧配置继承，避免密钥被覆盖成掩码 */
+function keepOld(masked, oldValue) {
+  const s = String(masked || '');
+  return s.indexOf('***') >= 0 ? String(oldValue || '') : s;
+}
+
+function normalizeReachTargets(input, existing) {
+  if (!Array.isArray(input)) throw new Error('直达目标必须是数组');
+  if (input.length > REACH_MAX) throw new Error('直达目标最多 ' + REACH_MAX + ' 个');
+  const prev = Array.isArray(existing) ? existing : [];
+  const out = [];
+  const seen = {};
+  for (const item of input) {
+    if (!item || typeof item !== 'object') throw new Error('直达目标格式不正确');
+    const type = String(item.type || '').trim();
+    if (REACH_IDS.indexOf(type) < 0) throw new Error('不支持的直达类型: ' + type);
+    let id = String(item.id || '').trim();
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) id = 'reach_' + generateId().slice(0, 12);
+    if (seen[id]) throw new Error('直达目标 ID 重复');
+    seen[id] = 1;
+    const old = prev.find((x) => x && x.id === id) || {};
+    const name = String(item.name || REACH_NAMES[type]).trim().slice(0, 60) || REACH_NAMES[type];
+    const obj = { id, name, type, enabled: item.enabled !== false, url: '', token: '', target: '', account: '', agentId: '' };
+    const token = keepOld(item.token, old.token).trim().slice(0, 300);
+    const target = keepOld(item.target, old.target).trim().slice(0, 200);
+    if (type === 'bark') {
+      obj.url = normalizeWebhook(keepOld(item.url, old.url));
+      if (!obj.url) throw new Error('Bark 需要填写推送地址');
+    } else if (type === 'pushdeer') {
+      obj.url = normalizeWebhook(keepOld(item.url, old.url) || 'https://api2.pushdeer.com/message/push');
+      if (!token) throw new Error('PushDeer 需要填写 pushkey');
+      obj.token = token;
+    } else if (type === 'telegram') {
+      if (!token) throw new Error('Telegram 需要填写 Bot Token');
+      if (!/^-?\d{1,20}$|^@[A-Za-z0-9_]{4,32}$/.test(target)) throw new Error('Telegram 需要填写合法的 Chat ID');
+      obj.token = token;
+      obj.target = target;
+    } else if (type === 'wecomapp') {
+      const account = keepOld(item.account, old.account).trim().slice(0, 100);
+      const agentId = keepOld(item.agentId, old.agentId).trim().slice(0, 40);
+      if (!account || !token || !agentId || !target) throw new Error('企业微信应用需要填写 CorpID / Secret / AgentID / 成员账号');
+      obj.account = account; obj.token = token; obj.agentId = agentId; obj.target = target;
+    } else if (type === 'custom') {
+      obj.url = normalizeWebhook(keepOld(item.url, old.url));
+      if (!obj.url) throw new Error('自定义 Webhook 需要填写地址');
+    }
+    out.push(obj);
+  }
+  return out;
+}
+
+/** 直达目标对外一律脱敏：token 只留尾 4 位，url 走 maskWebhook，避免密钥进 DOM / 日志 */
+function maskReachTarget(t) {
+  const tail = (s, n) => {
+    const v = String(s || '');
+    return v ? '***' + v.slice(-Math.min(n, v.length)) : '';
+  };
+  return {
+    id: t.id, name: t.name, type: t.type, enabled: t.enabled,
+    typeName: REACH_NAMES[t.type] || t.type,
+    url: maskWebhook(t.url || ''),
+    token: tail(t.token, 4),
+    target: tail(t.target, 4),
+    account: tail(t.account, 4),
+    agentId: t.agentId ? '***' : '',
+    configured: Boolean(t.url || t.token),
+  };
 }
 
 /** 幂等：从 Header / query / body 中取幂等键并做长度限制 */
@@ -4008,6 +4554,128 @@ async function dispatchChannels(env, message) {
   };
 }
 
+/**
+ * v2.3 直达渠道发送：把消息推到个人（Bark / PushDeer / Telegram / 企微应用 / 自定义 Webhook）。
+ * 与群机器人 sendChannel 解耦；所有请求都走 HTTPS + 8s 超时，错误一律脱敏。
+ */
+async function sendReach(target, message, env) {
+  const id = String(target.id || '').slice(0, 40);
+  const name = target.name || REACH_NAMES[target.type] || target.type;
+  const type = target.type;
+  const title = stripTagsText(message.title || '', 100) || '（无标题）';
+  const body = htmlToMarkdown(message.content).slice(0, 1000);
+  const fail = (error) => ({ id, name, type, ok: false, error: sanitizePushError(error, env) });
+  try {
+    let res;
+    let p = {};
+    if (type === 'bark') {
+      // Bark：POST https://api.day.app/<key>  JSON {title, body, group}
+      res = await fetch(target.url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, body: body || title, group: 'cloudflare-notify' }),
+        signal: AbortSignal.timeout(8000),
+      });
+      try { p = await res.json(); } catch (_) { /* 部分实现返回非 JSON */ }
+    } else if (type === 'pushdeer') {
+      // PushDeer：POST {pushkey, text, desp}
+      res = await fetch(target.url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pushkey: target.token, text: title, desp: body || title }),
+        signal: AbortSignal.timeout(8000),
+      });
+      try { p = await res.json(); } catch (_) { /* ignore */ }
+    } else if (type === 'telegram') {
+      // Telegram Bot API：URL 内嵌 token，错误里必须脱敏（sanitizePushError 会抹掉 URL）
+      const url = 'https://api.telegram.org/bot' + encodeURIComponent(target.token) + '/sendMessage';
+      res = await fetch(url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: target.target, text: title + (body ? '\n' + body : ''), disable_web_page_preview: true }),
+        signal: AbortSignal.timeout(8000),
+      });
+      try { p = await res.json(); } catch (_) { /* ignore */ }
+    } else if (type === 'wecomapp') {
+      // 企业微信应用消息：两步（取 access_token → 发 text 消息），可送达微信插件/企微 App。
+      const tokenUrl = 'https://qyapi.weixin.qq.com/cgi-bin/gettoken?corpid=' +
+        encodeURIComponent(target.account) + '&corpsecret=' + encodeURIComponent(target.token);
+      const tRes = await fetch(tokenUrl, { signal: AbortSignal.timeout(8000) });
+      let tBody = {};
+      try { tBody = await tRes.json(); } catch (_) { /* ignore */ }
+      if (!tRes.ok || tBody.errcode !== 0 || !tBody.access_token) {
+        return fail('获取 access_token 失败：' + (tBody.errmsg || ('HTTP ' + tRes.status)));
+      }
+      res = await fetch('https://qyapi.weixin.qq.com/cgi-bin/message/send?access_token=' +
+        encodeURIComponent(tBody.access_token), {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          touser: target.target, msgtype: 'text',
+          agentid: Number(target.agentId) || 0,
+          text: { content: title + (body ? '\n' + body : '') },
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+      try { p = await res.json(); } catch (_) { /* ignore */ }
+    } else if (type === 'custom') {
+      // 自定义 Webhook：统一 JSON 结构，兼容方糖 / 钉钉 / 自定义下游。
+      res = await fetch(target.url, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, content: body, desp: body, source: String(message.source || 'api'), timestamp: message.timestamp || Date.now() }),
+        signal: AbortSignal.timeout(8000),
+      });
+      try { p = await res.json(); } catch (_) { /* ignore */ }
+    } else {
+      return { id, name, type, ok: false, error: 'unsupported reach type' };
+    }
+    const ok = res.ok && (
+      type === 'custom' ? true
+        : type === 'bark' ? (p.code === 0 || p.status === 200 || p.code == null)
+          : type === 'pushdeer' ? p.code === 0
+            : type === 'telegram' ? p.ok === true
+              : p.errcode === 0 // wecomapp
+    );
+    return ok
+      ? { id, name, type, ok: true }
+      : fail(p.errmsg || p.msg || p.description || p.message || ('HTTP ' + res.status));
+  } catch (err) {
+    return fail(err);
+  }
+}
+
+/** 分发到所有已启用的直达目标；静默时段跳过；写投递日志（channel=reach:<id>）。 */
+async function dispatchReach(env, message) {
+  const targets = await readReachTargets(env);
+  const active = targets.filter((t) => t.enabled !== false && (t.url || t.token));
+  if (!active.length) return [];
+  const settings = await readSettings(env);
+  if (isQuietNow(settings)) {
+    return active.map((t) => ({
+      id: t.id, name: t.name, type: t.type, configured: true,
+      ok: false, skipped: true, silenced: true,
+    }));
+  }
+  const results = await Promise.all(active.map(async (t) => {
+    const t0 = Date.now();
+    const r = await sendReach(t, message, env);
+    r.ms = Date.now() - t0;
+    return r;
+  }));
+  try {
+    const log = await readDeliveryLog(env);
+    for (const r of results) {
+      log.items.unshift({
+        ts: Date.now(), ms: r.ms || 0, ok: r.ok,
+        channel: 'reach:' + r.id, source: String((message && message.source) || 'api').slice(0, 60),
+        eventId: String((message && message.id) || ''),
+        error: r.ok ? '' : String(r.error || '').slice(0, 240),
+      });
+    }
+    log.items = log.items.slice(0, DELIVERY_MAX);
+    await writeDeliveryLog(env, log);
+  } catch (e) {
+    console.warn('[notify] reach bookkeeping failed:', e && e.message ? e.message : e);
+  }
+  return results;
+}
+
 /** 兼容旧调用方（RouterHook DO / 测试端点）：仍返回旧的 wecom 结构 */
 async function pushToWecom(env, message) {
   const result = await dispatchChannels(env, message);
@@ -4454,6 +5122,8 @@ async function createMessage(env, data, meta) {
   });
   // 并行推送到所有已启用渠道（best-effort：失败不影响消息入库与 API 成功响应）
   const delivery = await dispatchChannels(env, message);
+  // v2.3：直达目标（Bark/PushDeer/Telegram/企微应用）与群机器人并行，互不阻塞
+  const reach = await dispatchReach(env, message);
   // 双返回码：errno（方糖）+ code（Server酱³），两种客户端都能判定成功
   const body = {
     ok: true,
@@ -4463,6 +5133,7 @@ async function createMessage(env, data, meta) {
     data: message,
     wecom: delivery.wecom,
     channels: delivery.channels,
+    reach,
     silenced: delivery.silenced,
   };
   const response = json(body);
@@ -4504,6 +5175,7 @@ async function serverchanSend(env, key, data, meta) {
     source: data.source || 'serverchan',
   });
   const delivery = await dispatchChannels(env, message);
+  const reach = await dispatchReach(env, message);
   const body = {
     code: 0,
     errno: 0,
@@ -4516,6 +5188,7 @@ async function serverchanSend(env, key, data, meta) {
       timestamp: message.timestamp,
       wecom: delivery.wecom,
       channels: delivery.channels,
+      reach,
     },
   };
   if (idemKey) await writeIdempotency(env, idemKey, 200, body);
@@ -4586,6 +5259,7 @@ export class RouterHookSensorDO extends DOBase {
         source: formatted.source,
       });
       await pushToWecom(this.env, message); // best-effort：失败不影响落库
+      await dispatchReach(this.env, message); // v2.3：直达目标同样 best-effort
     } catch (err) {
       // DO Alarm 失败不能丢失原始传感器数据：回写状态，下一窗口重试
       console.error('[routerhook-do] alarm error:', err && err.stack ? err.stack : err);
@@ -4598,7 +5272,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '2.2.0';
+const VERSION = '2.3.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
@@ -4670,6 +5344,13 @@ const OPENAPI_SPEC = {
     },
     '/api/test-wecom': {
       post: apiOp('测试企业微信连通性（旧别名，等同 /api/test-channel?id=wecom）', [H_TENANT]),
+    },
+    '/api/reach': {
+      get: apiOp('读取手机直达目标（密钥脱敏）', []),
+      put: apiOp('保存手机直达目标（管理主密钥；支持 Bark/PushDeer/Telegram/企业微信应用/自定义 Webhook）', []),
+    },
+    '/api/reach/test': {
+      post: apiOp('测试单个直达目标（管理主密钥；限流 + 可选签名 + 审计）', []),
     },
     '/api/templates': {
       get: apiOp('读取通知模板', [H_TENANT]),
@@ -4857,10 +5538,11 @@ export default {
           wecomConfigured: Boolean(env.WECOM_WEBHOOK),
           rotatingKeyReady: Boolean(rotatingKey),
           rotatedAt: rotatedAt ? Number(rotatedAt) : 0,
-          features: ['channels', 'test-channels', 'templates', 'quiet-hours', 'idempotency', 'rate-limit', 'inbound-signature', 'message-ttl', 'export', 'stats', 'i18n', 'api-docs', 'tenants'],
+          features: ['channels', 'test-channels', 'reach', 'team-mode', 'templates', 'quiet-hours', 'idempotency', 'rate-limit', 'inbound-signature', 'message-ttl', 'export', 'stats', 'i18n', 'api-docs', 'tenants'],
           channels: (await readChannelConfigs(env)).map((c) => ({
             id: c.id, name: c.name, enabled: c.enabled, configured: Boolean(c.webhook), webhook: maskWebhook(c.webhook),
           })),
+          reach: (await readReachTargets(env)).map(maskReachTarget),
           settings: await readSettings(env),
           templates: Object.keys(await readTemplates(env)),
           messageTtlDays: Math.max(1, Math.min(365, Number(env.MESSAGE_TTL_DAYS || 90) || 90)),
@@ -5111,6 +5793,61 @@ export default {
           timestamp: Date.now(),
         }, env);
         await appendAudit(env, 'channel.test', 'id=' + id + ' ok=' + (result.ok ? 1 : 0));
+        return json(Object.assign({ ok: result.ok }, result), result.ok ? 200 : 502);
+      }
+
+      // ============ v2.3 最后一公里触达：直达目标配置 ============
+      // 读取（查看权限；密钥脱敏）
+      if (path === '/api/reach' && method === 'GET') {
+        if (!(await hasReadPermission(request, url, env))) {
+          return json({ ok: false, error: 'unauthorized' }, 401);
+        }
+        const targets = await readReachTargets(env);
+        return json({
+          ok: true,
+          targets: targets.map(maskReachTarget),
+          types: REACH_IDS.map((id) => ({ id, name: REACH_NAMES[id] })),
+          editable: hasAdminPermission(request, url, env),
+        });
+      }
+
+      // 保存（管理主密钥；全量替换，空数组表示关闭所有直达）
+      if (path === '/api/reach' && method === 'PUT') {
+        if (!hasAdminPermission(request, url, env)) {
+          return json({ ok: false, error: 'unauthorized: 需要管理主密钥 SEND_TOKEN' }, 401);
+        }
+        const sig = await verifyInboundSignature(request, env);
+        if (!sig.ok) return json({ ok: false, error: sig.error }, 403);
+        const body = await parseBody(request);
+        const input = body && Array.isArray(body.targets) ? body.targets : (Array.isArray(body) ? body : null);
+        let next;
+        try { next = normalizeReachTargets(input, await readReachTargets(env)); }
+        catch (e) { return json({ ok: false, error: e && e.message ? e.message : '配置无效' }, 400); }
+        await env.NOTIFICATIONS.put(REACH_KEY, JSON.stringify({ items: next }));
+        await bumpVersion(env);
+        await appendAudit(env, 'reach.update', next.map((t) => t.type + ':' + t.id).join(',') || 'none');
+        return json({ ok: true, targets: next.map(maskReachTarget) });
+      }
+
+      // 测试单个直达目标（管理权限；限流 + 可选签名 + 审计，密钥不回显）
+      if (path === '/api/reach/test' && method === 'POST') {
+        if (!hasAdminPermission(request, url, env)) {
+          return json({ ok: false, error: 'unauthorized: 需要管理主密钥 SEND_TOKEN' }, 401);
+        }
+        const limited = await checkSendRateLimit(request, env);
+        if (limited) return limited;
+        const sig = await verifyInboundSignature(request, env);
+        if (!sig.ok) return json({ ok: false, error: sig.error }, 403);
+        const body = await parseBody(request);
+        const id = String(body.id || '').trim().slice(0, 40);
+        const target = (await readReachTargets(env)).find((t) => t.id === id);
+        if (!target) return json({ ok: false, error: '未知直达目标' }, 404);
+        const result = await sendReach(target, {
+          title: '直达推送测试 · ' + target.name,
+          content: '看到这条消息即表示 ' + (REACH_NAMES[target.type] || target.type) + ' 配置成功。',
+          source: 'test', timestamp: Date.now(),
+        }, env);
+        await appendAudit(env, 'reach.test', 'id=' + id + ' type=' + target.type + ' ok=' + (result.ok ? 1 : 0));
         return json(Object.assign({ ok: result.ok }, result), result.ok ? 200 : 502);
       }
 
@@ -5449,6 +6186,7 @@ export default {
             source: formatted.source,
           });
           wecom = await pushToWecom(env, message); // best-effort
+          await dispatchReach(env, message);        // v2.3：直达目标同样 best-effort
           data = { pushid: message.id, timestamp: message.timestamp, source: formatted.source };
         }
         // RouterHook sender.sh 判定成功的唯一依据是响应体包含 "success"

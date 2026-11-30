@@ -38,6 +38,8 @@
 - **发**：URL 直发 / JSON / 表单，任意语言一条 HTTP 请求。
 - **收**：自带网页收件箱，自动刷新，折叠摘要、展开全文、深浅色、移动端适配。
 - **转**：企微 / 钉钉 / 飞书群机器人并行推送，各自独立记账。
+- **直达手机**：Bark / PushDeer / Telegram / 企业微信应用 / 自定义 Webhook，把通知推到你手上而不是只留在网页。
+- **团队版**：一个开关切换个人版 / 团队版；团队版可加成员、分密钥、设每日配额，与个人数据隔离。
 - **管**：搜索、来源过滤、按天分组、单条删除、重新推送、导出。
 - **玩规则**：命名模板、变量占位符、静默时段、24 小时幂等。
 - **看得见**：投递记录、连续失败告警、统计看板、内嵌 API 文档。
@@ -74,6 +76,8 @@ curl "https://你的域名/send?token=<密钥>&title=测试&content=你好"
 | 看消息 | `GET /api/messages`（带 `version` 做增量检查） |
 | 换密钥 | `POST /api/key/rotate`（需主密钥） |
 | 测渠道 | `POST /api/test-channel` |
+| 手机直达 | `GET/PUT /api/reach`、`POST /api/reach/test` |
+| 团队成员 | `GET/POST /api/tenants`、`PUT/DELETE /api/tenants/{id}` |
 | 导出 | `GET /api/export?format=json\|csv\|md` |
 | 统计 / 状态 | `GET /api/stats`、`GET /api/status` |
 | API 文档 | `GET /docs`、`GET /openapi.json` |
