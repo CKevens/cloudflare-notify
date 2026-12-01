@@ -291,6 +291,15 @@ const UI_CSS = `
   }
   .status .icon-link { width: 34px; height: 34px; padding: 0; flex: none; }
   .status .icon-link svg { width: 16px; height: 16px; display: block; fill: currentColor; }
+  /* 个人版开关与顶部按钮同规格：34px 高 / 9px 圆角 / 同款边框与悬停反馈 */
+  .status .edition-toggle {
+    align-self: center; vertical-align: middle;
+    height: 34px; box-sizing: border-box; padding: 0 10px; gap: 7px;
+    border-radius: 9px; font-size: 12.5px; line-height: 1;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .status .edition-toggle:hover { border-color: var(--primary); background: rgba(79,140,255,.08); }
+  .status .edition-toggle:hover .et-name { color: var(--primary); }
   button.danger { color: var(--danger); }
   button:disabled { opacity: .5; cursor: not-allowed; }
   .row { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
@@ -602,21 +611,21 @@ const UI_CSS = `
   /* ---------- v2.3：版本切换（个人版 / 团队版）+ 直达目标 ---------- */
   .edition-toggle {
     display:inline-flex; align-items:center; gap:6px; padding:3px 5px 3px 9px;
-    border:var(--line); border-radius:999px; font-size:11px; color:var(--muted); cursor:pointer;
+    margin:0; border:var(--line); border-radius:999px; font-size:11px; color:var(--muted); cursor:pointer;
     user-select:none; white-space:nowrap;
   }
   .edition-toggle .et-name { font-weight:600; color:var(--text); }
   .edition-toggle .et-track {
-    position:relative; width:30px; height:16px; border-radius:999px;
+    position:relative; width:34px; height:18px; border-radius:999px;
     background:var(--border); transition:background .2s; flex:none;
   }
   .edition-toggle .et-track::after {
-    content:''; position:absolute; left:2px; top:2px; width:12px; height:12px;
+    content:''; position:absolute; left:2px; top:2px; width:14px; height:14px;
     border-radius:50%; background:#fff; transition:transform .2s; box-shadow:0 1px 2px rgba(0,0,0,.25);
   }
   .edition-toggle input { position:absolute; opacity:0; width:0; height:0; }
   .edition-toggle input:checked + .et-track { background:var(--primary); }
-  .edition-toggle input:checked + .et-track::after { transform:translateX(14px); }
+  .edition-toggle input:checked + .et-track::after { transform:translateX(16px); }
   .team-only { display:none !important; }
   body.team-mode .team-only { display:flex !important; }
   body.team-mode .team-only.section { display:block !important; }
@@ -2997,7 +3006,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.4.3</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.4.4</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5456,7 +5465,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '2.4.3';
+const VERSION = '2.4.4';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
