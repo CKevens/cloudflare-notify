@@ -276,6 +276,14 @@ const UI_CSS = `
   button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
   button.primary:hover { background: var(--primary-hover); }
   button.ghost { background: transparent; }
+  .icon-link {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 35px; height: 35px; padding: 0; border: var(--line); border-radius: 9px;
+    background: transparent; color: var(--muted); flex: none;
+    transition: background .15s, border-color .15s, color .15s;
+  }
+  .icon-link:hover { border-color: var(--primary); color: var(--primary); background: rgba(79,140,255,.08); }
+  .icon-link svg { width: 17px; height: 17px; display: block; fill: currentColor; }
   button.danger { color: var(--danger); }
   button:disabled { opacity: .5; cursor: not-allowed; }
   .row { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
@@ -762,6 +770,7 @@ const I18N_JS = `
       'nav.integration': '接入', 'nav.channels': '渠道', 'nav.rules': '规则', 'nav.keys': '密钥',
       'nav.send': '发送', 'nav.list': '通知', 'nav.stats': '统计', 'nav.docs': 'API 文档',
       'header.theme': '主题', 'header.diag': '配置自检', 'header.logout': '退出', 'header.lang': 'EN',
+      'header.github': 'GitHub 项目主页',
       'status.connecting': '正在连接…', 'status.live': '已连接', 'status.error': '连接失败',
       'sec.integration': '推送接入', 'sec.channels': '通知渠道', 'sec.rules': '规则与模板',
       'sec.keys': '密钥与轮换', 'sec.send': '发送测试通知', 'sec.list': '最近通知', 'sec.stats': '统计看板',
@@ -816,6 +825,7 @@ const I18N_JS = `
       'nav.integration': 'Integrations', 'nav.channels': 'Channels', 'nav.rules': 'Rules', 'nav.keys': 'Keys',
       'nav.send': 'Send', 'nav.list': 'Messages', 'nav.stats': 'Stats', 'nav.docs': 'API Docs',
       'header.theme': 'Theme', 'header.diag': 'Diagnostics', 'header.logout': 'Sign out', 'header.lang': '中文',
+      'header.github': 'GitHub repository',
       'status.connecting': 'Connecting…', 'status.live': 'Connected', 'status.error': 'Connection failed',
       'sec.integration': 'Push integrations', 'sec.channels': 'Channels', 'sec.rules': 'Rules & templates',
       'sec.keys': 'Keys & rotation', 'sec.send': 'Send a test', 'sec.list': 'Recent messages', 'sec.stats': 'Statistics',
@@ -977,6 +987,9 @@ const UI_HTML = `<!DOCTYPE html>
       <button class="ghost" id="btnTheme" data-i18n-title="header.theme" title="切换主题">主题</button>
       <button class="ghost" id="btnLang" data-i18n="header.lang" title="切换语言">EN</button>
       <a class="ghost" href="/docs" title="API 文档" data-i18n-title="nav.docs">API 文档</a>
+      <a class="icon-link" href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer" title="GitHub 项目主页" data-i18n-title="header.github" aria-label="GitHub 项目主页">
+        <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
+      </a>
       <button class="ghost" id="btnDiag" style="display:none" data-i18n="header.diag">配置自检</button>
       <button class="ghost" id="btnLogout" style="display:none" data-i18n="header.logout">退出</button>
     </div>
@@ -2966,7 +2979,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.4.1</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.4.2</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5425,7 +5438,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '2.4.1';
+const VERSION = '2.4.2';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
