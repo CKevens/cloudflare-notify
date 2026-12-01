@@ -591,18 +591,12 @@ const UI_CSS = `
   }
   .quick-nav a:hover, .quick-nav a.active { color:var(--primary); border-color:var(--primary); }
 
-  /* ---------- 服务状态小组件：默认收起，点击标题展开 ---------- */
-  .health-toggle-btn {
-    display:inline-flex; align-items:center; gap:6px; font: inherit; font-size:12px;
-    color:var(--muted-strong); background:transparent; padding:4px 8px;
-    border:var(--line); border-radius:999px; cursor:pointer;
-  }
-  .health-toggle-btn:hover { border-color:var(--primary); color:var(--primary); }
-  .health-toggle-btn .chev { display:inline-block; transition:transform .18s ease; font-size:10px; line-height:1; }
-  .health-panel.collapsed .health-toggle-btn .chev { transform:rotate(0deg); }
-  .health-panel:not(.collapsed) .health-toggle-btn .chev { transform:rotate(90deg); }
-  .health-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
-  .health-panel.collapsed .health-grid { display:none; }
+  /* ---------- 服务状态横条：与配置自检同款，顶部按钮点击显示 ---------- */
+  .health-strip { border-bottom: var(--line); background: rgba(34,197,94,.06); }
+  .health-strip[hidden] { display: none; }
+  .health-inner { padding:14px 24px 16px; }
+  .health-head { display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:13px; color:var(--muted-strong); }
+  .health-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:6px; }
   .health-item {
     display:flex; align-items:center; gap:7px; font-size:12px; padding:7px 10px;
     border:var(--line); border-radius:8px; background:var(--bg); min-width:0; color:var(--text);
@@ -610,6 +604,25 @@ const UI_CSS = `
   .health-item .flag { color:var(--ok); font-weight:700; flex:none; }
   .health-item.bad .flag { color:var(--danger); }
   .health-item span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+  /* ---------- 左列底部：使用小贴士（填充空白 + 实用信息） ---------- */
+  .tips-list { display:grid; gap:8px; }
+  .tips-item {
+    display:flex; gap:10px; align-items:flex-start; padding:10px 12px;
+    border:var(--line); border-radius:9px; background:var(--bg);
+  }
+  .tips-item .tips-ico {
+    flex:none; width:22px; height:22px; border-radius:7px; display:flex;
+    align-items:center; justify-content:center; font-size:11px; font-weight:700;
+    background:rgba(79,140,255,.12); color:var(--primary);
+  }
+  .tips-item .tips-txt { font-size:11.5px; color:var(--muted-strong); line-height:1.6; }
+  .tips-foot { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  .tips-foot a, .tips-foot span {
+    font-size:11px; color:var(--muted); text-decoration:none;
+    border:var(--line); border-radius:999px; padding:5px 10px; background:transparent;
+  }
+  .tips-foot a:hover { color:var(--primary); border-color:var(--primary); }
 
   /* ---------- v2.0：渠道配置卡片 ---------- */
   .channel-card { border:var(--line); border-radius:10px; padding:11px; background:var(--bg); margin-bottom:9px; }
@@ -734,6 +747,21 @@ const UI_CSS = `
     .bottom-bar button { flex:1; font-size:12px; padding:7px 4px; }
   }
   @media (min-width: 601px) { .bottom-bar { display:none; } }
+
+  /* ---------- 桌面右下角回到顶部：滚动超过一屏才显示 ---------- */
+  .back-to-top {
+    position:fixed; right:26px; bottom:28px; z-index:40; width:46px; height:46px;
+    display:flex; align-items:center; justify-content:center; padding:0;
+    border:var(--line); border-radius:50%; background:var(--card); color:var(--muted-strong);
+    box-shadow:0 6px 20px rgba(0,0,0,.14); cursor:pointer;
+    opacity:0; visibility:hidden; transform:translateY(10px) scale(.92);
+    transition:opacity .22s ease, transform .22s ease, visibility .22s, color .15s, border-color .15s;
+  }
+  .back-to-top.show { opacity:1; visibility:visible; transform:translateY(0) scale(1); }
+  .back-to-top:hover { color:var(--primary); border-color:var(--primary); transform:translateY(-2px); }
+  .back-to-top:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
+  .back-to-top svg { width:20px; height:20px; display:block; }
+  @media (max-width: 600px) { .back-to-top { display:none; } }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
 
   /* ---------- v2.1：U4 语法高亮 / E7 登录页 / L4 统计 / L5 文档 ---------- */
@@ -813,8 +841,13 @@ const I18N_JS = `
       'app.sub': '免费、免服务器的消息通知',
       'nav.integration': '接入', 'nav.channels': '渠道', 'nav.rules': '规则', 'nav.keys': '密钥',
       'nav.send': '发送', 'nav.list': '通知', 'nav.stats': '统计', 'nav.docs': 'API 文档',
-      'header.theme': '主题', 'header.diag': '配置自检', 'header.logout': '退出', 'header.lang': 'EN',
-      'header.github': 'GitHub 项目主页',
+      'header.theme': '主题', 'header.diag': '配置自检', 'header.health': '服务状态', 'header.logout': '退出', 'header.lang': 'EN',
+      'header.github': 'GitHub 项目主页', 'header.backTop': '回到顶部',
+      'tips.title': '使用小贴士', 'tips.badge': '快速上手', 'tips.selfhost': '单文件 · 自托管',
+      'tips.1': '软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，不要填进任何客户端或软件。',
+      'tips.2': '密钥泄露后在「密钥与轮换」一键生成新密钥，旧密钥立即作废，无需改动其它配置。',
+      'tips.3': '企业微信 / 钉钉 / 飞书可同时启用；消息默认存入通知中心，静默时段只暂停外部推送。',
+      'tips.4': '把「通知中心」地址收藏到手机桌面，或复制上方 curl 接入现有脚本，几秒即可完成迁移。',
       'status.connecting': '正在连接…', 'status.live': '已连接', 'status.error': '连接失败',
       'sec.integration': '推送接入', 'sec.channels': '通知渠道', 'sec.rules': '规则与模板',
       'sec.keys': '密钥与轮换', 'sec.send': '发送测试通知', 'sec.list': '最近通知', 'sec.stats': '统计看板',
@@ -868,8 +901,13 @@ const I18N_JS = `
       'app.sub': 'Free, serverless message notifications',
       'nav.integration': 'Integrations', 'nav.channels': 'Channels', 'nav.rules': 'Rules', 'nav.keys': 'Keys',
       'nav.send': 'Send', 'nav.list': 'Messages', 'nav.stats': 'Stats', 'nav.docs': 'API Docs',
-      'header.theme': 'Theme', 'header.diag': 'Diagnostics', 'header.logout': 'Sign out', 'header.lang': '中文',
-      'header.github': 'GitHub repository',
+      'header.theme': 'Theme', 'header.diag': 'Diagnostics', 'header.health': 'Service status', 'header.logout': 'Sign out', 'header.lang': '中文',
+      'header.github': 'GitHub repository', 'header.backTop': 'Back to top',
+      'tips.title': 'Quick tips', 'tips.badge': 'Getting started', 'tips.selfhost': 'Single file · Self-hosted',
+      'tips.1': 'Put only the rotating key in your apps. SEND_TOKEN is the admin key — never paste it into clients.',
+      'tips.2': 'If a key leaks, generate a new one under Keys & rotation. The old key is revoked instantly, no other changes needed.',
+      'tips.3': 'WeCom / DingTalk / Feishu can be enabled together. Messages are always stored; quiet hours only pause outbound pushes.',
+      'tips.4': 'Add the notification center to your phone home screen, or copy the curl above into existing scripts to migrate in seconds.',
       'status.connecting': 'Connecting…', 'status.live': 'Connected', 'status.error': 'Connection failed',
       'sec.integration': 'Push integrations', 'sec.channels': 'Channels', 'sec.rules': 'Rules & templates',
       'sec.keys': 'Keys & rotation', 'sec.send': 'Send a test', 'sec.list': 'Recent messages', 'sec.stats': 'Statistics',
@@ -1037,6 +1075,7 @@ const UI_HTML = `<!DOCTYPE html>
           <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
         </a>
         <button class="ghost" id="btnDiag" style="display:none" data-i18n="header.diag">配置自检</button>
+        <button class="ghost" id="btnHealth" style="display:none" data-i18n="header.health">服务状态</button>
         <a class="ghost" href="/docs" title="API 文档" data-i18n-title="nav.docs">API 文档</a>
         <button class="ghost" id="btnLogout" style="display:none" data-i18n="header.logout">退出</button>
       </span>
@@ -1060,14 +1099,11 @@ const UI_HTML = `<!DOCTYPE html>
     <div class="diag-strip" id="diagStrip" hidden>
       <div class="diag-inner" id="diagBody"></div>
     </div>
-    <div class="section health-panel collapsed" id="healthPanel" style="display:none">
-      <div class="tool-head">
-        <button type="button" class="health-toggle-btn" id="healthToggle" aria-expanded="false" aria-controls="healthGrid">
-          <span class="chev" aria-hidden="true">▶</span><span>服务状态</span>
-        </button>
-        <span class="tool-badge" id="healthBadge">检查中</span>
+    <div class="health-strip" id="healthStrip" hidden>
+      <div class="health-inner">
+        <div class="health-head"><b data-i18n="header.health">服务状态</b><span class="tool-badge" id="healthBadge">检查中</span></div>
+        <div class="health-grid" id="healthGrid"></div>
       </div>
-      <div class="health-grid" id="healthGrid" style="margin-top:10px"></div>
     </div>
 
     <div class="panel-cols">
@@ -1241,6 +1277,24 @@ const UI_HTML = `<!DOCTYPE html>
           <div class="hint" id="wecomHint"></div>
           <div class="hint box" id="curlBox" style="display:none"></div>
         </section>
+
+        <section class="section" id="sec-tips">
+          <div class="tool-head">
+            <h2 data-i18n="tips.title">使用小贴士</h2>
+            <span class="tool-badge" data-i18n="tips.badge">快速上手</span>
+          </div>
+          <div class="tips-list">
+            <div class="tips-item"><span class="tips-ico">1</span><span class="tips-txt" data-i18n="tips.1">软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，不要填进任何客户端或软件。</span></div>
+            <div class="tips-item"><span class="tips-ico">2</span><span class="tips-txt" data-i18n="tips.2">密钥泄露后在「密钥与轮换」一键生成新密钥，旧密钥立即作废，无需改动其它配置。</span></div>
+            <div class="tips-item"><span class="tips-ico">3</span><span class="tips-txt" data-i18n="tips.3">企业微信 / 钉钉 / 飞书可同时启用；消息默认存入通知中心，静默时段只暂停外部推送。</span></div>
+            <div class="tips-item"><span class="tips-ico">4</span><span class="tips-txt" data-i18n="tips.4">把「通知中心」地址收藏到手机桌面，或复制上方 curl 接入现有脚本，几秒即可完成迁移。</span></div>
+          </div>
+          <div class="tips-foot">
+            <a href="/docs" data-i18n="nav.docs">API 文档</a>
+            <a href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <span data-i18n="tips.selfhost">单文件 · 自托管</span>
+          </div>
+        </section>
       </div>
 
       <div class="panel-main">
@@ -1336,6 +1390,10 @@ const UI_HTML = `<!DOCTYPE html>
   <button id="btnMobileToggle">展开全部</button>
   <button id="btnMobileTop">回到顶部</button>
 </div>
+
+<button class="back-to-top" id="btnBackTop" type="button" title="回到顶部" data-i18n-title="header.backTop" aria-label="回到顶部">
+  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5m0 0-7 7m7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
 
 <div class="toast" id="toast"></div>
 
@@ -1736,15 +1794,18 @@ const UI_HTML = `<!DOCTYPE html>
         '</div>';
     }
     $('diagBody').innerHTML = html;
-    $('btnDiag').style.display = 'inline-block';
+    $('btnDiag').style.display = 'inline-flex';
     if (!allOk) $('diagStrip').hidden = false;
-    $('btnDiag').addEventListener('click', function () {
-      $('diagStrip').hidden = !$('diagStrip').hidden;
-    });
+    if (!$('btnDiag').dataset.bound) {
+      $('btnDiag').dataset.bound = '1';
+      $('btnDiag').addEventListener('click', function () {
+        $('diagStrip').hidden = !$('diagStrip').hidden;
+      });
+    }
     renderHealth(s, allOk);
   }
 
-  // 服务状态小组件：默认收起，点击标题展开；异常项用红色标识。
+  // 服务状态横条：顶部按钮点击显示，与配置自检同款；异常项用红色标识。
   function renderHealth(s, allOk) {
     if (!s || !s.diagnostics) return;
     var d = s.diagnostics;
@@ -1769,13 +1830,14 @@ const UI_HTML = `<!DOCTYPE html>
     $('healthGrid').innerHTML = html;
     $('healthBadge').textContent = good + '/' + items.length + ' 正常';
     $('healthBadge').className = 'tool-badge' + (good === items.length ? ' on' : '');
-    $('healthPanel').style.display = '';
-    // 折叠切换：onclick 赋值避免状态刷新时重复绑定
-    $('healthToggle').onclick = function () {
-      var panel = $('healthPanel');
-      var collapsed = panel.classList.toggle('collapsed');
-      this.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-    };
+    $('btnHealth').style.display = 'inline-flex';
+    if (good !== items.length) $('healthStrip').hidden = false;
+    if (!$('btnHealth').dataset.bound) {
+      $('btnHealth').dataset.bound = '1';
+      $('btnHealth').addEventListener('click', function () {
+        $('healthStrip').hidden = !$('healthStrip').hidden;
+      });
+    }
   }
 
   function renderServerchanUrl() {
@@ -2547,9 +2609,18 @@ const UI_HTML = `<!DOCTYPE html>
     state.expanded = {};
     render();
   });
-  if ($('btnMobileTop')) $('btnMobileTop').addEventListener('click', function () {
-    window.scrollTo(0, 0);
-  });
+  function scrollTop() {
+    if ('scrollBehavior' in document.documentElement.style) window.scrollTo({ top: 0, behavior: 'smooth' });
+    else window.scrollTo(0, 0);
+  }
+  if ($('btnMobileTop')) $('btnMobileTop').addEventListener('click', scrollTop);
+  var backTop = $('btnBackTop');
+  if (backTop) {
+    var onScroll = function () { backTop.classList.toggle('show', window.scrollY > 400); };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    backTop.addEventListener('click', scrollTop);
+  }
   $('btnCodeMore').addEventListener('click', function () {
     stateCodeExpanded = !stateCodeExpanded;
     renderIntegrations();
@@ -3046,7 +3117,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.5.0</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.6.0</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5505,7 +5576,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '2.5.0';
+const VERSION = '2.6.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
