@@ -1,4 +1,4 @@
-// v3.0 图标栏 + 单工作区专项测试。
+// v3.2 图标栏精简 + 设置中心专项测试。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
 const require = createRequire('file:///C:/Users/Administrator/.workbuddy/binaries/node/workspace/');
@@ -50,8 +50,8 @@ const ids = items.map(i => i.dataset.view).join(',');
 
 ok('图标栏存在', !!rail);
 ok('rail-mode 已启用', d.body.classList.contains('rail-mode'));
-const needIds = ['sec-home','sec-integration','sec-send','sec-channels','sec-reach','sec-rules','sec-key','sec-tips','sec-api','sec-team','sec-stats','sec-list'];
-ok('全部入口齐全', needIds.every(id => ids.split(',').includes(id)), ids);
+ok('图标栏精简为 5 个入口', ids === 'sec-home,sec-send,sec-settings,sec-stats,sec-list', ids);
+ok('设置入口存在', !!items.find(i => i.dataset.settings === '1'));
 ok('图标栏搜索框存在', !!d.querySelector('#railSearch'));
 ok('工作区面包屑存在', !!d.querySelector('#viewTitle') && !!d.querySelector('#viewStatus'));
 
@@ -61,16 +61,30 @@ ok('默认仅一个激活视图', activeViews.length === 1, activeViews.map(s =>
 ok('默认激活首页', activeViews[0] && activeViews[0].id === 'sec-home');
 ok('图标栏首个入口高亮', items[0].classList.contains('active') && items[0].getAttribute('aria-current') === 'page');
 
-// 点击切换视图
-items.find(i => i.dataset.view === 'sec-channels').click();
+// 统计/通知入口回到首页并定位卡片
+items.find(i => i.dataset.view === 'sec-stats').click();
 await new Promise(r => setTimeout(r, 50));
-ok('切换后渠道视图激活', d.querySelector('#sec-channels').classList.contains('active-view'));
-ok('切换后接入视图隐藏', !d.querySelector('#sec-integration').classList.contains('active-view'));
-ok('切换后渠道入口高亮', items.find(i => i.dataset.view === 'sec-channels').classList.contains('active'));
-ok('切换后面包屑标题更新', d.querySelector('#viewTitle').textContent.includes('渠道'));
-ok('切换后写入 localStorage', W.localStorage.getItem('cfn_active_view') === 'sec-channels');
+ok('统计入口回到首页视图', d.querySelector('#sec-home').classList.contains('active-view'));
+ok('统计入口回首页后高亮首页', items.find(i => i.dataset.view === 'sec-home').classList.contains('active'));
+ok('统计写入 localStorage', W.localStorage.getItem('cfn_active_view') === 'sec-home');
 
-// 所有核心功能入口完整
+// 切换视图入口：发送走独立弹窗
+items.find(i => i.dataset.view === 'sec-send').click();
+await new Promise(r => setTimeout(r, 20));
+ok('发送入口打开独立弹窗', !d.querySelector('#modalOverlay').classList.contains('hidden'));
+W.CFN_RAIL.closeModal();
+await new Promise(r => setTimeout(r, 20));
+
+// 设置入口打开设置中心
+items.find(i => i.dataset.settings === '1').click();
+await new Promise(r => setTimeout(r, 30));
+ok('设置入口打开设置中心抽屉', !d.querySelector('#settingsOverlay').classList.contains('hidden'));
+ok('设置中心 8 个标签', d.querySelectorAll('#settingsTabs .settings-tab').length === 8, String(d.querySelectorAll('#settingsTabs .settings-tab').length));
+ok('设置中心默认显示接入', d.querySelector('#settingsBody #sec-integration') && d.querySelector('#settingsBody #sec-integration').classList.contains('active-setting'));
+W.CFN_RAIL.closeSettings();
+await new Promise(r => setTimeout(r, 30));
+
+// 所有核心功能入口完整（设置类 section 归位后仍在 DOM）
 const secIds = [...d.querySelectorAll('.section')].map(s => s.id);
 ['sec-home','sec-integration','sec-send','sec-channels','sec-reach','sec-rules','sec-key','sec-tips','sec-api','sec-team','sec-stats','sec-list'].forEach(id => {
   ok('功能区块保留 ' + id, secIds.includes(id));
@@ -78,23 +92,23 @@ const secIds = [...d.querySelectorAll('.section')].map(s => s.id);
 
 // 图标栏搜索过滤
 const railSearch = d.querySelector('#railSearch');
-railSearch.value = '密钥';
+railSearch.value = '设置';
 railSearch.dispatchEvent(new W.Event('input', { bubbles: true }));
-ok('搜索过滤保留密钥入口', !items.find(i => i.dataset.view === 'sec-key').classList.contains('filtered-out'));
+ok('搜索过滤保留设置入口', !items.find(i => i.dataset.settings === '1').classList.contains('filtered-out'));
 ok('搜索过滤隐藏通知入口', items.find(i => i.dataset.view === 'sec-list').classList.contains('filtered-out'));
 railSearch.value = '';
 railSearch.dispatchEvent(new W.Event('input', { bubbles: true }));
 ok('清空搜索恢复全部入口', items.every(i => !i.classList.contains('filtered-out')));
 
 // 状态点同步到图标栏
-ok('渠道状态点为 load 或 on', /load|on/.test(d.querySelector('[data-dot="sec-channels"]').className));
+ok('统计状态点为 load 或 on', /load|on/.test(d.querySelector('[data-dot="sec-stats"]').className));
 ok('工作区状态镜像存在', !!d.querySelector('#viewStatus').textContent);
 
-// 恢复上次视图
-const { dom: dom2 } = makeDom('sec-stats');
+// 恢复上次视图：设置类历史值应回退首页
+const { dom: dom2 } = makeDom('sec-rules');
 const d2 = dom2.window.document;
 await new Promise(r => setTimeout(r, 400));
-ok('刷新后恢复首页视图', d2.querySelector('#sec-home').classList.contains('active-view'));
+ok('历史设置视图回退首页', d2.querySelector('#sec-home').classList.contains('active-view'));
 ok('统计与通知已移入首页同屏', !!d2.querySelector('#homeGrid #sec-stats') && !!d2.querySelector('#homeGrid #sec-list'));
 
 ok('无 JS 运行时错误', errors.length === 0, errors.join(' | '));
