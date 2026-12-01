@@ -176,7 +176,6 @@ const UI_CSS = `
   .brand h1 { font-size: 19px; margin: 0; letter-spacing: .2px; }
   .brand .sub { font-size: 12px; color: var(--muted); }
   .status { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
-  .status-live { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
   .status-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
   .dot.live { background: var(--ok); box-shadow: 0 0 0 3px rgba(22,163,74,.15); }
@@ -293,6 +292,24 @@ const UI_CSS = `
   }
   .status .icon-link { width: 34px; height: 34px; padding: 0; flex: none; }
   .status .icon-link svg { width: 16px; height: 16px; display: block; fill: currentColor; }
+  /* 更多菜单：收纳次要操作，点击展开；与顶栏按钮同规格 */
+  .more-wrap { position: relative; display: inline-flex; }
+  .more-wrap > .ghost { gap: 5px; }
+  .caret { font-size: 9px; line-height: 1; opacity: .7; transition: transform .15s; }
+  .more-wrap.open .caret { transform: rotate(180deg); }
+  .more-menu {
+    position: absolute; top: calc(100% + 6px); right: 0; z-index: 40;
+    min-width: 132px; display: flex; flex-direction: column; gap: 2px;
+    padding: 6px; border: var(--line); border-radius: 11px;
+    background: var(--card); box-shadow: var(--shadow);
+  }
+  .more-menu[hidden] { display: none; }
+  .more-menu .more-item {
+    display: flex; align-items: center; width: 100%; box-sizing: border-box;
+    padding: 8px 10px; border: none; border-radius: 8px; background: transparent;
+    color: var(--text); font-size: 12.5px; line-height: 1.4; text-align: left; text-decoration: none;
+  }
+  .more-menu .more-item:hover { background: rgba(79,140,255,.1); color: var(--primary); }
   /* 个人版开关与顶部按钮同规格：34px 高 / 9px 圆角 / 同款边框与悬停反馈 */
   .status .edition-toggle {
     align-self: center; vertical-align: middle;
@@ -584,12 +601,15 @@ const UI_CSS = `
   }
 
   /* ---------- v2.0：快捷导航 ---------- */
-  .quick-nav { display:flex; gap:6px; flex-wrap:wrap; margin:0 0 14px; }
+  .quick-nav { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 14px; }
   .quick-nav a {
     font-size:11.5px; color:var(--muted); text-decoration:none; border:var(--line);
     border-radius:999px; padding:4px 11px; background:transparent;
   }
   .quick-nav a:hover, .quick-nav a.active { color:var(--primary); border-color:var(--primary); }
+  /* 连接状态移到导航行最右侧；窄屏独占一行，避免挤压导航项 */
+  .quick-nav .nav-status { display:inline-flex; align-items:center; gap:7px; margin-left:auto; font-size:11.5px; color:var(--muted); white-space:nowrap; }
+  @media (max-width: 600px) { .quick-nav .nav-status { flex:1 1 100%; margin-left:0; padding-left:2px; } }
 
   /* ---------- 服务状态横条：与配置自检同款，顶部按钮点击显示 ---------- */
   .health-strip { border-bottom: var(--line); background: rgba(34,197,94,.06); }
@@ -718,7 +738,6 @@ const UI_CSS = `
     header.top { align-items:flex-start; }
     /* 顶部栏：状态/版本一行，操作按钮整行换行且左右对齐 */
     .status { width:100%; justify-content:flex-start; gap:8px 8px; }
-    .status-live { flex:1 1 auto; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     .edition-toggle { flex:none; }
     .status-actions { flex:1 1 100%; display:flex; flex-wrap:wrap; gap:7px; justify-content:flex-start; }
     .status .ghost, .status .icon-link { height:34px; padding:0 9px; font-size:12px; }
@@ -782,6 +801,14 @@ const UI_CSS = `
 
   .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
   .stat-card { background:var(--bg); border:var(--line); border-radius:10px; padding:13px 14px; }
+  /* 首屏骨架占位：与统计卡片同形，避免裸「加载中…」文字 */
+  .sk { position:relative; overflow:hidden; }
+  .sk::after { content:""; position:absolute; inset:0; transform:translateX(-100%);
+    background:linear-gradient(90deg,transparent,rgba(127,127,127,.13),transparent); animation:sk-shimmer 1.4s infinite; }
+  .sk-line { height:11px; border-radius:6px; background:rgba(127,127,127,.16); }
+  .sk-line.wide { width:72%; }
+  @keyframes sk-shimmer { 100% { transform:translateX(100%); } }
+  @media (prefers-reduced-motion: reduce) { .sk::after { animation:none; } }
   .stat-card .v { font-size:22px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; letter-spacing:-.3px; }
   .stat-card .k { font-size:12px; color:var(--muted-strong); margin-top:5px; font-weight:500; }
   .stat-block { margin-top:16px; }
@@ -841,7 +868,7 @@ const I18N_JS = `
       'app.sub': '免费、免服务器的消息通知',
       'nav.integration': '接入', 'nav.channels': '渠道', 'nav.rules': '规则', 'nav.keys': '密钥',
       'nav.send': '发送', 'nav.list': '通知', 'nav.stats': '统计', 'nav.docs': 'API 文档',
-      'header.theme': '主题', 'header.diag': '配置自检', 'header.health': '服务状态', 'header.logout': '退出', 'header.lang': 'EN',
+      'header.theme': '主题', 'header.diag': '配置自检', 'header.health': '服务状态', 'header.logout': '退出', 'header.lang': 'EN', 'header.more': '更多',
       'header.github': 'GitHub 项目主页', 'header.backTop': '回到顶部',
       'tips.title': '使用小贴士', 'tips.badge': '快速上手', 'tips.selfhost': '单文件 · 自托管',
       'tips.1': '软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，不要填进任何客户端或软件。',
@@ -901,7 +928,7 @@ const I18N_JS = `
       'app.sub': 'Free, serverless message notifications',
       'nav.integration': 'Integrations', 'nav.channels': 'Channels', 'nav.rules': 'Rules', 'nav.keys': 'Keys',
       'nav.send': 'Send', 'nav.list': 'Messages', 'nav.stats': 'Stats', 'nav.docs': 'API Docs',
-      'header.theme': 'Theme', 'header.diag': 'Diagnostics', 'header.health': 'Service status', 'header.logout': 'Sign out', 'header.lang': '中文',
+      'header.theme': 'Theme', 'header.diag': 'Diagnostics', 'header.health': 'Service status', 'header.logout': 'Sign out', 'header.lang': '中文', 'header.more': 'More',
       'header.github': 'GitHub repository', 'header.backTop': 'Back to top',
       'tips.title': 'Quick tips', 'tips.badge': 'Getting started', 'tips.selfhost': 'Single file · Self-hosted',
       'tips.1': 'Put only the rotating key in your apps. SEND_TOKEN is the admin key — never paste it into clients.',
@@ -1059,10 +1086,6 @@ const UI_HTML = `<!DOCTYPE html>
       </div>
     </div>
     <div class="status">
-      <span class="status-live">
-        <span class="dot" id="dot"></span>
-        <span id="statusText">正在连接…</span>
-      </span>
       <label class="edition-toggle" id="editionToggle" title="个人版 / 团队版切换">
         <span class="et-name" id="editionName" data-i18n="edition.personal">个人版</span>
         <input type="checkbox" id="chkTeamMode" />
@@ -1074,9 +1097,14 @@ const UI_HTML = `<!DOCTYPE html>
         <a class="icon-link" href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer" title="GitHub 项目主页" data-i18n-title="header.github" aria-label="GitHub 项目主页">
           <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
         </a>
-        <button class="ghost" id="btnDiag" style="display:none" data-i18n="header.diag">配置自检</button>
-        <button class="ghost" id="btnHealth" style="display:none" data-i18n="header.health">服务状态</button>
-        <a class="ghost" href="/docs" title="API 文档" data-i18n-title="nav.docs">API 文档</a>
+        <span class="more-wrap" id="moreWrap">
+          <button class="ghost" id="btnMore" data-i18n="header.more" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu" title="更多操作">更多 <span class="caret" aria-hidden="true">▾</span></button>
+          <span class="more-menu" id="moreMenu" role="menu" hidden>
+            <a class="more-item" href="/docs" role="menuitem" data-i18n="nav.docs">API 文档</a>
+            <button class="more-item" id="btnDiag" role="menuitem" style="display:none" data-i18n="header.diag">配置自检</button>
+            <button class="more-item" id="btnHealth" role="menuitem" style="display:none" data-i18n="header.health">服务状态</button>
+          </span>
+        </span>
         <button class="ghost" id="btnLogout" style="display:none" data-i18n="header.logout">退出</button>
       </span>
     </div>
@@ -1092,7 +1120,10 @@ const UI_HTML = `<!DOCTYPE html>
     <a href="#sec-team" data-nav="sec-team" data-i18n="nav.team" class="team-only">团队</a>
     <a href="#sec-list" data-nav="sec-list" data-i18n="nav.list">通知</a>
     <a href="#sec-stats" data-nav="sec-stats" data-i18n="nav.stats">统计</a>
-    <a href="/docs" data-nav="docs" data-i18n="nav.docs">API 文档</a>
+    <span class="nav-status" role="status">
+      <span class="dot" id="dot"></span>
+      <span id="statusText">正在连接…</span>
+    </span>
   </nav>
 
   <div class="panel">
@@ -1327,7 +1358,7 @@ const UI_HTML = `<!DOCTYPE html>
             <h2 data-i18n="sec.stats">统计看板</h2>
             <span class="tool-badge" id="statsBadge">读取中</span>
           </div>
-          <div class="stats-grid" id="statsCards"><div class="stat-card"><div class="v">—</div><div class="k">加载中…</div></div></div>
+          <div class="stats-grid" id="statsCards"><div class="stat-card sk" aria-busy="true" aria-label="统计加载中"><div class="sk-line wide"></div><div class="sk-line" style="margin-top:9px;width:52%"></div></div></div>
           <div class="stat-block"><h3 data-i18n="stats.sources">来源分布</h3><div id="statsSources"></div></div>
           <div class="stat-block"><h3 data-i18n="stats.channels">渠道投递</h3><div id="statsChannels"></div></div>
           <div class="stat-block"><h3>近 14 天 / UTC+8</h3><div class="stat-bars" id="statsDaily"></div><div class="stat-axis" id="statsAxis"></div><div class="stat-foot" id="statsNote"></div></div>
@@ -1352,7 +1383,10 @@ const UI_HTML = `<!DOCTYPE html>
           <div class="chips" id="sourceChips"></div>
           <div class="hint" style="margin:0 0 12px" data-i18n="note.list">折叠时显示标题与内容摘要，点击标题行展开全文；支持按来源过滤与按时间分组。</div>
           <div id="list">
-            <div class="empty"><div class="icon">◇</div><p>加载中…</p></div>
+            <div class="sk" aria-busy="true" aria-label="通知加载中" style="padding:14px 16px">
+              <div class="sk-line wide"></div><div class="sk-line" style="margin-top:12px;width:88%"></div>
+              <div class="sk-line" style="margin-top:20px;width:64%"></div><div class="sk-line" style="margin-top:12px;width:80%"></div>
+            </div>
           </div>
         </section>
       </div>
@@ -1794,7 +1828,7 @@ const UI_HTML = `<!DOCTYPE html>
         '</div>';
     }
     $('diagBody').innerHTML = html;
-    $('btnDiag').style.display = 'inline-flex';
+    $('btnDiag').style.display = 'flex';
     if (!allOk) $('diagStrip').hidden = false;
     if (!$('btnDiag').dataset.bound) {
       $('btnDiag').dataset.bound = '1';
@@ -1830,7 +1864,7 @@ const UI_HTML = `<!DOCTYPE html>
     $('healthGrid').innerHTML = html;
     $('healthBadge').textContent = good + '/' + items.length + ' 正常';
     $('healthBadge').className = 'tool-badge' + (good === items.length ? ' on' : '');
-    $('btnHealth').style.display = 'inline-flex';
+    $('btnHealth').style.display = 'flex';
     if (good !== items.length) $('healthStrip').hidden = false;
     if (!$('btnHealth').dataset.bound) {
       $('btnHealth').dataset.bound = '1';
@@ -2534,10 +2568,31 @@ const UI_HTML = `<!DOCTYPE html>
     var el = $(a.getAttribute('data-nav'));
     if (!el) return;
     if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    Array.prototype.forEach.call($('quickNav').children, function (n) {
+    Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (n) {
       n.className = n === a ? 'active' : '';
     });
   });
+
+  // 更多菜单：展开/收起，点击外部或选择菜单项后关闭
+  (function bindMoreMenu() {
+    var wrap = $('moreWrap'), btn = $('btnMore'), menu = $('moreMenu');
+    if (!wrap || !btn || !menu) return;
+    function close() { wrap.classList.remove('open'); menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+    btn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var willOpen = menu.hidden;
+      wrap.classList.toggle('open', willOpen);
+      menu.hidden = !willOpen;
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    });
+    document.addEventListener('click', function (e) {
+      if (!menu.hidden && !wrap.contains(e.target)) close();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    Array.prototype.forEach.call(menu.querySelectorAll('.more-item'), function (item) {
+      item.addEventListener('click', close);
+    });
+  })();
 
   $('fSearch').addEventListener('input', function () {
     state.search = this.value;
@@ -3117,7 +3172,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.6.0</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.7.0</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5576,7 +5631,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '2.6.0';
+const VERSION = '2.7.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
