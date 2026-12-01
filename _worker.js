@@ -198,6 +198,38 @@ const UI_CSS = `
   .section + .section { border-top: var(--line); }
   .section h2 { margin: 0 0 4px; font-size: 14px; font-weight: 650; letter-spacing: .2px; }
   .sec-desc { font-size: 12px; color: var(--muted); margin: 0 0 14px; line-height: 1.65; }
+  /* P1：左侧分组与统一模块头 */
+  .panel-side .section { padding: 20px; }
+  .side-group + .side-group { border-top: var(--line); }
+  .group-head { display:flex; align-items:center; gap:10px; padding:14px 20px 0; font-size:11.5px; color:var(--muted); letter-spacing:.6px; }
+  .group-head::after { content:''; flex:1; height:1px; background:var(--line); }
+  .sec-title { display:flex; align-items:center; gap:12px; min-width:0; }
+  .sec-ico { width:28px; height:28px; flex:none; display:flex; align-items:center; justify-content:center; border-radius:8px; background:rgba(79,140,255,.1); color:var(--primary); }
+  .sec-ico svg { width:16px; height:16px; display:block; }
+  .section.in-view { box-shadow: inset 2px 0 0 var(--primary); }
+  /* P2：模块搜索 / 折叠展开 / 组折叠 */
+  .side-tools { display:flex; align-items:center; gap:8px; padding:14px 20px 2px; }
+  .side-tools .search-box { flex:1 1 auto; min-width:0; }
+  .side-tools .side-actions { display:flex; gap:6px; flex:none; }
+  .side-tools .side-actions button {
+    font-size:11px; padding:6px 9px; border-radius:8px; border:var(--line);
+    background:transparent; color:var(--muted); cursor:pointer; white-space:nowrap;
+  }
+  .side-tools .side-actions button:hover { color:var(--primary); border-color:var(--primary); }
+  .group-head[role="button"] { cursor:pointer; user-select:none; }
+  .grp-caret { flex:none; font-size:9px; color:var(--muted); transition:transform .18s ease; }
+  .side-group.collapsed .grp-caret { transform:rotate(-90deg); }
+  .side-group.collapsed .section { display:none; }
+  .section-toggle { cursor:pointer; user-select:none; }
+  .sec-caret { margin-left:auto; flex:none; font-size:9px; color:var(--muted); transition:transform .18s ease; }
+  .section.collapsed .sec-caret { transform:rotate(-90deg); }
+  .sec-body { display:grid; grid-template-rows:1fr; transition:grid-template-rows .18s ease; }
+  .sec-body > .sec-inner { min-height:0; overflow:hidden; }
+  .section.collapsed .sec-body { grid-template-rows:0fr; }
+  .section.collapsed .sec-body > .sec-inner { visibility:hidden; }
+  .section.search-hit { box-shadow: inset 2px 0 0 var(--primary); background:rgba(79,140,255,.05); }
+  .section.search-hit .tool-head h2 { color:var(--primary); }
+  .section.filtered-out { display:none !important; }
 
   /* ---------- 表单 ---------- */
   label { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 5px; }
@@ -226,12 +258,15 @@ const UI_CSS = `
 
   /* ---------- 工具模块：统一头部 / 状态 / 卡片 ---------- */
   .tool-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .tool-head h2 { margin: 0; }
+  .tool-head h2 { margin: 0; line-height: 20px; }
   .tool-badge {
     flex: none; font-size: 10.5px; color: var(--muted); line-height: 1.5;
     border: var(--line); border-radius: 999px; padding: 1px 8px;
   }
-  .tool-badge.on { color: var(--ok); border-color: var(--ok); }
+  .tool-badge.on { color: var(--ok); border-color: var(--ok); background: rgba(22,163,74,.08); }
+  .tool-badge.idle { color: var(--muted); border-color: var(--border); }
+  .tool-badge.loading { color: var(--primary); border-color: var(--primary); background: rgba(79,140,255,.08); }
+  .tool-badge.optional { border-style: dashed; color: var(--muted-strong); }
   .tool-note { font-size: 12px; color: var(--muted); margin: 7px 0 14px; line-height: 1.65; }
   .tool-note b { color: var(--text); font-weight: 600; }
   .inline-status {
@@ -246,7 +281,7 @@ const UI_CSS = `
   .inline-status.info { color: var(--muted); }
 
   /* ---------- 推送接入方式切换 ---------- */
-  .intg-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 2px 0 12px; }
+  .intg-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; margin: 2px 0 12px; }
   .intg-tab {
     font-size: 11px; padding: 6px 4px; border-radius: 8px;
     border: var(--line); background: transparent; color: var(--muted); cursor: pointer;
@@ -321,7 +356,9 @@ const UI_CSS = `
   .status .edition-toggle:hover .et-name { color: var(--primary); }
   button.danger { color: var(--danger); }
   button:disabled { opacity: .5; cursor: not-allowed; }
-  .row { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+  .row.tight { margin-top: 8px; }
+  .panel-side button { min-height: 32px; padding: 7px 12px; font-size: 12.5px; }
 
   /* ---------- 自检条 ---------- */
   .diag-strip { border-bottom: var(--line); background: rgba(79,140,255,.05); }
@@ -607,6 +644,8 @@ const UI_CSS = `
     border-radius:999px; padding:4px 11px; background:transparent;
   }
   .quick-nav a:hover, .quick-nav a.active { color:var(--primary); border-color:var(--primary); }
+  .quick-nav a.active { background:rgba(79,140,255,.1); position:relative; }
+  .quick-nav a.active::after { content:''; position:absolute; left:11px; right:11px; bottom:-3px; height:2px; border-radius:2px; background:var(--primary); }
   /* 连接状态移到导航行最右侧；窄屏独占一行，避免挤压导航项 */
   .quick-nav .nav-status { display:inline-flex; align-items:center; gap:7px; margin-left:auto; font-size:11.5px; color:var(--muted); white-space:nowrap; }
   @media (max-width: 600px) { .quick-nav .nav-status { flex:1 1 100%; margin-left:0; padding-left:2px; } }
@@ -744,6 +783,10 @@ const UI_CSS = `
     .status .icon-link { width:34px; padding:0; }
     .brand h1 { font-size:17px; }
     .section { padding:16px 14px; }
+    .panel-side .section { padding:16px 14px; }
+    .group-head { padding:12px 14px 0; }
+    .side-tools { padding:12px 14px 2px; }
+    .side-tools .side-actions button { padding:6px 7px; font-size:10.5px; }
     .panel-cols { grid-template-columns:1fr; }
     .intg-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .intg-code { max-height:200px; font-size:12px; }
@@ -855,7 +898,7 @@ const UI_CSS = `
   .remember-master { margin:8px 0 2px; font-size:12px; color:var(--muted); }
   .remember-master input { width:auto; margin:0; accent-color:var(--primary); }
   #masterSaveHint { min-height:16px; }
-  #forgetMasterRow { margin-top:6px; }
+  #forgetMasterRow { margin-top:8px; }
 `;
 
 // L3：中英文字典随页面下发，不依赖外部资源；模板注入点由 applyTurnstile 统一处理。
@@ -868,6 +911,8 @@ const I18N_JS = `
       'app.sub': '免费、免服务器的消息通知',
       'nav.integration': '接入', 'nav.channels': '渠道', 'nav.rules': '规则', 'nav.keys': '密钥',
       'nav.send': '发送', 'nav.list': '通知', 'nav.stats': '统计', 'nav.docs': 'API 文档',
+      'group.start': '快速开始', 'group.channels': '通道配置', 'group.ops': '安全与运维',
+      'label.moduleSearch': '搜索模块或字段…', 'btn.expandAll': '全部展开',
       'header.theme': '主题', 'header.diag': '配置自检', 'header.health': '服务状态', 'header.logout': '退出', 'header.lang': 'EN', 'header.more': '更多',
       'header.github': 'GitHub 项目主页', 'header.backTop': '回到顶部',
       'tips.title': '使用小贴士', 'tips.badge': '快速上手', 'tips.selfhost': '单文件 · 自托管',
@@ -877,7 +922,7 @@ const I18N_JS = `
       'tips.4': '把「通知中心」地址收藏到手机桌面，或复制上方 curl 接入现有脚本，几秒即可完成迁移。',
       'status.connecting': '正在连接…', 'status.live': '已连接', 'status.error': '连接失败',
       'sec.integration': '推送接入', 'sec.channels': '通知渠道', 'sec.rules': '规则与模板',
-      'sec.keys': '密钥与轮换', 'sec.send': '发送测试通知', 'sec.list': '最近通知', 'sec.stats': '统计看板',
+      'sec.keys': '密钥与轮换', 'sec.send': '发送测试', 'sec.list': '最近通知', 'sec.stats': '统计看板',
       'badge.ways': '9 种方式', 'badge.optional': '可选',
       'note.integration': '点标签查看示例，复制后把示例里的密钥换成下方生成的轮换推送密钥即可。',
       'note.channels': '企业微信 / 钉钉 / 飞书可同时启用。Webhook 只保存在你自己的 KV，面板展示时自动脱敏。',
@@ -928,6 +973,8 @@ const I18N_JS = `
       'app.sub': 'Free, serverless message notifications',
       'nav.integration': 'Integrations', 'nav.channels': 'Channels', 'nav.rules': 'Rules', 'nav.keys': 'Keys',
       'nav.send': 'Send', 'nav.list': 'Messages', 'nav.stats': 'Stats', 'nav.docs': 'API Docs',
+      'group.start': 'Quick start', 'group.channels': 'Delivery setup', 'group.ops': 'Security & ops',
+      'label.moduleSearch': 'Search modules or fields…', 'btn.expandAll': 'Expand all',
       'header.theme': 'Theme', 'header.diag': 'Diagnostics', 'header.health': 'Service status', 'header.logout': 'Sign out', 'header.lang': '中文', 'header.more': 'More',
       'header.github': 'GitHub repository', 'header.backTop': 'Back to top',
       'tips.title': 'Quick tips', 'tips.badge': 'Getting started', 'tips.selfhost': 'Single file · Self-hosted',
@@ -1112,14 +1159,14 @@ const UI_HTML = `<!DOCTYPE html>
 
   <nav class="quick-nav" id="quickNav">
     <a href="#sec-integration" data-nav="sec-integration" data-i18n="nav.integration">接入</a>
+    <a href="#sec-send" data-nav="sec-send" data-i18n="nav.send">发送</a>
     <a href="#sec-channels" data-nav="sec-channels" data-i18n="nav.channels">渠道</a>
     <a href="#sec-reach" data-nav="sec-reach" data-i18n="nav.reach">直达</a>
     <a href="#sec-rules" data-nav="sec-rules" data-i18n="nav.rules">规则</a>
     <a href="#sec-key" data-nav="sec-key" data-i18n="nav.keys">密钥</a>
-    <a href="#sec-send" data-nav="sec-send" data-i18n="nav.send">发送</a>
     <a href="#sec-team" data-nav="sec-team" data-i18n="nav.team" class="team-only">团队</a>
-    <a href="#sec-list" data-nav="sec-list" data-i18n="nav.list">通知</a>
     <a href="#sec-stats" data-nav="sec-stats" data-i18n="nav.stats">统计</a>
+    <a href="#sec-list" data-nav="sec-list" data-i18n="nav.list">通知</a>
     <span class="nav-status" role="status">
       <span class="dot" id="dot"></span>
       <span id="statusText">正在连接…</span>
@@ -1132,17 +1179,26 @@ const UI_HTML = `<!DOCTYPE html>
     </div>
     <div class="health-strip" id="healthStrip" hidden>
       <div class="health-inner">
-        <div class="health-head"><b data-i18n="header.health">服务状态</b><span class="tool-badge" id="healthBadge">检查中</span></div>
+        <div class="health-head"><b data-i18n="header.health">服务状态</b><span class="tool-badge idle" id="healthBadge">检查中</span></div>
         <div class="health-grid" id="healthGrid"></div>
       </div>
     </div>
 
     <div class="panel-cols">
       <div class="panel-side">
+        <div class="side-tools">
+          <div class="search-box"><input id="fModuleSearch" type="search" data-i18n-ph="label.moduleSearch" placeholder="搜索模块或字段…" autocomplete="off" aria-label="搜索模块" /></div>
+          <div class="side-actions">
+            <button type="button" id="btnExpandAll" data-i18n="btn.expandAll">全部展开</button>
+            <button type="button" id="btnCollapseAll" data-i18n="btn.collapseAll">全部折叠</button>
+          </div>
+        </div>
+        <div class="side-group" data-group="start">
+          <div class="group-head" data-i18n="group.start">快速开始</div>
         <section class="section" id="sec-integration">
           <div class="tool-head">
-            <h2 data-i18n="sec.integration">推送接入</h2>
-            <span class="tool-badge" data-i18n="badge.ways">9 种方式</span>
+            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v3M10 2v3M3.5 6h9v2a4.5 4.5 0 0 1-9 0V6zM8 12.5V14"/></svg></span><h2 data-i18n="sec.integration">推送接入</h2></div>
+            <span class="tool-badge idle" data-i18n="badge.ways">9 种方式</span>
           </div>
           <p class="tool-note" data-i18n="note.integration">点标签查看示例，复制后把示例里的密钥换成下方生成的轮换推送密钥即可。</p>
           <div class="intg-tabs" id="intgTabs"></div>
@@ -1174,10 +1230,39 @@ const UI_HTML = `<!DOCTYPE html>
           </div>
         </section>
 
+        <section class="section" id="sec-send">
+          <div class="tool-head">
+            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L2 7l5 2 2 5 5-12zM7 9l7-7"/></svg></span><h2 data-i18n="sec.send">发送测试</h2></div>
+            <span class="tool-badge idle" id="wecomBadge">企微 —</span>
+            <span class="tool-badge idle" id="sendChannelsBadge">渠道 —</span>
+          </div>
+          <p class="tool-note" data-i18n="note.send">先填标题或内容，点「发送通知」验证链路；密钥可留空以使用浏览器保存值。</p>
+          <label for="fTitle">标题</label>
+          <input id="fTitle" placeholder="例如：构建完成" autocomplete="off" />
+          <label for="fContent">内容</label>
+          <textarea id="fContent" placeholder="支持 {date} 等变量模板，留空亦可发送"></textarea>
+          <label for="fSendToken">发送密钥（SEND_TOKEN 或轮换密钥）</label>
+          <input id="fSendToken" type="password" placeholder="留空则使用已保存的密钥" autocomplete="off" />
+          <div class="hint" id="sendHint"></div>
+          <div class="row">
+            <button class="primary" id="btnSend">发送通知</button>
+            <button class="ghost" id="btnCopyCurl">复制 curl</button>
+            <button class="ghost" id="btnTestWecom" data-i18n="btn.testWecom">测试企微</button>
+            <button class="ghost" id="btnTestDingtalk" data-i18n="btn.testDingtalk">测试钉钉</button>
+            <button class="ghost" id="btnTestFeishu" data-i18n="btn.testFeishu">测试飞书</button>
+          </div>
+          <div class="inline-status" id="sendFeedback" role="status"></div>
+          <div class="hint" id="wecomHint"></div>
+          <div class="hint box" id="curlBox" style="display:none"></div>
+        </section>
+        </div>
+
+        <div class="side-group" data-group="channels">
+          <div class="group-head" data-i18n="group.channels">通道配置</div>
         <section class="section" id="sec-channels">
           <div class="tool-head">
-            <h2 data-i18n="sec.channels">通知渠道</h2>
-            <span class="tool-badge" id="channelBadge">读取中</span>
+            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.5 2h-11L4 11zM6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg></span><h2 data-i18n="sec.channels">通知渠道</h2></div>
+            <span class="tool-badge loading" id="channelBadge">读取中</span>
           </div>
           <p class="tool-note" data-i18n="note.channels">企业微信 / 钉钉 / 飞书可同时启用。Webhook 只保存在你自己的 KV，面板展示时自动脱敏。</p>
           <div id="channelList"></div>
@@ -1190,8 +1275,8 @@ const UI_HTML = `<!DOCTYPE html>
 
         <section class="section" id="sec-reach">
           <div class="tool-head">
-            <h2 data-i18n="sec.reach">手机直达</h2>
-            <span class="tool-badge" id="reachBadge" data-i18n="badge.reach">读取中</span>
+            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="1.5" width="8" height="13" rx="2"/><path d="M7 12.2h2"/></svg></span><h2 data-i18n="sec.reach">手机直达</h2></div>
+            <span class="tool-badge loading" id="reachBadge" data-i18n="badge.reach">读取中</span>
           </div>
           <p class="tool-note" data-i18n="note.reach">把通知直接推到你的手机：Bark / PushDeer / Telegram / 企业微信应用。密钥只存你自己的 KV，面板自动脱敏。</p>
           <div class="hint" data-i18n="label.reachType">推送方式</div>
@@ -1228,12 +1313,12 @@ const UI_HTML = `<!DOCTYPE html>
           </div>
           <label data-i18n="label.reachName">备注名称</label>
           <input type="text" id="fReachName" placeholder="例如：我的 iPhone" autocomplete="off" />
-          <div class="row" style="margin-top:10px">
+          <div class="row tight">
             <button class="primary" id="btnAddReach" data-i18n="btn.addReach">添加直达</button>
           </div>
           <div id="reachList" style="margin-top:12px"></div>
           <div class="inline-status" id="reachStatus" role="status"></div>
-          <div class="row" style="margin-top:10px">
+          <div class="row tight">
             <button class="primary" id="btnSaveReach" data-i18n="btn.saveReach">保存直达配置</button>
           </div>
           <div class="hint" id="reachHint">保存需要管理主密钥 SEND_TOKEN。</div>
@@ -1241,12 +1326,12 @@ const UI_HTML = `<!DOCTYPE html>
 
         <section class="section" id="sec-rules">
           <div class="tool-head">
-            <h2 data-i18n="sec.rules">规则与模板</h2>
-            <span class="tool-badge" id="ruleBadge" data-i18n="badge.optional">可选</span>
+            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="6" cy="4" r="1.6" fill="currentColor" stroke="none"/><circle cx="11" cy="8" r="1.6" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span><h2 data-i18n="sec.rules">规则与模板</h2></div>
+            <span class="tool-badge optional" id="ruleBadge" data-i18n="badge.optional">可选</span>
           </div>
           <p class="tool-note" data-i18n="note.rules">静默时段内的消息仍会存入通知中心，只是不推送到外部渠道。</p>
           <label><input type="checkbox" id="fQuietEnabled" style="width:auto;margin-right:6px" />启用静默时段</label>
-          <div class="row" style="margin-top:8px">
+          <div class="row tight">
             <input type="time" id="fQuietStart" value="23:00" style="flex:1" />
             <input type="time" id="fQuietEnd" value="07:00" style="flex:1" />
           </div>
@@ -1259,11 +1344,14 @@ const UI_HTML = `<!DOCTYPE html>
           <div class="inline-status" id="ruleStatus" role="status"></div>
           <div class="hint box" id="varPreview" style="display:none"></div>
         </section>
+        </div>
 
+        <div class="side-group" data-group="ops">
+          <div class="group-head" data-i18n="group.ops">安全与运维</div>
         <section class="section" id="sec-key">
           <div class="tool-head">
-            <h2 data-i18n="sec.keys">密钥与轮换</h2>
-            <span class="tool-badge" id="keyBadge">读取中</span>
+            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="3"/><path d="M7.2 8.2L14 15M11.5 12.5l1.5-1.5"/></svg></span><h2 data-i18n="sec.keys">密钥与轮换</h2></div>
+            <span class="tool-badge loading" id="keyBadge">读取中</span>
           </div>
           <p class="tool-note" data-i18n="note.keys">软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，仅用于下方操作，不要填进软件。</p>
           <label for="fMasterToken">管理主密钥 SEND_TOKEN</label>
@@ -1283,36 +1371,10 @@ const UI_HTML = `<!DOCTYPE html>
           <div class="hint" id="rotateHint"></div>
         </section>
 
-        <section class="section" id="sec-send">
-          <div class="tool-head">
-            <h2 data-i18n="sec.send">发送测试通知</h2>
-            <span class="tool-badge" id="wecomBadge">企微 —</span>
-            <span class="tool-badge" id="sendChannelsBadge">渠道 —</span>
-          </div>
-          <p class="tool-note" data-i18n="note.send">先填标题或内容，点「发送通知」验证链路；密钥可留空以使用浏览器保存值。</p>
-          <label for="fTitle">标题</label>
-          <input id="fTitle" placeholder="例如：构建完成" autocomplete="off" />
-          <label for="fContent">内容</label>
-          <textarea id="fContent" placeholder="支持 {date} 等变量模板，留空亦可发送"></textarea>
-          <label for="fSendToken">发送密钥（SEND_TOKEN 或轮换密钥）</label>
-          <input id="fSendToken" type="password" placeholder="留空则使用已保存的密钥" autocomplete="off" />
-          <div class="hint" id="sendHint"></div>
-          <div class="row">
-            <button class="primary" id="btnSend">发送通知</button>
-            <button class="ghost" id="btnCopyCurl">复制 curl</button>
-            <button class="ghost" id="btnTestWecom" data-i18n="btn.testWecom">测试企微</button>
-            <button class="ghost" id="btnTestDingtalk" data-i18n="btn.testDingtalk">测试钉钉</button>
-            <button class="ghost" id="btnTestFeishu" data-i18n="btn.testFeishu">测试飞书</button>
-          </div>
-          <div class="inline-status" id="sendFeedback" role="status"></div>
-          <div class="hint" id="wecomHint"></div>
-          <div class="hint box" id="curlBox" style="display:none"></div>
-        </section>
-
         <section class="section" id="sec-tips">
           <div class="tool-head">
-            <h2 data-i18n="tips.title">使用小贴士</h2>
-            <span class="tool-badge" data-i18n="tips.badge">快速上手</span>
+            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a3 3 0 1 1 6 0c0 1.5-1 2-1.5 3h-3C6 12 5 11.5 5 10zM6.5 15h3"/></svg></span><h2 data-i18n="tips.title">使用小贴士</h2></div>
+            <span class="tool-badge optional" data-i18n="tips.badge">快速上手</span>
           </div>
           <div class="tips-list">
             <div class="tips-item"><span class="tips-ico">1</span><span class="tips-txt" data-i18n="tips.1">软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，不要填进任何客户端或软件。</span></div>
@@ -1326,13 +1388,14 @@ const UI_HTML = `<!DOCTYPE html>
             <span data-i18n="tips.selfhost">单文件 · 自托管</span>
           </div>
         </section>
+        </div>
       </div>
 
       <div class="panel-main">
         <section class="section team-only" id="sec-team">
           <div class="tool-head">
-            <h2 data-i18n="sec.team">团队成员</h2>
-            <span class="tool-badge" id="teamBadge" data-i18n="badge.team">成员 0</span>
+            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><path d="M1.5 14c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5M10.5 3a2.5 2.5 0 0 1 0 5M11 9.5c2 .5 3.5 2.3 3.5 4.5"/></svg></span><h2 data-i18n="sec.team">团队成员</h2></div>
+            <span class="tool-badge idle" id="teamBadge" data-i18n="badge.team">成员 0</span>
           </div>
           <p class="tool-note" data-i18n="note.team">团队版可添加成员、分配独立密钥与每日配额。成员数据与个人版隔离；关闭开关即回到个人版。</p>
           <div class="member-form" id="memberForm">
@@ -1340,11 +1403,11 @@ const UI_HTML = `<!DOCTYPE html>
               <input type="text" id="fMemberId" placeholder="成员 ID（小写字母/数字，2-32 位）" autocomplete="off" style="flex:1" />
               <input type="text" id="fMemberName" placeholder="显示名称" autocomplete="off" style="flex:1" />
             </div>
-            <div class="row" style="margin-top:8px">
+            <div class="row tight">
               <input type="number" id="fMemberQuota" value="200" min="1" max="100000" placeholder="每日配额" style="flex:1" />
               <input type="password" id="fMemberSendKey" placeholder="发送密钥（留空自动生成）" autocomplete="off" style="flex:1" />
             </div>
-            <div class="row" style="margin-top:8px">
+            <div class="row tight">
               <button class="primary" id="btnSaveMember" data-i18n="btn.saveMember">保存成员</button>
             </div>
           </div>
@@ -1355,8 +1418,8 @@ const UI_HTML = `<!DOCTYPE html>
 
         <section class="section" id="sec-stats">
           <div class="tool-head">
-            <h2 data-i18n="sec.stats">统计看板</h2>
-            <span class="tool-badge" id="statsBadge">读取中</span>
+            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V9M6 14V5M10 14v-3M14 14V3"/></svg></span><h2 data-i18n="sec.stats">统计看板</h2></div>
+            <span class="tool-badge loading" id="statsBadge">读取中</span>
           </div>
           <div class="stats-grid" id="statsCards"><div class="stat-card sk" aria-busy="true" aria-label="统计加载中"><div class="sk-line wide"></div><div class="sk-line" style="margin-top:9px;width:52%"></div></div></div>
           <div class="stat-block"><h3 data-i18n="stats.sources">来源分布</h3><div id="statsSources"></div></div>
@@ -1366,7 +1429,7 @@ const UI_HTML = `<!DOCTYPE html>
 
         <section class="section" id="sec-list">
           <div class="list-head">
-            <h2 data-i18n="sec.list">最近通知</h2>
+            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></span><h2 data-i18n="sec.list">最近通知</h2></div>
             <div class="list-actions">
               <span class="count" id="count"></span>
               <button class="ghost toggle-all" id="btnToggleAll" data-i18n="btn.toggleAll">全部展开</button>
@@ -1863,7 +1926,7 @@ const UI_HTML = `<!DOCTYPE html>
     }
     $('healthGrid').innerHTML = html;
     $('healthBadge').textContent = good + '/' + items.length + ' 正常';
-    $('healthBadge').className = 'tool-badge' + (good === items.length ? ' on' : '');
+    $('healthBadge').className = 'tool-badge ' + (good === items.length ? 'on' : 'idle');
     $('btnHealth').style.display = 'flex';
     if (good !== items.length) $('healthStrip').hidden = false;
     if (!$('btnHealth').dataset.bound) {
@@ -1896,7 +1959,7 @@ const UI_HTML = `<!DOCTYPE html>
       : '尚未生成轮换密钥：填入 SEND_TOKEN 后点「生成新密钥」。';
     var badge = $('keyBadge');
     badge.textContent = s.rotatingKeyReady ? '已就绪' : '未生成';
-    badge.className = 'tool-badge' + (s.rotatingKeyReady ? ' on' : '');
+    badge.className = 'tool-badge ' + (s.rotatingKeyReady ? 'on' : 'idle');
   }
 
   function sourceChips() {
@@ -2045,7 +2108,7 @@ const UI_HTML = `<!DOCTYPE html>
       if (!s || !s.ok) return;
       var badge = $('statsBadge');
       badge.textContent = s.total + ' 条';
-      badge.className = 'tool-badge' + (s.total ? ' on' : '');
+      badge.className = 'tool-badge ' + (s.total ? 'on' : 'idle');
       var NL = String.fromCharCode(10);
       var maxDay = 1;
       for (var i = 0; i < s.daily.length; i++) maxDay = Math.max(maxDay, s.daily[i].count);
@@ -2228,7 +2291,7 @@ const UI_HTML = `<!DOCTYPE html>
     var badge = $('reachBadge');
     var ready = items.filter(function (t) { return t.configured && t.enabled !== false; }).length;
     badge.textContent = ready + '/' + items.length + ' 已配置';
-    badge.className = 'tool-badge' + (ready ? ' on' : '');
+    badge.className = 'tool-badge ' + (ready ? 'on' : 'idle');
   }
 
   function loadReach() {
@@ -2338,7 +2401,7 @@ const UI_HTML = `<!DOCTYPE html>
     var badge = $('teamBadge');
     if (badge) {
       badge.textContent = items.length + ' 成员';
-      badge.className = 'tool-badge' + (items.length ? ' on' : '');
+      badge.className = 'tool-badge ' + (items.length ? 'on' : 'idle');
     }
   }
 
@@ -2459,7 +2522,7 @@ const UI_HTML = `<!DOCTYPE html>
         : '未配置 WECOM_WEBHOOK，可在 Worker Secrets 或渠道面板中设置后开启推送。';
       var wb = $('wecomBadge');
       wb.textContent = wecomReady ? '企微已开启' : '企微未配置';
-      wb.className = 'tool-badge' + (wecomReady ? ' on' : '');
+      wb.className = 'tool-badge ' + (wecomReady ? 'on' : 'idle');
       // v2.2：三个渠道的测试按钮按各自配置状态独立启用，不再依赖企微 Webhook。
       var ids = [
         ['btnTestWecom', 'wecom', '企业微信'],
@@ -2480,7 +2543,7 @@ const UI_HTML = `<!DOCTYPE html>
       var cb = $('sendChannelsBadge');
       if (cb) {
         cb.textContent = ready + '/' + ids.length + ' 渠道可用';
-        cb.className = 'tool-badge' + (ready ? ' on' : '');
+        cb.className = 'tool-badge ' + (ready ? 'on' : 'idle');
       }
       renderDiagnostics(s);
       renderKeyStatus(s);
@@ -2562,16 +2625,178 @@ const UI_HTML = `<!DOCTYPE html>
     toast(next === 'en' ? 'Switched to English' : '已切换为中文');
   });
 
+  function setActiveNav(a) {
+    Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (n) {
+      var on = n === a;
+      n.className = on ? 'active' : '';
+      var target = $(n.getAttribute('data-nav'));
+      if (target) target.classList.toggle('in-view', on);
+    });
+  }
+
   $('quickNav').addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-nav]');
     if (!a) return;
     var el = $(a.getAttribute('data-nav'));
     if (!el) return;
+    // P2：目标区块若被折叠或过滤，先恢复可见再滚动
+    if (window.CFN_SIDEBAR) window.CFN_SIDEBAR.reveal(a.getAttribute('data-nav'));
     if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (n) {
-      n.className = n === a ? 'active' : '';
-    });
+    setActiveNav(a);
   });
+
+  // P2：左列模块搜索、区块折叠与状态记忆（禁用 JS 时全部内容仍可见）
+  (function initSidebar() {
+    var side = document.querySelector('.panel-side');
+    if (!side) return;
+    var STORE = 'cfn_side_sections';
+    var defaults = { 'sec-integration': true, 'sec-send': true };
+    var sections = Array.prototype.slice.call(side.querySelectorAll('.section'));
+    var search = $('fModuleSearch');
+
+    function readSaved() {
+      try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; }
+    }
+    function isOpen(sec, saved) {
+      return Object.prototype.hasOwnProperty.call(saved, sec.id) ? !!saved[sec.id] : defaults[sec.id] === true;
+    }
+    function persist() {
+      var m = {}, saved = readSaved();
+      sections.forEach(function (s) { m[s.id] = !s.classList.contains('collapsed'); });
+      Object.keys(saved).forEach(function (k) { if (!(k in m)) m[k] = saved[k]; });
+      try { localStorage.setItem(STORE, JSON.stringify(m)); } catch (e) {}
+    }
+    function setSection(sec, open, silent) {
+      if (!sec) return;
+      sec.classList.toggle('collapsed', !open);
+      var head = sec.querySelector('.tool-head');
+      if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
+      if (!silent) persist();
+    }
+    function setGroup(grp, collapsed) {
+      if (!grp) return;
+      grp.classList.toggle('collapsed', collapsed);
+      var gh = grp.querySelector('.group-head');
+      if (gh) gh.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    }
+
+    // 运行时包裹内容：HTML 字面量保持简洁，DOM 保留、表单逻辑不受影响
+    sections.forEach(function (sec) {
+      var head = sec.querySelector('.tool-head');
+      if (!head || sec.querySelector('.sec-body')) return;
+      var body = document.createElement('div');
+      body.className = 'sec-body';
+      var inner = document.createElement('div');
+      inner.className = 'sec-inner';
+      while (head.nextSibling) inner.appendChild(head.nextSibling);
+      body.appendChild(inner);
+      sec.appendChild(body);
+      head.classList.add('section-toggle');
+      head.setAttribute('role', 'button');
+      head.setAttribute('tabindex', '0');
+      head.setAttribute('aria-expanded', 'true');
+      var caret = document.createElement('span');
+      caret.className = 'sec-caret';
+      caret.setAttribute('aria-hidden', 'true');
+      caret.textContent = '▾';
+      head.appendChild(caret);
+    });
+
+    var saved = readSaved();
+    sections.forEach(function (sec) { setSection(sec, isOpen(sec, saved), true); });
+
+    Array.prototype.forEach.call(side.querySelectorAll('.side-group'), function (grp) {
+      var gh = grp.querySelector('.group-head');
+      if (!gh) return;
+      gh.setAttribute('role', 'button');
+      gh.setAttribute('tabindex', '0');
+      gh.setAttribute('aria-expanded', 'true');
+      var caret = document.createElement('span');
+      caret.className = 'grp-caret';
+      caret.setAttribute('aria-hidden', 'true');
+      caret.textContent = '▾';
+      gh.insertBefore(caret, gh.firstChild);
+      function toggle() {
+        var collapsing = !grp.classList.contains('collapsed');
+        setGroup(grp, collapsing);
+        Array.prototype.forEach.call(grp.querySelectorAll('.section'), function (s) { setSection(s, !collapsing, true); });
+        persist();
+      }
+      gh.addEventListener('click', toggle);
+      gh.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+    });
+
+    sections.forEach(function (sec) {
+      var head = sec.querySelector('.tool-head');
+      if (!head) return;
+      function toggle() { setSection(sec, sec.classList.contains('collapsed')); }
+      head.addEventListener('click', toggle);
+      head.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+    });
+
+    function setAll(open) {
+      Array.prototype.forEach.call(side.querySelectorAll('.side-group'), function (grp) { setGroup(grp, false); });
+      sections.forEach(function (s) { setSection(s, open, true); });
+      persist();
+    }
+    var eb = $('btnExpandAll'), cb = $('btnCollapseAll');
+    if (eb) eb.addEventListener('click', function () { setAll(true); });
+    if (cb) cb.addEventListener('click', function () { setAll(false); });
+
+    function applySearch() {
+      var q = (search && search.value || '').trim().toLowerCase();
+      sections.forEach(function (sec) { sec.classList.remove('search-hit', 'filtered-out'); });
+      if (!q) {
+        var cur = readSaved();
+        sections.forEach(function (sec) { setSection(sec, isOpen(sec, cur), true); });
+        return;
+      }
+      sections.forEach(function (sec) {
+        var hay = '';
+        var h2 = sec.querySelector('h2'); if (h2) hay += h2.textContent + ' ';
+        var note = sec.querySelector('.tool-note'); if (note) hay += note.textContent + ' ';
+        Array.prototype.forEach.call(sec.querySelectorAll('label'), function (l) { hay += l.textContent + ' '; });
+        Array.prototype.forEach.call(sec.querySelectorAll('input,textarea,button'), function (el) {
+          hay += (el.getAttribute('placeholder') || '') + ' ' + (el.textContent || '') + ' ';
+        });
+        if (hay.toLowerCase().indexOf(q) < 0) {
+          sec.classList.add('filtered-out');
+          return;
+        }
+        sec.classList.add('search-hit');
+        setGroup(sec.closest ? sec.closest('.side-group') : null, false);
+        setSection(sec, true, true);
+      });
+    }
+    if (search) {
+      search.addEventListener('input', applySearch);
+      search.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { search.value = ''; applySearch(); search.blur(); }
+      });
+    }
+    document.addEventListener('keydown', function (e) {
+      var tag = (e.target && e.target.tagName || '').toLowerCase();
+      var typing = tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable);
+      var key = e.key || '';
+      if ((key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && key.toLowerCase() === 'k')) {
+        e.preventDefault();
+        if (search) { search.focus(); search.select(); }
+      }
+    });
+
+    function reveal(id) {
+      var sec = $(id);
+      if (!sec || sections.indexOf(sec) < 0) return;
+      if (search && search.value) { search.value = ''; applySearch(); }
+      setGroup(sec.closest ? sec.closest('.side-group') : null, false);
+      setSection(sec, true);
+    }
+    window.CFN_SIDEBAR = { reveal: reveal, sections: sections, setSection: setSection, applySearch: applySearch };
+  })();
 
   // 更多菜单：展开/收起，点击外部或选择菜单项后关闭
   (function bindMoreMenu() {
@@ -2701,7 +2926,7 @@ const UI_HTML = `<!DOCTYPE html>
         '<span class="channel-state' + (c.configured ? ' on' : '') + '">' + (c.configured ? '已配置' : '未配置') + '</span>' +
         '</div>' +
         '<input type="password" class="channel-webhook" value="' + esc(c.webhook || '') + '" placeholder="留空则不启用该渠道" autocomplete="off" />' +
-        '<div class="row" style="margin-top:8px">' +
+        '<div class="row tight">' +
         '<label class="switch"><input type="checkbox" class="channel-enabled" ' + (c.enabled ? 'checked' : '') + ' />启用</label>' +
         '<button type="button" class="ghost" data-test="' + esc(c.id) + '">测试发送</button>' +
         '</div></div>';
@@ -2709,7 +2934,7 @@ const UI_HTML = `<!DOCTYPE html>
     $('channelList').innerHTML = html;
     var ready = state.channels.filter(function (c) { return c.configured && c.enabled; }).length;
     $('channelBadge').textContent = ready + '/' + state.channels.length + ' 已配置';
-    $('channelBadge').className = 'tool-badge' + (ready ? ' on' : '');
+    $('channelBadge').className = 'tool-badge ' + (ready ? 'on' : 'idle');
   }
 
   function loadChannels() {
@@ -3146,6 +3371,29 @@ const UI_HTML = `<!DOCTYPE html>
     });
   });
 
+  // P1：滚动时同步导航选中态与当前区块左缘标识
+  (function bindSectionSpy() {
+    if (!('IntersectionObserver' in window)) return;
+    var items = [];
+    Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (a) {
+      var el = $(a.getAttribute('data-nav'));
+      if (el) items.push({ a: a, el: el });
+    });
+    if (!items.length) return;
+    var io = new IntersectionObserver(function (entries) {
+      var top = null;
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        if (!top || en.boundingClientRect.top < top.boundingClientRect.top) top = en;
+      });
+      if (!top) return;
+      items.forEach(function (it) {
+        if (it.el === top.target) setActiveNav(it.a);
+      });
+    }, { rootMargin: '-10% 0px -60% 0px', threshold: 0 });
+    items.forEach(function (it) { io.observe(it.el); });
+  })();
+
   init();
 })();
 </script>
@@ -3172,7 +3420,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.7.0</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.8.0</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5631,7 +5879,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '2.7.0';
+const VERSION = '2.8.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
