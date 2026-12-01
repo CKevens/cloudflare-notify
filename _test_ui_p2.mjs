@@ -113,9 +113,9 @@ search.dispatchEvent(new W.Event('input', { bubbles: true }));
 ok('清空搜索后取消高亮与隐藏',
   !d.querySelector('#sec-key').classList.contains('search-hit') && !d.querySelector('#sec-rules').classList.contains('filtered-out'));
 
-// 快捷键聚焦
+// 快捷键聚焦（v3.0：模块搜索已移到图标栏）
 d.dispatchEvent(new W.KeyboardEvent('keydown', { key: '/', bubbles: true }));
-ok('斜杠键聚焦模块搜索框', d.activeElement === search);
+ok('斜杠键聚焦图标栏模块搜索框', d.activeElement === d.querySelector('#railSearch'));
 
 // 导航点击先展开目标模块
 d.querySelector('#sec-rules .tool-head').click();

@@ -207,6 +207,58 @@ const UI_CSS = `
   .sec-ico { width:28px; height:28px; flex:none; display:flex; align-items:center; justify-content:center; border-radius:8px; background:rgba(79,140,255,.1); color:var(--primary); }
   .sec-ico svg { width:16px; height:16px; display:block; }
   .section.in-view { box-shadow: inset 2px 0 0 var(--primary); }
+
+  /* ---------- v3.0 图标栏 + 单工作区 ---------- */
+  .app-shell { display:grid; grid-template-columns:210px minmax(0,1fr); gap:16px; align-items:start; }
+  .rail {
+    position:sticky; top:16px; background:var(--card); border:var(--line); border-radius:16px;
+    box-shadow:var(--shadow); padding:10px 8px; display:flex; flex-direction:column; gap:2px;
+    max-height:calc(100vh - 32px); overflow-y:auto;
+  }
+  .rail-brand { display:flex; align-items:center; gap:10px; padding:8px 10px 12px; margin-bottom:4px; border-bottom:var(--line); }
+  .rail-brand .mini-logo { width:32px; height:32px; border-radius:9px; flex:none; background:linear-gradient(135deg,var(--primary),#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; }
+  .rail-brand b { font-size:13px; font-weight:650; }
+  .rail-search { padding:0 6px 8px; }
+  .rail-search input { width:100%; font-size:12px; }
+  .rail-group-label { padding:12px 10px 5px; font-size:10.5px; letter-spacing:.8px; color:var(--muted); }
+  .rail-item.filtered-out { display:none; }
+  .rail-item {
+    display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer;
+    padding:9px 10px; border-radius:9px; border:0; background:transparent; color:var(--muted);
+    font-size:12.5px; line-height:1.2; transition:background .15s,color .15s;
+  }
+  .rail-item:hover { background:rgba(79,140,255,.07); color:var(--text); }
+  .rail-item.active { background:rgba(79,140,255,.12); color:var(--primary); font-weight:600; }
+  .rail-item .r-ico { width:16px; height:16px; flex:none; display:flex; }
+  .rail-item .r-ico svg { width:16px; height:16px; }
+  .rail-item .r-label { flex:1 1 auto; min-width:0; }
+  .rail-item .r-dot { width:7px; height:7px; border-radius:50%; flex:none; background:var(--muted); }
+  .rail-item .r-dot.on { background:var(--ok); }
+  .rail-item .r-dot.load { background:#4f8cff; animation:railPulse 1.1s ease-in-out infinite; }
+  @keyframes railPulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+  .rail-foot { margin-top:auto; padding:10px 10px 2px; border-top:var(--line); font-size:11px; color:var(--muted); display:flex; align-items:center; gap:7px; }
+
+  .workbench { min-width:0; }
+  .view-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; padding:0 2px; flex-wrap:wrap; }
+  .view-crumb { font-size:12px; color:var(--muted); }
+  .view-crumb b { color:var(--text); font-weight:600; }
+  .view-meta { display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted); }
+  .view-meta .dot { width:7px; height:7px; }
+
+  /* 单工作区：一次只显示一个 section，其余隐藏；DOM 全部保留供脚本与测试使用 */
+  body.rail-mode .panel-cols { display:block; }
+  body.rail-mode .panel-side, body.rail-mode .panel-main { border:0; }
+  body.rail-mode .side-tools, body.rail-mode .side-group > .group-head { display:none; }
+  body.rail-mode .section { display:none; padding:28px 30px; border:0; }
+  body.rail-mode .section.active-view { display:block; }
+  body.rail-mode .section.active-view .tool-head { cursor:default; }
+  body.rail-mode .section.active-view .sec-caret { display:none; }
+  body.rail-mode .section.active-view .sec-body { display:block; }
+  body.rail-mode .section.active-view .sec-body > .sec-inner { overflow:visible; visibility:visible; }
+  body.rail-mode .section.active-view.collapsed .sec-body { grid-template-rows:1fr; }
+  body.rail-mode .quick-nav { display:none; }
+  body.rail-mode .panel-side .section:first-of-type { border-top:0; }
+
   /* P2：模块搜索 / 折叠展开 / 组折叠 */
   .side-tools { display:flex; align-items:center; gap:8px; padding:14px 20px 2px; }
   .side-tools .search-box { flex:1 1 auto; min-width:0; }
@@ -732,6 +784,9 @@ const UI_CSS = `
   body.team-mode .team-only { display:flex !important; }
   body.team-mode .team-only.section { display:block !important; }
   body.team-mode .personal-only { display:none !important; }
+  /* 单工作区下：团队区块仅在激活时显示，覆盖 team-mode 的 display:block */
+  body.rail-mode .section.team-only { display:none !important; }
+  body.rail-mode .section.team-only.active-view { display:block !important; }
   .reach-type-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:6px; margin:8px 0 12px; }
   .reach-type-btn {
     font-size:11px; padding:8px 4px; border:var(--line); border-radius:9px;
@@ -792,6 +847,16 @@ const UI_CSS = `
   /* ---------- v2.0：<600px 移动端深度适配 ---------- */
   @media (max-width: 600px) {
     .wrap { padding:16px 12px 78px; }
+    /* 单工作区：图标栏横向滚动吸顶，工作区占满宽度 */
+    .app-shell { display:block; }
+    .rail { position:sticky; top:0; z-index:20; flex-direction:row; gap:4px; overflow-x:auto; overflow-y:hidden; max-height:none; padding:8px; border-radius:12px; margin-bottom:12px; scrollbar-width:none; }
+    .rail::-webkit-scrollbar { display:none; }
+    .rail-brand, .rail-group-label, .rail-foot, .rail-search { display:none; }
+    .rail-item { flex:0 0 auto; width:auto; padding:8px 11px; gap:6px; border-radius:8px; }
+    .rail-item .r-label { flex:none; }
+    .rail-item .r-dot { display:none; }
+    .view-head { padding:0 4px; }
+    body.rail-mode .section { padding:18px 16px; }
     header.top { align-items:flex-start; }
     /* 顶部栏：状态/版本一行，操作按钮整行换行且左右对齐 */
     .status { width:100%; justify-content:flex-start; gap:8px 8px; }
@@ -1196,7 +1261,33 @@ const UI_HTML = `<!DOCTYPE html>
     </span>
   </nav>
 
-  <div class="panel">
+  <div class="app-shell">
+  <aside class="rail" id="rail" aria-label="模块导航">
+    <div class="rail-brand"><div class="mini-logo">✦</div><b data-i18n="app.name">通知中心</b></div>
+    <div class="rail-search"><input id="railSearch" type="search" data-i18n-ph="label.moduleSearch" placeholder="搜索模块…" autocomplete="off" aria-label="搜索模块" /></div>
+    <div class="rail-group-label" data-i18n="group.start">快速开始</div>
+    <button type="button" class="rail-item active" data-view="sec-integration" aria-current="page"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v3M10 2v3M3.5 6h9v2a4.5 4.5 0 0 1-9 0V6zM8 12.5V14"/></svg></span><span class="r-label" data-i18n="nav.integration">接入</span><span class="r-dot" data-dot="sec-integration"></span></button>
+    <button type="button" class="rail-item" data-view="sec-send"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L2 7l5 2 2 5 5-12zM7 9l7-7"/></svg></span><span class="r-label" data-i18n="nav.send">发送</span><span class="r-dot" data-dot="sec-send"></span></button>
+    <div class="rail-group-label" data-i18n="group.channels">通道配置</div>
+    <button type="button" class="rail-item" data-view="sec-channels"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.5 2h-11L4 11zM6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg></span><span class="r-label" data-i18n="nav.channels">渠道</span><span class="r-dot load" data-dot="sec-channels"></span></button>
+    <button type="button" class="rail-item" data-view="sec-reach"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="1.5" width="8" height="13" rx="2"/><path d="M7 12.2h2"/></svg></span><span class="r-label" data-i18n="nav.reach">直达</span><span class="r-dot load" data-dot="sec-reach"></span></button>
+    <button type="button" class="rail-item" data-view="sec-rules"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="6" cy="4" r="1.6" fill="currentColor" stroke="none"/><circle cx="11" cy="8" r="1.6" fill="currentColor" stroke="none"/></svg></span><span class="r-label" data-i18n="nav.rules">规则</span><span class="r-dot" data-dot="sec-rules"></span></button>
+    <div class="rail-group-label" data-i18n="group.ops">安全与运维</div>
+    <button type="button" class="rail-item" data-view="sec-key"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="3"/><path d="M7.2 8.2L14 15M11.5 12.5l1.5-1.5"/></svg></span><span class="r-label" data-i18n="nav.keys">密钥</span><span class="r-dot load" data-dot="sec-key"></span></button>
+    <button type="button" class="rail-item" data-view="sec-tips"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a3 3 0 1 1 6 0c0 1.5-1 2-1.5 3h-3C6 12 5 11.5 5 10zM6.5 15h3"/></svg></span><span class="r-label" data-i18n="nav.tips">贴士</span><span class="r-dot" data-dot="sec-tips"></span></button>
+    <div class="rail-group-label" data-i18n="group.workspace">工作区</div>
+    <button type="button" class="rail-item team-only" data-view="sec-team"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><path d="M1.5 14c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5"/></svg></span><span class="r-label" data-i18n="nav.team">团队</span><span class="r-dot" data-dot="sec-team"></span></button>
+    <button type="button" class="rail-item" data-view="sec-stats"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V9M6 14V5M10 14v-3M14 14V3"/></svg></span><span class="r-label" data-i18n="nav.stats">统计</span><span class="r-dot load" data-dot="sec-stats"></span></button>
+    <button type="button" class="rail-item" data-view="sec-list"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></span><span class="r-label" data-i18n="nav.list">通知</span><span class="r-dot" data-dot="sec-list"></span></button>
+    <div class="rail-foot"><span class="dot live" id="railDot"></span><span id="railStatus" data-i18n="status.connecting">正在连接…</span></div>
+  </aside>
+
+  <div class="workbench">
+    <div class="view-head">
+      <div class="view-crumb"><span data-i18n="app.name">通知中心</span> / <b id="viewTitle">推送接入</b></div>
+      <div class="view-meta"><span class="dot" id="viewDot"></span><span id="viewStatus" data-i18n="status.connecting">正在连接…</span></div>
+    </div>
+    <div class="panel">
     <div class="diag-strip" id="diagStrip" hidden>
       <div class="diag-inner" id="diagBody"></div>
     </div>
@@ -1480,6 +1571,8 @@ const UI_HTML = `<!DOCTYPE html>
         </div>
       </div>
     </div>
+    </div>
+  </div>
   </div>
 </div>
 
@@ -2390,6 +2483,13 @@ const UI_HTML = `<!DOCTYPE html>
     document.body.classList.toggle('team-mode', Boolean(isTeam));
     var name = $('editionName');
     if (name) name.textContent = T(isTeam ? 'edition.team' : 'edition.personal');
+    // v3.0 单工作区：切到团队版自动进入团队视图；切回个人版则离开团队视图
+    if (window.CFN_RAIL) {
+      var current = null;
+      Array.prototype.forEach.call(document.querySelectorAll('.section.active-view'), function (s) { current = s.id; });
+      if (isTeam) window.CFN_RAIL.show('sec-team', true);
+      else if (current === 'sec-team') window.CFN_RAIL.show('sec-integration', true);
+    }
     if (isTeam) loadTeamMembers();
   }
 
@@ -2826,7 +2926,9 @@ const UI_HTML = `<!DOCTYPE html>
       var key = e.key || '';
       if ((key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && key.toLowerCase() === 'k')) {
         e.preventDefault();
-        if (search) { search.focus(); search.select(); }
+        var railSearch = $('railSearch');
+        var box = railSearch || search;
+        if (box) { box.focus(); box.select(); }
       }
     });
 
@@ -2838,6 +2940,94 @@ const UI_HTML = `<!DOCTYPE html>
       setSection(sec, true);
     }
     window.CFN_SIDEBAR = { reveal: reveal, sections: sections, setSection: setSection, applySearch: applySearch };
+  })();
+
+  // v3.0：图标栏 + 单工作区视图切换。保留旧 DOM 与折叠逻辑，仅切换可见视图。
+  (function initRailViews() {
+    document.body.classList.add('rail-mode');
+    var rail = $('rail');
+    if (!rail) return;
+    var items = Array.prototype.slice.call(rail.querySelectorAll('.rail-item'));
+    var STORE = 'cfn_active_view';
+    var viewTitle = $('viewTitle');
+    var viewDot = $('viewDot'), viewStatus = $('viewStatus');
+    var railDot = $('railDot'), railStatus = $('railStatus');
+
+    function titleOf(id) {
+      var sec = $(id);
+      var h = sec && sec.querySelector('h2');
+      return h ? h.textContent.trim() : (id || '');
+    }
+    function markDots(id) {
+      items.forEach(function (it) {
+        it.classList.toggle('active', it.getAttribute('data-view') === id);
+        if (it.getAttribute('data-view') === id) it.setAttribute('aria-current', 'page');
+        else it.removeAttribute('aria-current');
+      });
+      if (viewTitle) viewTitle.textContent = titleOf(id);
+    }
+    function show(id, persist) {
+      var target = $(id);
+      if (!target) return;
+      Array.prototype.forEach.call(document.querySelectorAll('.section'), function (sec) {
+        sec.classList.toggle('active-view', sec.id === id);
+      });
+      // 复用旧逻辑：展开目标区块、清除搜索、同步导航高亮
+      if (window.CFN_SIDEBAR) window.CFN_SIDEBAR.reveal(id);
+      var navLink = $('quickNav') && $('quickNav').querySelector('a[data-nav="' + id + '"]');
+      if (navLink) setActiveNav(navLink);
+      markDots(id);
+      if (persist) { try { localStorage.setItem(STORE, id); } catch (e) {} }
+    }
+    items.forEach(function (it) {
+      it.addEventListener('click', function () { show(it.getAttribute('data-view'), true); });
+    });
+    // 图标栏模块搜索：按标签过滤入口，不改动任何 section
+    var railSearch = $('railSearch');
+    function filterRail() {
+      var q = (railSearch && railSearch.value || '').trim().toLowerCase();
+      items.forEach(function (it) {
+        var label = it.querySelector('.r-label');
+        var hay = ((label && label.textContent) || '') + ' ' + it.getAttribute('data-view');
+        it.classList.toggle('filtered-out', !!q && hay.toLowerCase().indexOf(q) < 0);
+      });
+    }
+    if (railSearch) {
+      railSearch.addEventListener('input', filterRail);
+      railSearch.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') { railSearch.value = ''; filterRail(); railSearch.blur(); }
+        else if (e.key === 'Enter') {
+          var first = items.filter(function (it) { return !it.classList.contains('filtered-out'); })[0];
+          if (first) { first.click(); railSearch.value = ''; filterRail(); }
+        }
+      });
+    }
+    // 旧顶部导航点击也切换到对应视图（保留锚点链接兼容性）
+    var qn = $('quickNav');
+    if (qn) qn.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[data-nav]');
+      if (a) show(a.getAttribute('data-nav'), true);
+    }, true);
+    // 状态同步：把连接状态镜像到图标栏底与工作区头
+    function mirrorStatus() {
+      var txt = $('statusText') ? $('statusText').textContent : '';
+      var dot = $('dot');
+      var cls = dot ? (dot.className || '') : '';
+      if (railStatus) railStatus.textContent = txt;
+      if (viewStatus) viewStatus.textContent = txt;
+      if (railDot) railDot.className = 'dot ' + (cls.indexOf('live') >= 0 ? 'live' : cls.indexOf('error') >= 0 ? 'error' : '');
+      if (viewDot) viewDot.className = 'dot ' + (cls.indexOf('live') >= 0 ? 'live' : cls.indexOf('error') >= 0 ? 'error' : '');
+    }
+    mirrorStatus();
+    if (window.setInterval) setInterval(mirrorStatus, 1500);
+    // 恢复上次视图；默认接入
+    var saved = null;
+    try { saved = localStorage.getItem(STORE); } catch (e) {}
+    var initial = saved && $(saved) ? saved : 'sec-integration';
+    // 团队版关闭时不恢复到团队视图
+    if (initial === 'sec-team' && !document.body.classList.contains('team-mode')) initial = 'sec-integration';
+    show(initial, false);
+    window.CFN_RAIL = { show: show, items: items };
   })();
 
   // 更多菜单：展开/收起，点击外部或选择菜单项后关闭
@@ -3462,7 +3652,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.9.0</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.0.0</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5921,7 +6111,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '2.9.0';
+const VERSION = '3.0.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
