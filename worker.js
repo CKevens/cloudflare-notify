@@ -523,6 +523,9 @@ const UI_CSS = `
     font-size: 11px; color: var(--muted); line-height: 1.6;
   }
   .login-trust .ico { flex: none; color: var(--ok); font-weight: 700; }
+  /* 登录页 Turnstile：与输入框严格同宽，上下间距对称（仅作用于登录卡片，主界面弹层不受影响） */
+  .login-card .ts-widget { width: 100%; margin: 16px 0 0; }
+  .login-card .ts-widget ~ .login-submit { margin-top: 16px; }
   @media (max-width: 520px) {
     .login-scene { padding: 16px; align-items: flex-start; }
     .login-card { margin: auto 0; padding: 30px 22px 24px; border-radius: 18px; }
@@ -2963,7 +2966,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.4.0</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.4.1</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -3333,7 +3336,8 @@ const TURNSTILE_CLIENT_JS = [
   '      sitekey: CFG.sitekey,',
   '      action: CFG.action || "login",',
   '      theme: "auto",',
-  '      size: "normal",',
+  '      // flexible：组件宽度自适应容器，与登录输入框左右边缘严丝合缝',
+  '      size: "flexible",',
   '      callback: function (t) { st.token = t; note(""); fire("ts:token"); },',
   '      "error-callback": function () { st.token = ""; note("人机验证加载失败，请刷新页面重试"); fire("ts:token"); },',
   '      "expired-callback": function () { st.token = ""; note("验证已过期，请重新验证"); fire("ts:token"); },',
@@ -5421,7 +5425,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '2.4.0';
+const VERSION = '2.4.1';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
