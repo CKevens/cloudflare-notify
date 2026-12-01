@@ -1,4 +1,4 @@
-// v3.2 图标栏精简 + 设置中心专项测试。
+// v3.3 主标签范式兼容测试：验证旧 API 别名仍可用，旧图标栏 DOM 保留供脚本兼容。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
 const require = createRequire('file:///C:/Users/Administrator/.workbuddy/binaries/node/workspace/');
@@ -44,72 +44,59 @@ const d = dom.window.document;
 const W = dom.window;
 await new Promise(r => setTimeout(r, 450));
 
-const rail = d.querySelector('#rail');
-const items = [...rail.querySelectorAll('.rail-item')];
-const ids = items.map(i => i.dataset.view).join(',');
-
-ok('图标栏存在', !!rail);
+// 旧图标栏 DOM 仍保留（兼容脚本），视觉由 CSS 隐藏
+ok('旧图标栏 DOM 保留', !!d.querySelector('#rail'));
 ok('rail-mode 已启用', d.body.classList.contains('rail-mode'));
-ok('图标栏精简为 5 个入口', ids === 'sec-home,sec-send,sec-settings,sec-stats,sec-list', ids);
-ok('设置入口存在', !!items.find(i => i.dataset.settings === '1'));
-ok('图标栏搜索框存在', !!d.querySelector('#railSearch'));
 ok('工作区面包屑存在', !!d.querySelector('#viewTitle') && !!d.querySelector('#viewStatus'));
+ok('CFN_RAIL API 完整', ['show','openModal','closeModal','openSettings','closeSettings','switchSetting','current','groups'].every(k => typeof W.CFN_RAIL[k] !== 'undefined'));
 
-// 单工作区：默认仅一个视图可见
-const activeViews = [...d.querySelectorAll('.section.active-view')];
-ok('默认仅一个激活视图', activeViews.length === 1, activeViews.map(s => s.id).join(','));
-ok('默认激活首页', activeViews[0] && activeViews[0].id === 'sec-home');
-ok('图标栏首个入口高亮', items[0].classList.contains('active') && items[0].getAttribute('aria-current') === 'page');
-
-// 统计/通知入口回到首页并定位卡片
-items.find(i => i.dataset.view === 'sec-stats').click();
-await new Promise(r => setTimeout(r, 50));
-ok('统计入口回到首页视图', d.querySelector('#sec-home').classList.contains('active-view'));
-ok('统计入口回首页后高亮首页', items.find(i => i.dataset.view === 'sec-home').classList.contains('active'));
-ok('统计写入 localStorage', W.localStorage.getItem('cfn_active_view') === 'sec-home');
-
-// 切换视图入口：发送走独立弹窗
-items.find(i => i.dataset.view === 'sec-send').click();
+// 旧 API 别名：openModal(id) 改为直接切视图
+W.CFN_RAIL.openModal('sec-send');
 await new Promise(r => setTimeout(r, 20));
-ok('发送入口打开独立弹窗', !d.querySelector('#modalOverlay').classList.contains('hidden'));
-W.CFN_RAIL.closeModal();
+ok('openModal 别名切到发送视图', d.querySelector('#sec-send').classList.contains('active-view'));
+ok('openModal 不打开旧弹窗', d.querySelector('#modalOverlay').classList.contains('hidden'));
+
+// openSettings(id) 别名：直接切到对应视图
+W.CFN_RAIL.openSettings('sec-key');
 await new Promise(r => setTimeout(r, 20));
+ok('openSettings 别名切到密钥视图', d.querySelector('#sec-key').classList.contains('active-view'));
+ok('openSettings 不打开旧抽屉', d.querySelector('#settingsOverlay').classList.contains('hidden'));
 
-// 设置入口打开设置中心
-items.find(i => i.dataset.settings === '1').click();
-await new Promise(r => setTimeout(r, 30));
-ok('设置入口打开设置中心抽屉', !d.querySelector('#settingsOverlay').classList.contains('hidden'));
-ok('设置中心 8 个标签', d.querySelectorAll('#settingsTabs .settings-tab').length === 8, String(d.querySelectorAll('#settingsTabs .settings-tab').length));
-ok('设置中心默认显示接入', d.querySelector('#settingsBody #sec-integration') && d.querySelector('#settingsBody #sec-integration').classList.contains('active-setting'));
-W.CFN_RAIL.closeSettings();
-await new Promise(r => setTimeout(r, 30));
+// show() 主入口 + current()
+W.CFN_RAIL.show('sec-api', true);
+await new Promise(r => setTimeout(r, 20));
+ok('show 切到 API 视图', d.querySelector('#sec-api').classList.contains('active-view'));
+ok('current 返回当前视图', W.CFN_RAIL.current() === 'sec-api');
+ok('视图写入 localStorage', W.localStorage.getItem('cfn_active_view') === 'sec-api');
 
-// 所有核心功能入口完整（设置类 section 归位后仍在 DOM）
+// 兼容别名：团队版切换到团队视图，个人版忽略
+d.body.classList.add('team-mode');
+W.CFN_RAIL.show('sec-team', true);
+await new Promise(r => setTimeout(r, 20));
+ok('团队版可切团队视图', d.querySelector('#sec-team').classList.contains('active-view'));
+// 切回个人版（触发 applyEdition，自动离开团队视图）
+const sw = d.querySelector('#chkTeamMode');
+sw.checked = false;
+sw.dispatchEvent(new W.Event('change', { bubbles: true }));
+await new Promise(r => setTimeout(r, 20));
+ok('切回个人版自动离开团队视图', !d.querySelector('#sec-team').classList.contains('active-view'));
+W.CFN_RAIL.show('sec-home', true);
+W.CFN_RAIL.openSettings('sec-team');
+await new Promise(r => setTimeout(r, 20));
+ok('个人版团队入口被忽略', !d.querySelector('#sec-team').classList.contains('active-view'));
+
+// 核心 section 完整
 const secIds = [...d.querySelectorAll('.section')].map(s => s.id);
 ['sec-home','sec-integration','sec-send','sec-channels','sec-reach','sec-rules','sec-key','sec-tips','sec-api','sec-team','sec-stats','sec-list'].forEach(id => {
   ok('功能区块保留 ' + id, secIds.includes(id));
 });
 
-// 图标栏搜索过滤
-const railSearch = d.querySelector('#railSearch');
-railSearch.value = '设置';
-railSearch.dispatchEvent(new W.Event('input', { bubbles: true }));
-ok('搜索过滤保留设置入口', !items.find(i => i.dataset.settings === '1').classList.contains('filtered-out'));
-ok('搜索过滤隐藏通知入口', items.find(i => i.dataset.view === 'sec-list').classList.contains('filtered-out'));
-railSearch.value = '';
-railSearch.dispatchEvent(new W.Event('input', { bubbles: true }));
-ok('清空搜索恢复全部入口', items.every(i => !i.classList.contains('filtered-out')));
-
-// 状态点同步到图标栏
-ok('统计状态点为 load 或 on', /load|on/.test(d.querySelector('[data-dot="sec-stats"]').className));
-ok('工作区状态镜像存在', !!d.querySelector('#viewStatus').textContent);
-
-// 恢复上次视图：设置类历史值应回退首页
+// 历史设置视图：正常恢复为主标签视图
 const { dom: dom2 } = makeDom('sec-rules');
 const d2 = dom2.window.document;
 await new Promise(r => setTimeout(r, 400));
-ok('历史设置视图回退首页', d2.querySelector('#sec-home').classList.contains('active-view'));
-ok('统计与通知已移入首页同屏', !!d2.querySelector('#homeGrid #sec-stats') && !!d2.querySelector('#homeGrid #sec-list'));
+ok('历史规则视图正常恢复', d2.querySelector('#sec-rules').classList.contains('active-view'));
+ok('统计与通知仍在首页同屏', !!d2.querySelector('#homeGrid #sec-stats') && !!d2.querySelector('#homeGrid #sec-list'));
 
 ok('无 JS 运行时错误', errors.length === 0, errors.join(' | '));
 console.log('\nresult: pass=' + pass + ' fail=' + fail);

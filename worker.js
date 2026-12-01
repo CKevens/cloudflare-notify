@@ -208,35 +208,37 @@ const UI_CSS = `
   .sec-ico svg { width:16px; height:16px; display:block; }
   .section.in-view { box-shadow: inset 2px 0 0 var(--primary); }
 
-  /* ---------- v3.0 图标栏 + 单工作区 ---------- */
-  .app-shell { display:grid; grid-template-columns:210px minmax(0,1fr); gap:16px; align-items:start; }
-  .rail {
-    position:sticky; top:16px; background:var(--card); border:var(--line); border-radius:16px;
-    box-shadow:var(--shadow); padding:10px 8px; display:flex; flex-direction:column; gap:2px;
-    max-height:calc(100vh - 32px); overflow-y:auto;
+  /* ---------- v3.3 顶部主标签 + 单工作区 ---------- */
+  .app-shell { display:block; }
+  .tabbar { position:sticky; top:0; z-index:30; background:var(--card); border:var(--line); border-radius:16px; box-shadow:var(--shadow); padding:12px 16px; margin-bottom:16px; }
+  .tabbar-row { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .tabbar-brand { display:flex; align-items:center; gap:9px; font-size:14px; font-weight:650; flex:none; }
+  .tabbar-brand .mini-logo { width:30px; height:30px; border-radius:9px; flex:none; background:linear-gradient(135deg,var(--primary),#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; }
+  .tabbar-links { display:flex; gap:4px; flex:1 1 auto; overflow-x:auto; scrollbar-width:thin; }
+  .top-tab { display:flex; align-items:center; gap:6px; flex:none; padding:9px 15px; border-radius:10px; border:0; background:transparent; color:var(--muted); font-size:13px; cursor:pointer; white-space:nowrap; transition:background .15s,color .15s; }
+  .top-tab:hover { background:rgba(79,140,255,.07); color:var(--text); }
+  .top-tab.active { background:rgba(79,140,255,.13); color:var(--primary); font-weight:650; }
+  .top-tab .t-ico { width:16px; height:16px; display:flex; flex:none; }
+  .top-tab .t-ico svg { width:16px; height:16px; }
+  .top-tab.team-only { display:none; }
+  body.team-mode .top-tab.team-only { display:flex; }
+  .tabbar-meta { display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted); flex:none; }
+  .tabbar-search { flex:none; width:160px; font-size:12px; }
+  .subtabbar { display:flex; gap:7px; margin-top:12px; padding-top:12px; border-top:var(--line); overflow-x:auto; scrollbar-width:thin; }
+  .subtabbar:empty { display:none; }
+  .sub-tab { flex:none; padding:7px 13px; font-size:12.5px; border-radius:9px; border:var(--line); background:transparent; color:var(--muted); cursor:pointer; white-space:nowrap; }
+  .sub-tab:hover { color:var(--primary); border-color:var(--primary); }
+  .sub-tab.active { background:var(--primary); color:#fff; border-color:var(--primary); font-weight:600; }
+  .sub-tab.filtered-out { display:none; }
+  .sub-tab.team-only { display:none; }
+  body.team-mode .sub-tab.team-only { display:inline-block; }
+  @media (max-width:720px) {
+    .tabbar { padding:10px 12px; }
+    .tabbar-brand b { display:none; }
+    .tabbar-search { width:100%; order:5; }
+    .tabbar-links { order:3; width:100%; flex:1 1 100%; }
+    .tabbar-meta { order:2; margin-left:auto; }
   }
-  .rail-brand { display:flex; align-items:center; gap:10px; padding:8px 10px 12px; margin-bottom:4px; border-bottom:var(--line); }
-  .rail-brand .mini-logo { width:32px; height:32px; border-radius:9px; flex:none; background:linear-gradient(135deg,var(--primary),#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-size:16px; }
-  .rail-brand b { font-size:13px; font-weight:650; }
-  .rail-search { padding:0 6px 8px; }
-  .rail-search input { width:100%; font-size:12px; }
-  .rail-group-label { padding:12px 10px 5px; font-size:10.5px; letter-spacing:.8px; color:var(--muted); }
-  .rail-item.filtered-out { display:none; }
-  .rail-item {
-    display:flex; align-items:center; gap:10px; width:100%; text-align:left; cursor:pointer;
-    padding:9px 10px; border-radius:9px; border:0; background:transparent; color:var(--muted);
-    font-size:12.5px; line-height:1.2; transition:background .15s,color .15s;
-  }
-  .rail-item:hover { background:rgba(79,140,255,.07); color:var(--text); }
-  .rail-item.active { background:rgba(79,140,255,.12); color:var(--primary); font-weight:600; }
-  .rail-item .r-ico { width:16px; height:16px; flex:none; display:flex; }
-  .rail-item .r-ico svg { width:16px; height:16px; }
-  .rail-item .r-label { flex:1 1 auto; min-width:0; }
-  .rail-item .r-dot { width:7px; height:7px; border-radius:50%; flex:none; background:var(--muted); }
-  .rail-item .r-dot.on { background:var(--ok); }
-  .rail-item .r-dot.load { background:#4f8cff; animation:railPulse 1.1s ease-in-out infinite; }
-  @keyframes railPulse { 0%,100%{opacity:1} 50%{opacity:.35} }
-  .rail-foot { margin-top:auto; padding:10px 10px 2px; border-top:var(--line); font-size:11px; color:var(--muted); display:flex; align-items:center; gap:7px; }
 
   .workbench { min-width:0; }
   .view-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; padding:0 2px; flex-wrap:wrap; }
@@ -244,6 +246,7 @@ const UI_CSS = `
   .view-crumb b { color:var(--text); font-weight:600; }
   .view-meta { display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted); }
   .view-meta .dot { width:7px; height:7px; }
+  body.rail-mode .view-head .view-meta { display:none; } /* v3.3 状态只在主标签栏显示一次 */
 
   /* 单工作区：一次只显示一个 section，其余隐藏；DOM 全部保留供脚本与测试使用 */
   body.rail-mode .panel-cols { display:block; }
@@ -259,8 +262,9 @@ const UI_CSS = `
   body.rail-mode .quick-nav { display:none; }
   body.rail-mode .panel-side .section:first-of-type { border-top:0; }
 
-  /* v3.1 控制台首页 + 弹窗式工作台 */
-  body.rail-mode .section#sec-home { display:block; }
+  /* v3.3 顶部主标签 + 二级标签 + 全宽内容；旧图标栏 DOM 保留仅供脚本兼容，视觉上由顶部主标签取代 */
+  #rail { display:none !important; }
+  body.rail-mode .section#sec-home.active-view { display:block; }
   .home-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:14px; align-items:start; }
   body.rail-mode .home-grid .section { display:block; padding:18px 20px; border:var(--line); border-radius:14px; background:var(--card); }
   body.rail-mode .home-grid .section .sec-body { display:block; }
@@ -1313,7 +1317,6 @@ const UI_HTML = `<!DOCTYPE html>
   <div class="app-shell">
   <aside class="rail" id="rail" aria-label="模块导航">
     <div class="rail-brand"><div class="mini-logo">✦</div><b data-i18n="app.name">通知中心</b></div>
-    <div class="rail-search"><input id="railSearch" type="search" data-i18n-ph="label.moduleSearch" placeholder="搜索模块…" autocomplete="off" aria-label="搜索模块" /></div>
     <button type="button" class="rail-item active" data-view="sec-home" aria-current="page"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l6-5 6 5v7H2V7zM6 14V9h4v5"/></svg></span><span class="r-label">首页</span><span class="r-dot on"></span></button>
     <div class="rail-group-label" data-i18n="group.start">快速开始</div>
     <button type="button" class="rail-item" data-view="sec-send" data-modal="sec-send"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L2 7l5 2 2 5 5-12zM7 9l7-7"/></svg></span><span class="r-label" data-i18n="nav.send">发送</span><span class="r-dot" data-dot="sec-send"></span></button>
@@ -1325,6 +1328,19 @@ const UI_HTML = `<!DOCTYPE html>
   </aside>
 
   <div class="workbench">
+    <div class="tabbar" id="tabbar">
+      <div class="tabbar-row">
+        <div class="tabbar-links" id="mainTabs" role="tablist">
+          <button type="button" class="top-tab active" data-group="overview" data-views="sec-home" role="tab" aria-selected="true"><span class="t-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l6-5 6 5v7H2V7zM6 14V9h4v5"/></svg></span>概览</button>
+          <button type="button" class="top-tab" data-group="send" data-views="sec-send" role="tab"><span class="t-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L2 7l5 2 2 5 5-12zM7 9l7-7"/></svg></span>发送</button>
+          <button type="button" class="top-tab" data-group="config" data-views="sec-integration,sec-channels,sec-reach,sec-rules,sec-api" role="tab"><span class="t-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.4"/><path d="M8 1.5v2.2M8 12.3v2.2M1.5 8h2.2M12.3 8h2.2M3.4 3.4l1.6 1.6M11 11l1.6 1.6M12.6 3.4L11 5M5 11l-1.6 1.6"/></svg></span>配置</button>
+          <button type="button" class="top-tab" data-group="system" data-views="sec-key,sec-tips,sec-team" role="tab"><span class="t-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="6" cy="4" r="1.6" fill="currentColor" stroke="none"/><circle cx="11" cy="8" r="1.6" fill="currentColor" stroke="none"/></svg></span>系统</button>
+        </div>
+        <div class="tabbar-meta"><span class="dot live" id="tabDot"></span><span id="tabStatus" data-i18n="status.connecting">正在连接…</span></div>
+        <input id="railSearch" type="search" class="tabbar-search" data-i18n-ph="label.moduleSearch" placeholder="搜索功能…" autocomplete="off" aria-label="搜索功能" />
+      </div>
+      <div class="subtabbar" id="subTabs" role="tablist"></div>
+    </div>
     <div class="view-head">
       <div class="view-crumb"><span data-i18n="app.name">通知中心</span> / <b id="viewTitle">控制台首页</b></div>
       <div class="view-meta"><span class="dot" id="viewDot"></span><span id="viewStatus" data-i18n="status.connecting">正在连接…</span></div>
@@ -1334,16 +1350,16 @@ const UI_HTML = `<!DOCTYPE html>
         <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l6-5 6 5v7H2V7zM6 14V9h4v5"/></svg></span><h2>控制台首页</h2></div>
         <span class="tool-badge on">概览</span>
       </div>
-      <p class="tool-note">打开即可查看统计看板与最近通知；其他功能点击按钮后在弹窗中完成。</p>
+      <p class="tool-note">打开即可查看统计看板与最近通知；其他功能点顶部标签切换，一步到位。</p>
       <div class="home-grid" id="homeGrid"></div>
       <div class="home-actions">
         <div class="home-actions-title">功能入口</div>
         <div class="home-actions-grid">
-          <button type="button" class="home-action" data-modal="sec-send"><b>发送消息</b><span>测试企微 / 钉钉 / 飞书</span></button>
-          <button type="button" class="home-action" data-settings="sec-rules"><b>模板</b><span>通知模板与静默时段</span></button>
-          <button type="button" class="home-action" data-settings="sec-key"><b>密钥</b><span>轮换与安全设置</span></button>
-          <button type="button" class="home-action team-only" data-settings="sec-team"><b>团队</b><span>成员与配额管理</span></button>
-          <button type="button" class="home-action primary-action" data-settings="sec-integration"><b>全部设置 →</b><span>接入 / 渠道 / API / 贴士</span></button>
+          <button type="button" class="home-action" data-goto="sec-send"><b>发送消息</b><span>测试企微 / 钉钉 / 飞书</span></button>
+          <button type="button" class="home-action" data-goto="sec-rules"><b>模板</b><span>通知模板与静默时段</span></button>
+          <button type="button" class="home-action" data-goto="sec-key"><b>密钥</b><span>轮换与安全设置</span></button>
+          <button type="button" class="home-action team-only" data-goto="sec-team"><b>团队</b><span>成员与配额管理</span></button>
+          <button type="button" class="home-action primary-action" data-goto="sec-integration"><b>全部配置 →</b><span>接入 / 渠道 / API / 贴士</span></button>
         </div>
       </div>
     </section>
@@ -2568,10 +2584,10 @@ const UI_HTML = `<!DOCTYPE html>
     document.body.classList.toggle('team-mode', Boolean(isTeam));
     var name = $('editionName');
     if (name) name.textContent = T(isTeam ? 'edition.team' : 'edition.personal');
-    // v3.2：团队开关直接打开设置中心的团队标签；切回个人版时收起设置中心
+    // v3.3：团队开关直接切到团队视图（系统标签下）；切回个人版若当前在团队视图则回首页
     if (window.CFN_RAIL) {
-      if (isTeam) window.CFN_RAIL.openSettings('sec-team', $('chkTeamMode'));
-      else if (window.CFN_RAIL.currentSetting && window.CFN_RAIL.currentSetting() === 'sec-team') window.CFN_RAIL.closeSettings();
+      if (isTeam) window.CFN_RAIL.show('sec-team', true);
+      else if (window.CFN_RAIL.current && window.CFN_RAIL.current() === 'sec-team') window.CFN_RAIL.show('sec-home', true);
     }
     if (isTeam) loadTeamMembers();
   }
@@ -3025,38 +3041,29 @@ const UI_HTML = `<!DOCTYPE html>
     window.CFN_SIDEBAR = { reveal: reveal, sections: sections, setSection: setSection, applySearch: applySearch };
   })();
 
-  // v3.1：控制台首页 + 弹窗式工作台。保留旧 DOM 与折叠逻辑，仅改变展示方式。
+  // v3.3：顶部主标签 + 二级标签 + 全宽内容。保留旧 section 与折叠/搜索逻辑，仅改变展示方式。
   (function initRailViews() {
     document.body.classList.add('rail-mode');
-    var rail = $('rail');
-    if (!rail) return;
-    var items = Array.prototype.slice.call(rail.querySelectorAll('.rail-item'));
     var STORE = 'cfn_active_view';
     var HOME = 'sec-home';
     var viewTitle = $('viewTitle');
     var viewDot = $('viewDot'), viewStatus = $('viewStatus');
-    var railDot = $('railDot'), railStatus = $('railStatus');
-    var overlay = $('modalOverlay'), modalBody = $('modalBody'), modalTitle = $('modalTitle');
-    var settingsOverlay = $('settingsOverlay'), settingsBody = $('settingsBody'), settingsTabs = $('settingsTabs');
-    var activeModal = null, lastTrigger = null;
-    var activeSetting = null, settingTrigger = null;
-    var modalIds = { 'sec-send': 1 };
-    // v3.2 设置中心：8 个配置类模块收进单一抽屉，用标签切换
-    var settingDefs = [
-      { id: 'sec-integration', label: '接入' },
-      { id: 'sec-channels', label: '渠道' },
-      { id: 'sec-reach', label: '直达' },
-      { id: 'sec-rules', label: '规则' },
-      { id: 'sec-key', label: '密钥' },
-      { id: 'sec-api', label: 'API' },
-      { id: 'sec-tips', label: '贴士' },
-      { id: 'sec-team', label: '团队', team: true }
-    ];
-    var settingIds = {};
-    settingDefs.forEach(function (d) { settingIds[d.id] = d; });
-    var homeIds = { 'sec-stats': 1, 'sec-list': 1 };
+    var tabDot = $('tabDot'), tabStatus = $('tabStatus');
+    var mainTabs = $('mainTabs'), subTabs = $('subTabs');
 
-    // 统计看板与最近通知移入首页同屏展示；DOM 与事件绑定完全保留
+    // 四大主标签 + 各自承载的子模块（团队版自动放开系统组里的团队标签）
+    var GROUPS = [
+      { key:'overview', label:'概览', views:['sec-home'] },
+      { key:'send', label:'发送', views:['sec-send'] },
+      { key:'config', label:'配置', views:['sec-integration','sec-channels','sec-reach','sec-rules','sec-api'] },
+      { key:'system', label:'系统', views:['sec-key','sec-tips','sec-team'] }
+    ];
+    var viewGroup = {};
+    GROUPS.forEach(function(g){ g.views.forEach(function(v){ viewGroup[v] = g.key; }); });
+    var tabs = mainTabs ? Array.prototype.slice.call(mainTabs.querySelectorAll('.top-tab')) : [];
+    var activeGroup = 'overview';
+
+    // 统计看板与最近通知常驻首页同屏展示；DOM 与事件绑定完全保留
     var homeGrid = $('homeGrid');
     if (homeGrid) {
       ['sec-stats', 'sec-list'].forEach(function (id) {
@@ -3074,232 +3081,147 @@ const UI_HTML = `<!DOCTYPE html>
       var h = sec && sec.querySelector('h2');
       return h ? h.textContent.trim() : (id || '');
     }
-    function markDots(id) {
-      items.forEach(function (it) {
-        var hit = it.getAttribute('data-view') === id;
-        it.classList.toggle('active', hit);
-        if (hit) it.setAttribute('aria-current', 'page');
-        else it.removeAttribute('aria-current');
+    function labelOf(id) {
+      var sec = $(id);
+      var h = sec && sec.querySelector('.tool-head h2');
+      return h ? h.textContent.trim() : id;
+    }
+    function isTeamSec(id) {
+      var sec = $(id);
+      return !!(sec && sec.classList.contains('team-only'));
+    }
+    function renderSubTabs(groupKey, activeId) {
+      if (!subTabs) return;
+      var g = null;
+      GROUPS.forEach(function(x){ if (x.key === groupKey) g = x; });
+      subTabs.innerHTML = '';
+      if (!g || g.views.length < 2) { subTabs.style.display = 'none'; return; }
+      subTabs.style.display = '';
+      g.views.forEach(function(v) {
+        if (isTeamSec(v) && !document.body.classList.contains('team-mode')) return;
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'sub-tab' + (v === activeId ? ' active' : '') + (isTeamSec(v) ? ' team-only' : '');
+        b.setAttribute('data-view', v);
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', v === activeId ? 'true' : 'false');
+        b.textContent = labelOf(v);
+        b.addEventListener('click', function(){ show(v, true); });
+        subTabs.appendChild(b);
       });
+    }
+    function markTabs(id) {
+      var gk = viewGroup[id] || 'overview';
+      activeGroup = gk;
+      tabs.forEach(function(t){
+        var hit = t.getAttribute('data-group') === gk;
+        t.classList.toggle('active', hit);
+        if (hit) t.setAttribute('aria-selected', 'true');
+        else t.removeAttribute('aria-selected');
+      });
+      renderSubTabs(gk, id);
       if (viewTitle) viewTitle.textContent = titleOf(id);
     }
     function show(id, persist) {
-      if (homeIds[id]) id = HOME;
       var target = $(id);
       if (!target) return;
-      Array.prototype.forEach.call(document.querySelectorAll('.section'), function (sec) {
+      if (isTeamSec(id) && !document.body.classList.contains('team-mode')) return;
+      Array.prototype.forEach.call(document.querySelectorAll('.section'), function(sec){
         sec.classList.toggle('active-view', sec.id === id);
       });
       if (window.CFN_SIDEBAR) window.CFN_SIDEBAR.reveal(id);
       var navLink = $('quickNav') && $('quickNav').querySelector('a[data-nav="' + id + '"]');
       if (navLink) setActiveNav(navLink);
-      markDots(id);
+      markTabs(id);
       if (persist) { try { localStorage.setItem(STORE, id); } catch (e) {} }
     }
-    function closeModal() {
-      if (!activeModal) return;
-      var sec = $(activeModal);
-      if (sec && sec.__cfnReturn) {
-        var parent = sec.__cfnReturn.parent, ref = sec.__cfnReturn.next;
-        if (ref && ref.parentNode === parent) parent.insertBefore(sec, ref);
-        else parent.appendChild(sec);
-        delete sec.__cfnReturn;
-        sec.classList.remove('in-modal');
-      }
-      activeModal = null;
-      if (overlay) overlay.classList.add('hidden');
-      document.body.classList.remove('modal-open');
-      if (lastTrigger && lastTrigger.focus) { try { lastTrigger.focus(); } catch (e) {} }
-      lastTrigger = null;
-      if (modalTitle) modalTitle.textContent = '功能';
-    }
-    function openModal(id, trigger) {
-      var sec = $(id);
-      if (!sec) return;
-      if (sec.classList.contains('team-only') && !document.body.classList.contains('team-mode')) return;
-      closeModal();
-      closeSettings();
-      lastTrigger = trigger || null;
-      if (modalTitle) modalTitle.textContent = titleOf(id);
-      if (modalBody) {
-        sec.__cfnReturn = { parent: sec.parentNode, next: sec.nextSibling };
-        sec.classList.add('in-modal');
-        modalBody.appendChild(sec);
-      }
-      activeModal = id;
-      if (overlay) overlay.classList.remove('hidden');
-      document.body.classList.add('modal-open');
-      var cb = $('btnModalClose');
-      if (cb && cb.focus) { try { cb.focus(); } catch (e) {} }
-    }
+    // 兼容别名：旧代码/测试调用时直接切到对应主视图，不再依赖弹窗/抽屉
+    function openModal(id) { if (id) show(id, true); }
+    function closeModal() {}
+    function openSettings(id) { show(id && $(id) ? id : 'sec-integration', true); }
+    function closeSettings() {}
+    function switchSetting(id) { if (id) show(id, true); }
 
-    // 设置中心：8 个配置类 section 打开时移入抽屉、关闭时归位；标签切换只改变显示项。DOM 与事件绑定完全保留
-    function initSettings() {
-      if (!settingsTabs) return;
-      settingDefs.forEach(function (def) {
-        var tab = document.createElement('button');
-        tab.type = 'button';
-        tab.className = 'settings-tab' + (def.team ? ' team-only' : '');
-        tab.setAttribute('data-tab', def.id);
-        tab.setAttribute('role', 'tab');
-        tab.textContent = def.label;
-        tab.addEventListener('click', function () { switchSetting(def.id); });
-        settingsTabs.appendChild(tab);
-      });
-    }
-    function mountSettings() {
-      if (!settingsBody) return;
-      settingDefs.forEach(function (def) {
-        var sec = $(def.id);
-        if (!sec || sec.__cfnReturn) return;
-        sec.__cfnReturn = { parent: sec.parentNode, next: sec.nextSibling };
-        sec.classList.add('in-settings');
-        settingsBody.appendChild(sec);
-      });
-    }
-    function unmountSettings() {
-      settingDefs.forEach(function (def) {
-        var sec = $(def.id);
-        if (!sec || !sec.__cfnReturn) return;
-        var parent = sec.__cfnReturn.parent, ref = sec.__cfnReturn.next;
-        if (ref && ref.parentNode === parent) parent.insertBefore(sec, ref);
-        else parent.appendChild(sec);
-        delete sec.__cfnReturn;
-        sec.classList.remove('in-settings', 'active-setting');
-      });
-    }
-    function switchSetting(id) {
-      if (!settingIds[id]) return;
-      var def = settingIds[id];
-      if (def.team && !document.body.classList.contains('team-mode')) return;
-      Array.prototype.forEach.call(settingsBody && settingsBody.querySelectorAll('.section'), function (sec) {
-        sec.classList.toggle('active-setting', sec.id === id);
-      });
-      Array.prototype.forEach.call(settingsTabs && settingsTabs.querySelectorAll('.settings-tab'), function (tab) {
-        var hit = tab.getAttribute('data-tab') === id;
-        tab.classList.toggle('active', hit);
-        if (hit) tab.setAttribute('aria-selected', 'true');
-        else tab.removeAttribute('aria-selected');
-      });
-      activeSetting = id;
-    }
-    function openSettings(id, trigger) {
-      if (!settingsOverlay) return;
-      // 个人版点击团队入口：完全忽略，与全局 team-only 隐藏规则一致
-      if (settingIds[id] && settingIds[id].team && !document.body.classList.contains('team-mode')) return;
-      closeModal();
-      var target = settingIds[id] ? id : 'sec-integration';
-      settingTrigger = trigger || null;
-      mountSettings();
-      switchSetting(target);
-      if (settingsOverlay) settingsOverlay.classList.remove('hidden');
-      document.body.classList.add('modal-open');
-      var cb = $('btnSettingsClose');
-      if (cb && cb.focus) { try { cb.focus(); } catch (e) {} }
-    }
-    function closeSettings() {
-      if (!activeSetting && (!settingsOverlay || settingsOverlay.classList.contains('hidden'))) return;
-      if (settingsOverlay) settingsOverlay.classList.add('hidden');
-      document.body.classList.remove('modal-open');
-      if (settingTrigger && settingTrigger.focus) { try { settingTrigger.focus(); } catch (e) {} }
-      settingTrigger = null;
-      activeSetting = null;
-      unmountSettings();
-    }
-    initSettings();
-
-    function handleView(view, trigger) {
-      if (modalIds[view]) { openModal(view, trigger); return; }
-      if (settingIds[view]) { openSettings(view, trigger); return; }
-      if (homeIds[view]) {
-        show(HOME, true);
-        var card = $(view);
-        if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: 'start' }); } catch (e) {} }
-        return;
-      }
-      show(view, true);
-    }
-    items.forEach(function (it) {
-      it.addEventListener('click', function () {
-        if (it.getAttribute('data-settings')) { openSettings(null, it); return; }
-        handleView(it.getAttribute('data-view'), it);
+    tabs.forEach(function(t){
+      t.addEventListener('click', function(){
+        var gk = t.getAttribute('data-group');
+        var g = null;
+        GROUPS.forEach(function(x){ if (x.key === gk) g = x; });
+        if (!g) return;
+        var first = g.views.filter(function(v){ return !isTeamSec(v) || document.body.classList.contains('team-mode'); })[0] || g.views[0];
+        show(first, true);
       });
     });
-    // 首页功能入口：data-modal 走独立弹窗，data-settings 走设置中心对应标签
-    Array.prototype.forEach.call(document.querySelectorAll('[data-modal]'), function (btn) {
-      if (btn.classList && btn.classList.contains('rail-item')) return;
-      btn.addEventListener('click', function () { openModal(btn.getAttribute('data-modal'), btn); });
+    // 首页功能入口：直接切到对应视图（一级可达，无需弹窗）
+    Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function(btn){
+      btn.addEventListener('click', function(){ show(btn.getAttribute('data-goto'), true); });
     });
-    Array.prototype.forEach.call(document.querySelectorAll('[data-settings]'), function (btn) {
-      if (btn.classList && btn.classList.contains('rail-item')) return;
-      btn.addEventListener('click', function () { openSettings(btn.getAttribute('data-settings'), btn); });
-    });
-    var closeBtn = $('btnModalClose');
-    if (closeBtn) closeBtn.addEventListener('click', closeModal);
-    if (overlay) overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
-    var setCloseBtn = $('btnSettingsClose');
-    if (setCloseBtn) setCloseBtn.addEventListener('click', closeSettings);
-    if (settingsOverlay) settingsOverlay.addEventListener('click', function (e) { if (e.target === settingsOverlay) closeSettings(); });
-    document.addEventListener('keydown', function (e) {
-      if (e.key !== 'Escape') return;
-      if (activeModal) closeModal();
-      else if (activeSetting) closeSettings();
-    });
-    var apiBtn = $('btnOpenApiDocs');
-    if (apiBtn) apiBtn.addEventListener('click', function () {
-      if (window.open) { try { window.open('/docs', '_blank'); } catch (e) {} }
-    });
-    // 图标栏模块搜索：按标签过滤入口，不改动任何 section
-    var railSearch = $('railSearch');
-    function filterRail() {
-      var q = (railSearch && railSearch.value || '').trim().toLowerCase();
-      items.forEach(function (it) {
-        var label = it.querySelector('.r-label');
-        var hay = ((label && label.textContent) || '') + ' ' + it.getAttribute('data-view');
-        it.classList.toggle('filtered-out', !!q && hay.toLowerCase().indexOf(q) < 0);
-      });
-    }
-    if (railSearch) {
-      railSearch.addEventListener('input', filterRail);
-      railSearch.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { railSearch.value = ''; filterRail(); railSearch.blur(); }
-        else if (e.key === 'Enter') {
-          var first = items.filter(function (it) { return !it.classList.contains('filtered-out'); })[0];
-          if (first) { first.click(); railSearch.value = ''; filterRail(); }
-        }
-      });
-    }
-    // 旧顶部导航点击也切换到对应视图（保留锚点链接兼容性）
+    // 旧顶部导航点击兼容
     var qn = $('quickNav');
-    if (qn) qn.addEventListener('click', function (e) {
+    if (qn) qn.addEventListener('click', function(e){
       var a = e.target.closest && e.target.closest('a[data-nav]');
       if (a) show(a.getAttribute('data-nav'), true);
     }, true);
-    // 状态同步：把连接状态镜像到图标栏底与工作区头
+    // 搜索：过滤当前组二级标签；回车全局跳转到首个匹配视图
+    var railSearch = $('railSearch');
+    function filterSub() {
+      var q = (railSearch && railSearch.value || '').trim().toLowerCase();
+      Array.prototype.forEach.call(subTabs && subTabs.querySelectorAll('.sub-tab'), function(b){
+        var hay = (b.textContent || '') + ' ' + b.getAttribute('data-view');
+        b.classList.toggle('filtered-out', !!q && hay.toLowerCase().indexOf(q) < 0);
+      });
+    }
+    function globalJump(q) {
+      q = (q || '').trim().toLowerCase();
+      if (!q) return false;
+      var keys = Object.keys(viewGroup);
+      for (var i = 0; i < keys.length; i++) {
+        var hay = titleOf(keys[i]).toLowerCase() + ' ' + keys[i];
+        if (hay.indexOf(q) >= 0) { show(keys[i], true); return true; }
+      }
+      return false;
+    }
+    if (railSearch) {
+      railSearch.addEventListener('input', filterSub);
+      railSearch.addEventListener('keydown', function(e){
+        if (e.key === 'Escape') { railSearch.value = ''; filterSub(); railSearch.blur(); }
+        else if (e.key === 'Enter') { if (globalJump(railSearch.value)) { railSearch.value = ''; filterSub(); } }
+      });
+    }
+    // 斜杠 / Ctrl+K 聚焦搜索框
+    document.addEventListener('keydown', function(e){
+      var tag = (e.target && e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      if (e.key === '/' || (e.ctrlKey && e.key.toLowerCase() === 'k')) {
+        if (railSearch) { e.preventDefault(); railSearch.focus(); }
+      }
+    });
+    // 状态镜像到工作区头与主标签栏
     function mirrorStatus() {
       var txt = $('statusText') ? $('statusText').textContent : '';
       var dot = $('dot');
       var cls = dot ? (dot.className || '') : '';
-      if (railStatus) railStatus.textContent = txt;
+      var dc = 'dot ' + (cls.indexOf('live') >= 0 ? 'live' : cls.indexOf('error') >= 0 ? 'error' : '');
       if (viewStatus) viewStatus.textContent = txt;
-      if (railDot) railDot.className = 'dot ' + (cls.indexOf('live') >= 0 ? 'live' : cls.indexOf('error') >= 0 ? 'error' : '');
-      if (viewDot) viewDot.className = 'dot ' + (cls.indexOf('live') >= 0 ? 'live' : cls.indexOf('error') >= 0 ? 'error' : '');
+      if (tabStatus) tabStatus.textContent = txt;
+      if (viewDot) viewDot.className = dc;
+      if (tabDot) tabDot.className = dc;
     }
     mirrorStatus();
     if (window.setInterval) setInterval(mirrorStatus, 1500);
-    // 恢复上次视图；默认首页（统计 + 通知同屏）
+    // 恢复上次视图；团队版关闭时不恢复到团队视图
     var saved = null;
     try { saved = localStorage.getItem(STORE); } catch (e) {}
     var initial = saved && $(saved) ? saved : HOME;
-    if (homeIds[initial] || settingIds[initial] || modalIds[initial]) initial = HOME;
     if (initial === 'sec-team' && !document.body.classList.contains('team-mode')) initial = HOME;
     show(initial, false);
     window.CFN_RAIL = {
-      show: show, items: items, openModal: openModal, closeModal: closeModal,
+      show: show, items: tabs, openModal: openModal, closeModal: closeModal,
       openSettings: openSettings, closeSettings: closeSettings, switchSetting: switchSetting,
-      current: function () { return activeModal || activeSetting || (document.querySelector('.section.active-view') || {}).id; },
-      currentModal: function () { return activeModal; },
-      currentSetting: function () { return activeSetting; }
+      current: function(){ return (document.querySelector('.section.active-view') || {}).id; },
+      currentModal: function(){ return null; },
+      currentSetting: function(){ return null; },
+      groups: GROUPS
     };
   })();
 
@@ -3925,7 +3847,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.2.0</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.3.0</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -6384,7 +6306,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.2.0';
+const VERSION = '3.3.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

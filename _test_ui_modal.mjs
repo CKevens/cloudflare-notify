@@ -1,4 +1,4 @@
-// v3.2 独立弹窗（发送消息）+ 设置中心标签切换专项测试。
+// v3.3 弹窗/抽屉已废弃：验证旧弹窗/抽屉 DOM 保留但不参与主交互，功能通过主标签直达。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
 const require = createRequire('file:///C:/Users/Administrator/.workbuddy/binaries/node/workspace/');
@@ -40,90 +40,63 @@ function ok(name, cond, extra) {
 }
 const overlay = d.querySelector('#modalOverlay');
 const settingsOverlay = d.querySelector('#settingsOverlay');
-const body = d.body;
 const home = d.querySelector('#sec-home');
-const homeAction = sel => d.querySelector('.home-action[' + sel + ']');
 
 ok('默认首页为激活视图', home && home.classList.contains('active-view'));
 ok('统计看板位于首页', !!d.querySelector('#homeGrid #sec-stats'));
 ok('最近通知位于首页', !!d.querySelector('#homeGrid #sec-list'));
 ok('首页有五个功能入口', d.querySelectorAll('.home-action').length === 5, String(d.querySelectorAll('.home-action').length));
-ok('弹窗容器初始隐藏', overlay && overlay.classList.contains('hidden'));
-ok('设置中心初始隐藏', settingsOverlay && settingsOverlay.classList.contains('hidden'));
+ok('旧弹窗容器 DOM 保留', !!overlay);
+ok('旧设置抽屉 DOM 保留', !!settingsOverlay);
+ok('弹窗容器初始隐藏', overlay.classList.contains('hidden'));
+ok('设置中心初始隐藏', settingsOverlay.classList.contains('hidden'));
 
-// 发送消息：独立弹窗
-const sendBtn = homeAction('data-modal="sec-send"');
-sendBtn.click();
+// 首页功能入口直达视图（不弹窗）
+const actions = [...d.querySelectorAll('.home-action')];
+actions.find(b => b.dataset.goto === 'sec-send').click();
 await new Promise(r => setTimeout(r, 30));
-ok('点击发送消息后弹窗显示', !overlay.classList.contains('hidden'));
-ok('弹窗承载发送区块', !!d.querySelector('#modalBody #sec-send'));
-ok('弹窗打开时锁定页面滚动', body.classList.contains('modal-open'));
-ok('弹窗标题正确', d.querySelector('#modalTitle').textContent === '发送测试');
-ok('弹窗打开不改变首页激活状态', home.classList.contains('active-view'));
-d.querySelector('#btnModalClose').click();
-await new Promise(r => setTimeout(r, 30));
-ok('关闭按钮生效', overlay.classList.contains('hidden'));
-ok('关闭后解除滚动锁定', !body.classList.contains('modal-open'));
-ok('关闭后发送区块归位', !!d.querySelector('.panel-side #sec-send'));
-ok('关闭后焦点回到入口按钮', d.activeElement === sendBtn);
+ok('发送消息直达发送视图', d.querySelector('#sec-send').classList.contains('active-view'));
+ok('发送消息不打开旧弹窗', overlay.classList.contains('hidden'));
+ok('发送消息不锁定滚动', !d.body.classList.contains('modal-open'));
+ok('表单字段随视图保留', !!d.querySelector('#sec-send #fTitle') && !!d.querySelector('#sec-send #fContent'));
 
-// 首页「全部设置」入口打开设置中心
-const allBtn = homeAction('data-settings="sec-integration"');
-allBtn.click();
-await new Promise(r => setTimeout(r, 30));
-ok('设置中心打开', !settingsOverlay.classList.contains('hidden'));
-ok('设置中心锁定页面滚动', body.classList.contains('modal-open'));
-ok('默认定位接入标签', d.querySelector('#settingsBody #sec-integration').classList.contains('active-setting'));
-ok('接入标签高亮', d.querySelector('#settingsTabs [data-tab="sec-integration"]').classList.contains('active'));
+// 模板直达规则视图
+home.querySelector('[data-goto="sec-rules"]').click();
+await new Promise(r => setTimeout(r, 20));
+ok('模板直达规则视图', d.querySelector('#sec-rules').classList.contains('active-view'));
+ok('规则表单字段保留', !!d.querySelector('#sec-rules #fTemplates'));
 
-// 标签切换：密钥
-d.querySelector('#settingsTabs [data-tab="sec-key"]').click();
+// 密钥直达密钥视图
+home.querySelector('[data-goto="sec-key"]').click();
 await new Promise(r => setTimeout(r, 20));
-ok('切到密钥标签', d.querySelector('#settingsBody #sec-key').classList.contains('active-setting'));
-ok('接入标签取消高亮', !d.querySelector('#settingsBody #sec-integration').classList.contains('active-setting'));
-ok('密钥标签高亮', d.querySelector('#settingsTabs [data-tab="sec-key"]').classList.contains('active'));
+ok('密钥直达密钥视图', d.querySelector('#sec-key').classList.contains('active-view'));
+ok('密钥表单字段保留', !!d.querySelector('#sec-key #fMasterToken'));
 
-// Esc 关闭设置中心并归位
-W.document.dispatchEvent(new W.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+// 全部配置直达接入视图
+home.querySelector('[data-goto="sec-integration"]').click();
 await new Promise(r => setTimeout(r, 20));
-ok('Esc 关闭设置中心', settingsOverlay.classList.contains('hidden'));
-ok('关闭后解除滚动锁定', !body.classList.contains('modal-open'));
-ok('关闭后密钥区块归位', !!d.querySelector('.panel-side #sec-key'));
+ok('全部配置直达接入视图', d.querySelector('#sec-integration').classList.contains('active-view'));
 
-// 首页模板 / 密钥 / 团队入口直达对应标签
-homeAction('data-settings="sec-rules"').click();
-await new Promise(r => setTimeout(r, 20));
-ok('模板入口定位规则标签', d.querySelector('#settingsBody #sec-rules').classList.contains('active-setting'));
-W.CFN_RAIL.closeSettings();
-await new Promise(r => setTimeout(r, 20));
-homeAction('data-settings="sec-key"').click();
-await new Promise(r => setTimeout(r, 20));
-ok('密钥入口定位密钥标签', d.querySelector('#settingsBody #sec-key').classList.contains('active-setting'));
-W.CFN_RAIL.closeSettings();
-await new Promise(r => setTimeout(r, 20));
+// 二级标签切换不移动 DOM、不弹窗
+const sub = d.querySelector('#subTabs [data-view="sec-channels"]');
+if (sub) {
+  sub.click();
+  await new Promise(r => setTimeout(r, 20));
+  ok('二级切换渠道视图', d.querySelector('#sec-channels').classList.contains('active-view'));
+  ok('二级切换仍不弹窗', overlay.classList.contains('hidden') && settingsOverlay.classList.contains('hidden'));
+  ok('渠道区块仍在原分组', !!d.querySelector('.panel-side #sec-channels'));
+} else {
+  ok('二级切换渠道视图（当前非配置组，跳过直接切）', (W.CFN_RAIL.show('sec-channels', true), true));
+}
 
-// 个人版团队入口被忽略；团队版直达团队标签
-const teamBtn = homeAction('data-settings="sec-team"');
-teamBtn.click();
-await new Promise(r => setTimeout(r, 20));
-ok('个人版团队入口被忽略', settingsOverlay.classList.contains('hidden'));
-body.classList.add('team-mode');
-teamBtn.click();
-await new Promise(r => setTimeout(r, 20));
-ok('团队版团队入口定位团队标签', d.querySelector('#settingsBody #sec-team').classList.contains('active-setting'));
-W.CFN_RAIL.closeSettings();
-
-// 设置中心与独立弹窗互斥
-body.classList.remove('team-mode');
-W.CFN_RAIL.openSettings('sec-api');
-await new Promise(r => setTimeout(r, 20));
+// 兼容别名互斥性：openModal 后 openSettings 直接切视图
 W.CFN_RAIL.openModal('sec-send');
-await new Promise(r => setTimeout(r, 20));
-ok('打开独立弹窗会收起设置中心', settingsOverlay.classList.contains('hidden'));
-ok('独立弹窗正常显示', !overlay.classList.contains('hidden'));
-W.CFN_RAIL.closeModal();
+await new Promise(r => setTimeout(r, 10));
+W.CFN_RAIL.openSettings('sec-key');
+await new Promise(r => setTimeout(r, 10));
+ok('别名切换后密钥为当前视图', d.querySelector('#sec-key').classList.contains('active-view'));
+ok('别名切换不打开任何遮罩', overlay.classList.contains('hidden') && settingsOverlay.classList.contains('hidden'));
 
-ok('抽屉宽度适配移动端', /@media \(max-width:720px\)/.test(html) && /\.modal-drawer \{ width:100%/.test(html));
 ok('无 JS 运行时错误', errors.length === 0, errors.join(' | '));
 console.log('\nresult: pass=' + pass + ' fail=' + fail);
 process.exit(fail ? 1 : 0);

@@ -1,4 +1,4 @@
-// v3.2 设置中心专项：8 标签切换 / 三种关闭 / 团队联动 / 表单事件保留。
+// v3.3 设置中心已废弃：验证 8 个配置模块通过主标签二级标签可达，表单事件保留。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
 const require = createRequire('file:///C:/Users/Administrator/.workbuddy/binaries/node/workspace/');
@@ -38,70 +38,67 @@ function ok(name, cond, extra) {
   if (cond) { pass++; console.log('  ✓ ' + name); }
   else { fail++; console.log('  ✗ ' + name + (extra ? ' — ' + extra : '')); }
 }
-const overlay = d.querySelector('#settingsOverlay');
-const tabs = () => [...d.querySelectorAll('#settingsTabs .settings-tab')];
-const activeSec = () => d.querySelector('#settingsBody .section.active-setting');
+const tabs = () => [...d.querySelectorAll('#mainTabs .top-tab')];
+const subs = () => [...d.querySelectorAll('#subTabs .sub-tab')];
+const activeSec = () => d.querySelector('.section.active-view');
 
-ok('设置中心容器存在', !!overlay && !!d.querySelector('#settingsTabs') && !!d.querySelector('#settingsBody'));
-ok('八个标签齐全', tabs().map(t => t.dataset.tab).join(',') === 'sec-integration,sec-channels,sec-reach,sec-rules,sec-key,sec-api,sec-tips,sec-team',
-  tabs().map(t => t.dataset.tab).join(','));
-ok('团队标签默认隐藏（CSS team-only）', tabs().find(t => t.dataset.tab === 'sec-team').classList.contains('team-only'));
-ok('初始无激活设置项', !activeSec());
+ok('主标签栏存在', !!d.querySelector('#mainTabs') && !!d.querySelector('#subTabs'));
+ok('四个主标签', tabs().length === 4, String(tabs().length));
+ok('初始激活首页', activeSec() && activeSec().id === 'sec-home');
 
-// 打开 + 全 8 标签切换（团队版放开团队标签）
+// 配置组 5 + 系统组 3 = 8 个配置模块，逐一通过二级标签可达
+const cfgSeq = ['sec-integration','sec-channels','sec-reach','sec-rules','sec-api'];
+const sysSeq = ['sec-key','sec-tips','sec-team'];
 d.body.classList.add('team-mode');
-W.CFN_RAIL.openSettings('sec-channels');
-await new Promise(r => setTimeout(r, 30));
-ok('打开后显示抽屉', !overlay.classList.contains('hidden'));
-ok('打开时锁定滚动', d.body.classList.contains('modal-open'));
-const seq = ['sec-integration','sec-channels','sec-reach','sec-rules','sec-key','sec-api','sec-tips','sec-team'];
-let allOk = true;
-for (const id of seq) {
-  W.CFN_RAIL.switchSetting(id);
-  const sec = d.getElementById(id);
-  const tab = tabs().find(t => t.dataset.tab === id);
-  if (!sec.classList.contains('active-setting') || !tab.classList.contains('active')) allOk = false;
+
+tabs().find(t => t.dataset.group === 'config').click();
+await new Promise(r => setTimeout(r, 20));
+let cfgOk = true;
+for (const id of cfgSeq) {
+  const sub = subs().find(s => s.dataset.view === id);
+  if (!sub) { cfgOk = false; continue; }
+  sub.click();
+  await new Promise(r => setTimeout(r, 10));
+  if (!d.querySelector('#' + id).classList.contains('active-view')) cfgOk = false;
 }
-ok('八标签逐一切换正确', allOk);
-ok('同一时刻仅一个激活项', d.querySelectorAll('#settingsBody .section.active-setting').length === 1);
-ok('切换不改变正文首页激活', d.querySelector('#sec-home').classList.contains('active-view'));
+ok('配置组 5 模块逐一可达', cfgOk);
 
-// 表单元素随 DOM 移动完整保留
-ok('密钥表单字段保留', !!d.querySelector('#settingsBody #sec-key #fMasterToken'));
-ok('规则表单字段保留', !!d.querySelector('#settingsBody #sec-rules #fTemplates'));
-ok('团队表单字段保留', !!d.querySelector('#settingsBody #sec-team #fMemberId'));
+tabs().find(t => t.dataset.group === 'system').click();
+await new Promise(r => setTimeout(r, 20));
+let sysOk = true;
+for (const id of sysSeq) {
+  const sub = subs().find(s => s.dataset.view === id);
+  if (!sub) { sysOk = false; continue; }
+  sub.click();
+  await new Promise(r => setTimeout(r, 10));
+  if (!d.querySelector('#' + id).classList.contains('active-view')) sysOk = false;
+}
+ok('系统组 3 模块逐一可达（团队版）', sysOk);
+ok('同一时刻仅一个激活视图', d.querySelectorAll('.section.active-view').length === 1);
 
-// 关闭按钮 + 归位
-d.querySelector('#btnSettingsClose').click();
-await new Promise(r => setTimeout(r, 20));
-ok('关闭按钮关闭抽屉', overlay.classList.contains('hidden'));
-ok('关闭后解除滚动锁定', !d.body.classList.contains('modal-open'));
-ok('关闭后全部 section 归位', seq.every(id => !d.querySelector('#settingsBody #' + id)));
-ok('归位后原分组结构恢复', !!d.querySelector('.panel-side #sec-key'));
+// 表单元素完整保留在 section（不移动 DOM）
+ok('密钥表单字段保留', !!d.querySelector('#sec-key #fMasterToken'));
+ok('规则表单字段保留', !!d.querySelector('#sec-rules #fTemplates'));
+ok('团队表单字段保留', !!d.querySelector('#sec-team #fMemberId'));
+ok('接入区块仍在原分组', !!d.querySelector('.panel-side #sec-integration'));
+ok('密钥区块仍在原分组', !!d.querySelector('.panel-side #sec-key'));
 
-// 遮罩点击关闭
-W.CFN_RAIL.openSettings('sec-key');
-await new Promise(r => setTimeout(r, 20));
-overlay.click();
-await new Promise(r => setTimeout(r, 20));
-ok('点击遮罩关闭抽屉', overlay.classList.contains('hidden'));
-
-// Esc 关闭
-W.CFN_RAIL.openSettings('sec-api');
-await new Promise(r => setTimeout(r, 20));
-W.document.dispatchEvent(new W.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-await new Promise(r => setTimeout(r, 20));
-ok('Esc 关闭抽屉', overlay.classList.contains('hidden'));
-
-// 焦点返回入口按钮
-const trigger = d.querySelector('.home-action[data-settings="sec-key"]');
-trigger.click();
-await new Promise(r => setTimeout(r, 20));
-W.CFN_RAIL.closeSettings();
-await new Promise(r => setTimeout(r, 20));
-ok('关闭后焦点回到入口', d.activeElement === trigger);
-
+// 团队版联动：切团队自动到团队视图
 d.body.classList.remove('team-mode');
+W.CFN_RAIL.show('sec-home', true);
+await new Promise(r => setTimeout(r, 10));
+const teamSwitch = d.querySelector('#chkTeamMode');
+teamSwitch.checked = true;
+teamSwitch.dispatchEvent(new W.Event('change', { bubbles: true }));
+await new Promise(r => setTimeout(r, 30));
+ok('切团队版自动进入团队视图', d.querySelector('#sec-team').classList.contains('active-view'));
+ok('团队版放开团队二级标签', !!(subs().find(s => s.dataset.view === 'sec-team')));
+// 切回个人版回到首页
+teamSwitch.checked = false;
+teamSwitch.dispatchEvent(new W.Event('change', { bubbles: true }));
+await new Promise(r => setTimeout(r, 30));
+ok('切回个人版离开团队视图', !d.querySelector('#sec-team').classList.contains('active-view'));
+
 ok('无 JS 运行时错误', errors.length === 0, errors.join(' | '));
 console.log('\nresult: pass=' + pass + ' fail=' + fail);
 process.exit(fail ? 1 : 0);
