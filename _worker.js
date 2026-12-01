@@ -426,6 +426,113 @@ const UI_CSS = `
   }
   .auth-err.show { display: block; }
 
+  /* ---------- 独立登录页：商业级视觉（仅作用于 .login-*，不影响主界面） ---------- */
+  .login-scene {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 24px; position: relative; overflow: hidden;
+  }
+  .login-scene::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(79,140,255,.16), transparent 62%),
+      radial-gradient(760px 460px at 105% 8%, rgba(124,58,237,.13), transparent 58%),
+      radial-gradient(600px 420px at 50% 115%, rgba(79,140,255,.08), transparent 60%);
+  }
+  .login-card {
+    position: relative; width: 100%; max-width: 430px;
+    background: var(--card); border: var(--line); border-radius: 22px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 20px 60px rgba(0,0,0,.13), 0 0 0 1px rgba(79,140,255,.05);
+    padding: 40px 38px 30px; animation: loginRise .5s cubic-bezier(.2,.8,.25,1) both;
+  }
+  @keyframes loginRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .login-card .brand { margin-bottom: 30px; }
+  .login-card .brand .logo { width: 46px; height: 46px; border-radius: 13px; font-size: 22px; }
+  .login-card h1 { font-size: 20px; font-weight: 680; letter-spacing: .2px; }
+  .login-card .sub { font-size: 11.5px; color: var(--muted); letter-spacing: .3px; }
+  .login-badge {
+    display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px;
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    color: var(--primary); background: rgba(79,140,255,.10); border: 1px solid rgba(79,140,255,.22);
+  }
+  .login-badge .dot { width: 6px; height: 6px; background: var(--primary); }
+  .login-title { font-size: 25px; font-weight: 720; line-height: 1.3; margin: 0 0 9px; letter-spacing: -.3px; }
+  .login-lead { font-size: 13px; color: var(--muted); margin: 0 0 24px; line-height: 1.75; }
+  .login-field { margin-top: 18px; }
+  .login-field label {
+    margin: 0 0 8px; font-size: 12.5px; font-weight: 600; color: var(--text);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .login-field label .tip { font-weight: 400; color: var(--muted); font-size: 11px; }
+  .login-input-wrap { position: relative; }
+  .login-input-wrap input {
+    width: 100%; padding: 13px 14px; height: 48px; font-size: 14px;
+    border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg);
+    transition: border-color .16s, box-shadow .16s, background .16s;
+  }
+  .login-input-wrap input::placeholder { color: var(--muted); opacity: .65; }
+  .login-input-wrap input:hover { border-color: var(--primary); }
+  .login-input-wrap input:focus {
+    border-color: var(--primary); background: var(--card);
+    box-shadow: 0 0 0 4px rgba(79,140,255,.14); outline: none;
+  }
+  .login-input-wrap input[aria-invalid="true"] { border-color: var(--danger); box-shadow: 0 0 0 4px rgba(220,38,38,.12); }
+  .login-input-wrap .eye {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    border: none; background: transparent; color: var(--muted); padding: 7px 9px;
+    border-radius: 8px; font-size: 12px; line-height: 1; transition: color .15s, background .15s;
+  }
+  .login-input-wrap .eye:hover { color: var(--primary); background: rgba(79,140,255,.08); }
+  .login-input-wrap .eye:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .login-err {
+    display: none; align-items: flex-start; gap: 8px; margin-top: 13px; padding: 11px 12px;
+    border-radius: 10px; background: rgba(220,38,38,.09); border: 1px solid rgba(220,38,38,.25);
+    color: var(--danger); font-size: 12.5px; line-height: 1.6;
+  }
+  .login-err.show { display: flex; }
+  .login-err .ico { flex: none; font-weight: 700; }
+  .login-submit {
+    width: 100%; height: 50px; margin-top: 22px; font-size: 14.5px; font-weight: 650;
+    border-radius: 12px; border: none; color: #fff; letter-spacing: .2px;
+    background: linear-gradient(135deg, var(--primary), #6d3fd6);
+    box-shadow: 0 6px 18px rgba(79,140,255,.28); position: relative;
+    transition: transform .15s, box-shadow .15s, filter .15s;
+  }
+  .login-submit:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(79,140,255,.38); filter: brightness(1.04); }
+  .login-submit:active { transform: translateY(0); }
+  .login-submit:focus-visible { outline: 3px solid rgba(79,140,255,.45); outline-offset: 2px; }
+  .login-submit:disabled { opacity: .75; cursor: wait; transform: none; }
+  .login-submit .spinner {
+    display: none; width: 16px; height: 16px; margin-right: 9px; vertical-align: -3px;
+    border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%;
+    animation: loginSpin .7s linear infinite;
+  }
+  .login-submit.loading .spinner { display: inline-block; }
+  @keyframes loginSpin { to { transform: rotate(360deg); } }
+  .login-foot {
+    margin-top: 24px; padding-top: 20px; border-top: var(--line);
+    display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+  }
+  .login-foot a {
+    font-size: 12px; color: var(--muted); text-decoration: none; padding: 5px 9px;
+    border-radius: 8px; transition: color .15s, background .15s;
+  }
+  .login-foot a:hover { color: var(--primary); background: rgba(79,140,255,.08); }
+  .login-foot a:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .login-trust {
+    margin-top: 16px; display: flex; align-items: flex-start; gap: 7px;
+    font-size: 11px; color: var(--muted); line-height: 1.6;
+  }
+  .login-trust .ico { flex: none; color: var(--ok); font-weight: 700; }
+  @media (max-width: 520px) {
+    .login-scene { padding: 16px; align-items: flex-start; }
+    .login-card { margin: auto 0; padding: 30px 22px 24px; border-radius: 18px; }
+    .login-title { font-size: 22px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .login-card { animation: none; }
+    .login-submit, .login-input-wrap input { transition: none; }
+  }
+
   /* ---------- Turnstile 人机验证 ---------- */
   /* 组件容器必须在渲染时可见（display:none 会让 iframe 尺寸为 0），故不做隐藏切换 */
   .ts-widget { margin: 16px 0; min-height: 65px; }
@@ -682,6 +789,9 @@ const I18N_JS = `
       'stats.channels': '渠道投递', 'stats.rate': '成功率', 'stats.sample': '基于最近 {n} 条统计',
       'login.title': '访问验证', 'login.lead': '该通知服务已开启查看验证。请输入查看密钥（READ_TOKEN）以查看通知与接入地址。',
       'login.token': '查看密钥', 'login.enter': '进入通知中心', 'login.err': '验证失败',
+      'login.badge': '私密访问 · 端到端保护', 'login.token.tip': 'READ_TOKEN', 'login.token.ph': '请输入查看密钥',
+      'login.trust': '验证通过后签发 HttpOnly 会话 Cookie，密钥不会保存在浏览器本地，请放心使用。',
+      'login.home': '回到首页', 'login.pending': '正在验证…',
       'nav.reach': '直达', 'nav.team': '团队',
       'edition.personal': '个人版', 'edition.team': '团队版',
       'sec.reach': '手机直达', 'sec.team': '团队成员',
@@ -733,6 +843,9 @@ const I18N_JS = `
       'stats.channels': 'Delivery', 'stats.rate': 'Success rate', 'stats.sample': 'Based on the latest {n} messages',
       'login.title': 'Access verification', 'login.lead': 'This notification service requires verification. Enter READ_TOKEN to view messages and integration URLs.',
       'login.token': 'Read token', 'login.enter': 'Enter notification center', 'login.err': 'Verification failed',
+      'login.badge': 'Private access · Protected', 'login.token.tip': 'READ_TOKEN', 'login.token.ph': 'Enter your read token',
+      'login.trust': 'A HttpOnly session cookie is issued after verification. Your token is never stored in the browser.',
+      'login.home': 'Back to home', 'login.pending': 'Verifying…',
       'nav.reach': 'Reach', 'nav.team': 'Team',
       'edition.personal': 'Personal', 'edition.team': 'Team',
       'sec.reach': 'Mobile reach', 'sec.team': 'Team members',
@@ -2844,28 +2957,37 @@ const LOGIN_HTML = `<!DOCTYPE html>
 <style>${UI_CSS}</style>
 </head>
 <body>
-<div class="auth-wrap">
-  <div class="auth-card">
+<div class="login-scene">
+  <main class="login-card">
     <div class="brand">
-      <div class="logo">✦</div>
+      <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · v2.1</div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.4.0</span></div>
       </div>
     </div>
-    <p class="auth-lead" data-i18n="login.lead">该通知服务已开启查看验证。请输入查看密钥（READ_TOKEN）以查看通知与接入地址。</p>
+    <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
+    <h2 class="login-title" data-i18n="login.title">访问验证</h2>
+    <p class="login-lead" data-i18n="login.lead">该通知服务已开启查看验证。请输入查看密钥（READ_TOKEN）以查看通知与接入地址。</p>
     <!--@PUBLIC_HINT@-->
-    <label for="loginToken" data-i18n="login.token">查看密钥</label>
-    <input id="loginToken" type="password" data-i18n-ph="login.token" placeholder="READ_TOKEN" autocomplete="current-password" />
-    <div class="auth-err" id="loginErr"></div>
-    <!--@TS_WIDGET@-->
-    <div class="row">
-      <button class="primary" id="btnLogin" data-i18n="login.enter">进入通知中心</button>
+    <form id="loginForm" novalidate>
+      <div class="login-field">
+        <label for="loginToken"><span data-i18n="login.token">查看密钥</span><span class="tip" data-i18n="login.token.tip">READ_TOKEN</span></label>
+        <div class="login-input-wrap">
+          <input id="loginToken" type="password" data-i18n-ph="login.token.ph" placeholder="请输入查看密钥" autocomplete="current-password" spellcheck="false" aria-describedby="loginErr" />
+          <button class="eye" id="btnEye" type="button" aria-label="显示密钥" title="显示密钥">显示</button>
+        </div>
+      </div>
+      <div class="login-err" id="loginErr" role="alert" aria-live="assertive"><span class="ico">!</span><span class="msg"></span></div>
+      <!--@TS_WIDGET@-->
+      <button class="login-submit" id="btnLogin" type="submit"><span class="spinner" aria-hidden="true"></span><span class="label" data-i18n="login.enter">进入通知中心</span></button>
+    </form>
+    <div class="login-trust"><span class="ico" aria-hidden="true">✓</span><span data-i18n="login.trust">验证通过后签发 HttpOnly 会话 Cookie，密钥不会保存在浏览器本地，请放心使用。</span></div>
+    <div class="login-foot">
+      <a class="auth-back" href="/">← <span data-i18n="login.home">回到首页</span></a>
+      <a class="auth-back" href="/docs">API 文档</a>
     </div>
-    <div class="hint" style="margin-top:14px">验证通过后会签发 HttpOnly 会话 Cookie，密钥不会保存在浏览器本地。</div>
-    <a class="auth-back" href="/">← 回到首页 / Back to home</a>
-    <a class="auth-back" href="/docs" style="margin-left:14px">API 文档</a>
-  </div>
+  </main>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -2877,6 +2999,8 @@ const LOGIN_HTML = `<!DOCTYPE html>
   var $ = function (id) { return document.getElementById(id); };
   var T = window.I18N ? window.I18N.t : function (k) { return k; };
   if (window.I18N) window.I18N.apply();
+  var ver = document.getElementById('loginVersion');
+  if (ver && window.CFN_VERSION) ver.textContent = 'v' + window.CFN_VERSION;
 
   function toast(msg) {
     var el = $('toast');
@@ -2884,13 +3008,38 @@ const LOGIN_HTML = `<!DOCTYPE html>
     el.classList.add('show');
     setTimeout(function () { el.classList.remove('show'); }, 2200);
   }
+  function showErr(msg) {
+    var box = $('loginErr');
+    box.querySelector('.msg').textContent = msg;
+    box.classList.add('show');
+    $('loginToken').setAttribute('aria-invalid', 'true');
+  }
+  function clearErr() {
+    $('loginErr').classList.remove('show');
+    $('loginToken').removeAttribute('aria-invalid');
+  }
 
-  $('btnLogin').addEventListener('click', function () {
-    var btn = this;
+  // 显示 / 隐藏密钥
+  $('btnEye').addEventListener('click', function () {
+    var inp = $('loginToken');
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    this.textContent = show ? '隐藏' : '显示';
+    this.setAttribute('aria-label', show ? '隐藏密钥' : '显示密钥');
+    this.setAttribute('title', show ? '隐藏密钥' : '显示密钥');
+    inp.focus();
+  });
+  $('loginToken').addEventListener('input', clearErr);
+
+  $('loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = $('btnLogin');
+    if (btn.disabled) return;
+    clearErr();
     var token = $('loginToken').value.trim();
     if (!token) {
-      $('loginErr').textContent = T('login.err') + ': ' + T('login.token');
-      $('loginErr').classList.add('show');
+      showErr(T('login.err') + ': ' + T('login.token'));
+      $('loginToken').focus();
       return;
     }
     // Turnstile 启用时必须先拿到验证 token 才能提交（服务端会独立校验）
@@ -2898,12 +3047,13 @@ const LOGIN_HTML = `<!DOCTYPE html>
     if (window.TS && window.TS.enabled()) {
       tsToken = window.TS.token();
       if (!tsToken) {
-        $('loginErr').textContent = T('login.err') + ': Turnstile';
-        $('loginErr').classList.add('show');
+        showErr(T('login.err') + ': Turnstile');
         return;
       }
     }
     btn.disabled = true;
+    btn.classList.add('loading');
+    btn.querySelector('.label').textContent = T('login.pending');
     fetch('/api/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -2915,17 +3065,16 @@ const LOGIN_HTML = `<!DOCTYPE html>
       if (!res.d.ok) throw new Error(res.d.error || ('HTTP ' + res.s));
       location.replace('/');
     }).catch(function (err) {
-      $('loginErr').textContent = T('login.err') + '：' + err.message;
-      $('loginErr').classList.add('show');
+      showErr(T('login.err') + '：' + err.message);
       btn.disabled = false;
+      btn.classList.remove('loading');
+      btn.querySelector('.label').textContent = T('login.enter');
       // token 单次使用：失败后必须重置组件拿新 token
       if (window.TS && window.TS.enabled()) window.TS.reset();
+      $('loginToken').focus();
     });
   });
 
-  $('loginToken').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') $('btnLogin').click();
-  });
   $('loginToken').focus();
 
   // 组件渲染（登录页容器始终可见，可直接挂载）
@@ -3274,7 +3423,7 @@ function applyTurnstile(tpl, env) {
     ? ''
     : '<div class="hint box" style="margin-bottom:12px">当前为公开模式，未设置查看密钥（READ_TOKEN）。建议设置后限制通知内容可见范围。</div>';
   return tpl
-    .split('<!--@I18N_JS@-->').join('<script>' + I18N_JS + '</script>')
+    .split('<!--@I18N_JS@-->').join('<script>window.CFN_VERSION=' + JSON.stringify(VERSION) + ';</script><script>' + I18N_JS + '</script>')
     .split('<!--@HIGHLIGHT_JS@-->').join('<script>' + HIGHLIGHT_JS + '</script>')
     .split('<!--@PUBLIC_HINT@-->').join(publicHint)
     .split('<!--@TS_WIDGET@-->').join(widget)
@@ -5272,7 +5421,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '2.3.0';
+const VERSION = '2.4.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

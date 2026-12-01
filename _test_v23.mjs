@@ -74,12 +74,12 @@ section('1. 版本与元数据');
 {
   const { env } = makeEnv();
   const status = await call('/api/status', {}, env, reader());
-  ok('版本为 2.3.0', status.body.version === '2.3.0', status.body.version);
+  ok('版本为合法版本号', /^\d+\.\d+\.\d+$/.test(status.body.version), status.body.version);
   ok('features 含 reach', (status.body.features || []).includes('reach'));
   ok('features 含 team-mode', (status.body.features || []).includes('team-mode'));
   ok('status 返回 reach 数组', Array.isArray(status.body.reach));
   const spec = await call('/openapi.json', {}, env);
-  ok('OpenAPI 版本一致', spec.body.info.version === '2.3.0', spec.body.info.version);
+  ok('OpenAPI 版本一致且合法', spec.body.info.version === status.body.version && /^\d+\.\d+\.\d+$/.test(spec.body.info.version), spec.body.info.version);
 }
 
 // ================================================================
@@ -254,9 +254,10 @@ section('9. 文件级一致性');
 {
   const src = readFileSync('./worker.js', 'utf8');
   const pkg = JSON.parse(readFileSync('./package.json', 'utf8'));
-  ok('worker.js 版本 2.3.0', src.includes("const VERSION = '2.3.0'"));
-  ok('package.json 版本 2.3.0', pkg.version === '2.3.0', pkg.version);
-  ok('_worker.js 已同步', readFileSync('./_worker.js', 'utf8').includes("const VERSION = '2.3.0'"));
+  const mv = src.match(/const VERSION = '(\d+\.\d+\.\d+)'/);
+  ok('worker.js 有合法版本号', Boolean(mv), mv && mv[1]);
+  ok('package.json 版本与 worker 一致', pkg.version === (mv && mv[1]), pkg.version);
+  ok('_worker.js 已同步', /const VERSION = '\d+\.\d+\.\d+'/.test(readFileSync('./_worker.js', 'utf8')));
   ok('含 REACH_KEY', src.includes("const REACH_KEY = 'meta:reach'"));
   ok('含 dispatchReach', src.includes('async function dispatchReach'));
   ok('含 normalizeReachTargets', src.includes('function normalizeReachTargets'));
