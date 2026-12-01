@@ -59,7 +59,7 @@ ok('分组顺序正确', groups.map(g => g.dataset.group).join(',') === 'start,c
 const ids = g => [...g.querySelectorAll('section.section')].map(s => s.id).join(',');
 ok('快速开始含接入+发送', ids(groups[0]) === 'sec-integration,sec-send', ids(groups[0]));
 ok('通道配置含渠道+直达+规则', ids(groups[1]) === 'sec-channels,sec-reach,sec-rules', ids(groups[1]));
-ok('安全与运维含密钥+小贴士', ids(groups[2]) === 'sec-key,sec-tips', ids(groups[2]));
+ok('安全与运维含密钥+小贴士+API', ids(groups[2]) === 'sec-key,sec-tips,sec-api', ids(groups[2]));
 
 const allSections = [...d.querySelectorAll('.panel .section')];
 const noIcon = allSections.filter(s => !s.querySelector('.sec-title .sec-ico svg'));

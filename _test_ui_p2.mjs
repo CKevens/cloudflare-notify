@@ -62,7 +62,7 @@ const sections = [...side.querySelectorAll('.section')];
 
 ok('侧栏搜索框存在', !!d.querySelector('.side-tools #fModuleSearch'));
 ok('全部展开/折叠按钮存在', !!d.querySelector('#btnExpandAll') && !!d.querySelector('#btnCollapseAll'));
-ok('侧栏共 7 个区块', sections.length === 7, 'got ' + sections.length);
+ok('侧栏共 8 个区块', sections.length === 8, 'got ' + sections.length);
 ok('全部区块运行时包裹 sec-body', sections.every(s => s.querySelector(':scope > .sec-body > .sec-inner')),
   sections.filter(s => !s.querySelector(':scope > .sec-body > .sec-inner')).map(s => s.id).join(','));
 ok('区块头为可聚焦按钮', sections.every(s => s.querySelector('.tool-head.section-toggle[role="button"][tabindex="0"]')));

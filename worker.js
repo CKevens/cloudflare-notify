@@ -259,6 +259,39 @@ const UI_CSS = `
   body.rail-mode .quick-nav { display:none; }
   body.rail-mode .panel-side .section:first-of-type { border-top:0; }
 
+  /* v3.1 控制台首页 + 弹窗式工作台 */
+  body.rail-mode .section#sec-home { display:block; }
+  .home-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:14px; align-items:start; }
+  body.rail-mode .home-grid .section { display:block; padding:18px 20px; border:var(--line); border-radius:14px; background:var(--card); }
+  body.rail-mode .home-grid .section .sec-body { display:block; }
+  .home-grid .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .home-grid .stat-block { margin-top:12px; }
+  .home-actions { margin-top:16px; padding:16px 18px; border:var(--line); border-radius:14px; background:var(--card); }
+  .home-actions-title { font-size:12px; color:var(--muted); letter-spacing:.6px; margin-bottom:10px; }
+  .home-actions-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
+  .home-action { display:flex; flex-direction:column; gap:4px; align-items:flex-start; text-align:left; padding:12px 14px; border:var(--line); border-radius:10px; background:transparent; color:var(--text); cursor:pointer; }
+  .home-action:hover { border-color:var(--primary); color:var(--primary); }
+  .home-action b { font-size:13px; font-weight:600; }
+  .home-action span { font-size:11px; color:var(--muted); }
+  .home-action.team-only { display:none; }
+  body.team-mode .home-action.team-only { display:flex; }
+  .modal-overlay { position:fixed; inset:0; z-index:90; background:rgba(10,16,28,.48); display:flex; justify-content:flex-end; }
+  .modal-overlay.hidden { display:none; }
+  .modal-drawer { width:min(720px,100%); height:100%; overflow-y:auto; background:var(--card); border-left:var(--line); padding:20px 24px 32px; box-shadow:-12px 0 32px rgba(10,16,28,.18); }
+  .modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:12px; margin-bottom:16px; border-bottom:var(--line); }
+  .modal-head b { font-size:15px; font-weight:600; }
+  .modal-close { width:32px; height:32px; border-radius:8px; border:var(--line); background:transparent; color:var(--muted); cursor:pointer; font-size:18px; line-height:1; }
+  .modal-close:hover { color:var(--primary); border-color:var(--primary); }
+  body.modal-open { overflow:hidden; }
+  body.rail-mode .modal-body .section { display:block; padding:0; border:0; }
+  body.rail-mode .modal-body .section.team-only { display:block !important; }
+  @media (max-width:860px) {
+    .home-grid { grid-template-columns:1fr; }
+  }
+  @media (max-width:720px) {
+    .modal-drawer { width:100%; border-left:0; padding:16px 16px 28px; }
+  }
+
   /* P2：模块搜索 / 折叠展开 / 组折叠 */
   .side-tools { display:flex; align-items:center; gap:8px; padding:14px 20px 2px; }
   .side-tools .search-box { flex:1 1 auto; min-width:0; }
@@ -1265,18 +1298,20 @@ const UI_HTML = `<!DOCTYPE html>
   <aside class="rail" id="rail" aria-label="模块导航">
     <div class="rail-brand"><div class="mini-logo">✦</div><b data-i18n="app.name">通知中心</b></div>
     <div class="rail-search"><input id="railSearch" type="search" data-i18n-ph="label.moduleSearch" placeholder="搜索模块…" autocomplete="off" aria-label="搜索模块" /></div>
+    <button type="button" class="rail-item active" data-view="sec-home" aria-current="page"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l6-5 6 5v7H2V7zM6 14V9h4v5"/></svg></span><span class="r-label">首页</span><span class="r-dot on"></span></button>
     <div class="rail-group-label" data-i18n="group.start">快速开始</div>
-    <button type="button" class="rail-item active" data-view="sec-integration" aria-current="page"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v3M10 2v3M3.5 6h9v2a4.5 4.5 0 0 1-9 0V6zM8 12.5V14"/></svg></span><span class="r-label" data-i18n="nav.integration">接入</span><span class="r-dot" data-dot="sec-integration"></span></button>
-    <button type="button" class="rail-item" data-view="sec-send"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L2 7l5 2 2 5 5-12zM7 9l7-7"/></svg></span><span class="r-label" data-i18n="nav.send">发送</span><span class="r-dot" data-dot="sec-send"></span></button>
+    <button type="button" class="rail-item" data-view="sec-integration"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v3M10 2v3M3.5 6h9v2a4.5 4.5 0 0 1-9 0V6zM8 12.5V14"/></svg></span><span class="r-label" data-i18n="nav.integration">接入</span><span class="r-dot" data-dot="sec-integration"></span></button>
+    <button type="button" class="rail-item" data-view="sec-send" data-modal="sec-send"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L2 7l5 2 2 5 5-12zM7 9l7-7"/></svg></span><span class="r-label" data-i18n="nav.send">发送</span><span class="r-dot" data-dot="sec-send"></span></button>
     <div class="rail-group-label" data-i18n="group.channels">通道配置</div>
     <button type="button" class="rail-item" data-view="sec-channels"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.5 2h-11L4 11zM6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg></span><span class="r-label" data-i18n="nav.channels">渠道</span><span class="r-dot load" data-dot="sec-channels"></span></button>
     <button type="button" class="rail-item" data-view="sec-reach"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="1.5" width="8" height="13" rx="2"/><path d="M7 12.2h2"/></svg></span><span class="r-label" data-i18n="nav.reach">直达</span><span class="r-dot load" data-dot="sec-reach"></span></button>
-    <button type="button" class="rail-item" data-view="sec-rules"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="6" cy="4" r="1.6" fill="currentColor" stroke="none"/><circle cx="11" cy="8" r="1.6" fill="currentColor" stroke="none"/></svg></span><span class="r-label" data-i18n="nav.rules">规则</span><span class="r-dot" data-dot="sec-rules"></span></button>
+    <button type="button" class="rail-item" data-view="sec-rules" data-modal="sec-rules"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="6" cy="4" r="1.6" fill="currentColor" stroke="none"/><circle cx="11" cy="8" r="1.6" fill="currentColor" stroke="none"/></svg></span><span class="r-label" data-i18n="nav.rules">规则</span><span class="r-dot" data-dot="sec-rules"></span></button>
     <div class="rail-group-label" data-i18n="group.ops">安全与运维</div>
-    <button type="button" class="rail-item" data-view="sec-key"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="3"/><path d="M7.2 8.2L14 15M11.5 12.5l1.5-1.5"/></svg></span><span class="r-label" data-i18n="nav.keys">密钥</span><span class="r-dot load" data-dot="sec-key"></span></button>
+    <button type="button" class="rail-item" data-view="sec-key" data-modal="sec-key"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="3"/><path d="M7.2 8.2L14 15M11.5 12.5l1.5-1.5"/></svg></span><span class="r-label" data-i18n="nav.keys">密钥</span><span class="r-dot load" data-dot="sec-key"></span></button>
     <button type="button" class="rail-item" data-view="sec-tips"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a3 3 0 1 1 6 0c0 1.5-1 2-1.5 3h-3C6 12 5 11.5 5 10zM6.5 15h3"/></svg></span><span class="r-label" data-i18n="nav.tips">贴士</span><span class="r-dot" data-dot="sec-tips"></span></button>
+    <button type="button" class="rail-item" data-view="sec-api" data-modal="sec-api"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3L2 8l4 5M10 3l4 5-4 5"/></svg></span><span class="r-label">API</span><span class="r-dot"></span></button>
     <div class="rail-group-label" data-i18n="group.workspace">工作区</div>
-    <button type="button" class="rail-item team-only" data-view="sec-team"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><path d="M1.5 14c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5"/></svg></span><span class="r-label" data-i18n="nav.team">团队</span><span class="r-dot" data-dot="sec-team"></span></button>
+    <button type="button" class="rail-item team-only" data-view="sec-team" data-modal="sec-team"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><path d="M1.5 14c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5"/></svg></span><span class="r-label" data-i18n="nav.team">团队</span><span class="r-dot" data-dot="sec-team"></span></button>
     <button type="button" class="rail-item" data-view="sec-stats"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V9M6 14V5M10 14v-3M14 14V3"/></svg></span><span class="r-label" data-i18n="nav.stats">统计</span><span class="r-dot load" data-dot="sec-stats"></span></button>
     <button type="button" class="rail-item" data-view="sec-list"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></span><span class="r-label" data-i18n="nav.list">通知</span><span class="r-dot" data-dot="sec-list"></span></button>
     <div class="rail-foot"><span class="dot live" id="railDot"></span><span id="railStatus" data-i18n="status.connecting">正在连接…</span></div>
@@ -1284,9 +1319,27 @@ const UI_HTML = `<!DOCTYPE html>
 
   <div class="workbench">
     <div class="view-head">
-      <div class="view-crumb"><span data-i18n="app.name">通知中心</span> / <b id="viewTitle">推送接入</b></div>
+      <div class="view-crumb"><span data-i18n="app.name">通知中心</span> / <b id="viewTitle">控制台首页</b></div>
       <div class="view-meta"><span class="dot" id="viewDot"></span><span id="viewStatus" data-i18n="status.connecting">正在连接…</span></div>
     </div>
+    <section class="section" id="sec-home">
+      <div class="tool-head">
+        <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l6-5 6 5v7H2V7zM6 14V9h4v5"/></svg></span><h2>控制台首页</h2></div>
+        <span class="tool-badge on">概览</span>
+      </div>
+      <p class="tool-note">打开即可查看统计看板与最近通知；其他功能点击按钮后在弹窗中完成。</p>
+      <div class="home-grid" id="homeGrid"></div>
+      <div class="home-actions">
+        <div class="home-actions-title">功能入口</div>
+        <div class="home-actions-grid">
+          <button type="button" class="home-action" data-modal="sec-send"><b>发送消息</b><span>测试企微 / 钉钉 / 飞书</span></button>
+          <button type="button" class="home-action" data-modal="sec-api"><b>API 文档</b><span>接入地址与调用说明</span></button>
+          <button type="button" class="home-action" data-modal="sec-rules"><b>模板</b><span>通知模板与静默时段</span></button>
+          <button type="button" class="home-action team-only" data-modal="sec-team"><b>团队</b><span>成员与配额管理</span></button>
+          <button type="button" class="home-action" data-modal="sec-key"><b>密钥</b><span>轮换与安全设置</span></button>
+        </div>
+      </div>
+    </section>
     <div class="panel">
     <div class="diag-strip" id="diagStrip" hidden>
       <div class="diag-inner" id="diagBody"></div>
@@ -1502,6 +1555,16 @@ const UI_HTML = `<!DOCTYPE html>
             <span data-i18n="tips.selfhost">单文件 · 自托管</span>
           </div>
         </section>
+
+        <section class="section" id="sec-api">
+          <div class="tool-head">
+            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3L2 8l4 5M10 3l4 5-4 5"/></svg></span><h2>API 文档</h2></div>
+            <span class="tool-badge idle">OpenAPI</span>
+          </div>
+          <p class="tool-note">推送地址与参数说明都在这里；完整字段定义可打开在线文档。</p>
+          <div class="hint box" id="apiEndpoint">POST /api/send · GET /api/messages · GET /api/stats</div>
+          <div class="row"><button class="ghost" id="btnOpenApiDocs" type="button">打开完整 API 文档</button></div>
+        </section>
         </div>
       </div>
 
@@ -1573,6 +1636,13 @@ const UI_HTML = `<!DOCTYPE html>
     </div>
     </div>
   </div>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-drawer">
+    <div class="modal-head"><b id="modalTitle">功能</b><button type="button" class="modal-close" id="btnModalClose" aria-label="关闭弹窗">×</button></div>
+    <div class="modal-body" id="modalBody"></div>
   </div>
 </div>
 
@@ -2483,12 +2553,10 @@ const UI_HTML = `<!DOCTYPE html>
     document.body.classList.toggle('team-mode', Boolean(isTeam));
     var name = $('editionName');
     if (name) name.textContent = T(isTeam ? 'edition.team' : 'edition.personal');
-    // v3.0 单工作区：切到团队版自动进入团队视图；切回个人版则离开团队视图
+    // v3.1：团队开关直接控制团队弹窗；切回个人版时收起团队弹窗并回到首页
     if (window.CFN_RAIL) {
-      var current = null;
-      Array.prototype.forEach.call(document.querySelectorAll('.section.active-view'), function (s) { current = s.id; });
-      if (isTeam) window.CFN_RAIL.show('sec-team', true);
-      else if (current === 'sec-team') window.CFN_RAIL.show('sec-integration', true);
+      if (isTeam) window.CFN_RAIL.openModal('sec-team', $('chkTeamMode'));
+      else if (window.CFN_RAIL.currentModal && window.CFN_RAIL.currentModal() === 'sec-team') window.CFN_RAIL.closeModal();
     }
     if (isTeam) loadTeamMembers();
   }
@@ -2942,45 +3010,122 @@ const UI_HTML = `<!DOCTYPE html>
     window.CFN_SIDEBAR = { reveal: reveal, sections: sections, setSection: setSection, applySearch: applySearch };
   })();
 
-  // v3.0：图标栏 + 单工作区视图切换。保留旧 DOM 与折叠逻辑，仅切换可见视图。
+  // v3.1：控制台首页 + 弹窗式工作台。保留旧 DOM 与折叠逻辑，仅改变展示方式。
   (function initRailViews() {
     document.body.classList.add('rail-mode');
     var rail = $('rail');
     if (!rail) return;
     var items = Array.prototype.slice.call(rail.querySelectorAll('.rail-item'));
     var STORE = 'cfn_active_view';
+    var HOME = 'sec-home';
     var viewTitle = $('viewTitle');
     var viewDot = $('viewDot'), viewStatus = $('viewStatus');
     var railDot = $('railDot'), railStatus = $('railStatus');
+    var overlay = $('modalOverlay'), modalBody = $('modalBody'), modalTitle = $('modalTitle');
+    var activeModal = null, lastTrigger = null;
+    var modalIds = { 'sec-send': 1, 'sec-api': 1, 'sec-rules': 1, 'sec-team': 1, 'sec-key': 1 };
+    var homeIds = { 'sec-stats': 1, 'sec-list': 1 };
+
+    // 统计看板与最近通知移入首页同屏展示；DOM 与事件绑定完全保留
+    var homeGrid = $('homeGrid');
+    if (homeGrid) {
+      ['sec-stats', 'sec-list'].forEach(function (id) {
+        var sec = $(id);
+        if (sec && sec.parentNode !== homeGrid) {
+          sec.classList.add('home-card');
+          homeGrid.appendChild(sec);
+        }
+      });
+    }
 
     function titleOf(id) {
+      if (id === HOME) return '控制台首页';
       var sec = $(id);
       var h = sec && sec.querySelector('h2');
       return h ? h.textContent.trim() : (id || '');
     }
     function markDots(id) {
       items.forEach(function (it) {
-        it.classList.toggle('active', it.getAttribute('data-view') === id);
-        if (it.getAttribute('data-view') === id) it.setAttribute('aria-current', 'page');
+        var hit = it.getAttribute('data-view') === id;
+        it.classList.toggle('active', hit);
+        if (hit) it.setAttribute('aria-current', 'page');
         else it.removeAttribute('aria-current');
       });
       if (viewTitle) viewTitle.textContent = titleOf(id);
     }
     function show(id, persist) {
+      if (homeIds[id]) id = HOME;
       var target = $(id);
       if (!target) return;
       Array.prototype.forEach.call(document.querySelectorAll('.section'), function (sec) {
         sec.classList.toggle('active-view', sec.id === id);
       });
-      // 复用旧逻辑：展开目标区块、清除搜索、同步导航高亮
       if (window.CFN_SIDEBAR) window.CFN_SIDEBAR.reveal(id);
       var navLink = $('quickNav') && $('quickNav').querySelector('a[data-nav="' + id + '"]');
       if (navLink) setActiveNav(navLink);
       markDots(id);
       if (persist) { try { localStorage.setItem(STORE, id); } catch (e) {} }
     }
+    function closeModal() {
+      if (!activeModal) return;
+      var sec = $(activeModal);
+      if (sec && sec.__cfnReturn) {
+        var parent = sec.__cfnReturn.parent, ref = sec.__cfnReturn.next;
+        if (ref && ref.parentNode === parent) parent.insertBefore(sec, ref);
+        else parent.appendChild(sec);
+        delete sec.__cfnReturn;
+        sec.classList.remove('in-modal');
+      }
+      activeModal = null;
+      if (overlay) overlay.classList.add('hidden');
+      document.body.classList.remove('modal-open');
+      if (lastTrigger && lastTrigger.focus) { try { lastTrigger.focus(); } catch (e) {} }
+      lastTrigger = null;
+      if (modalTitle) modalTitle.textContent = '功能';
+    }
+    function openModal(id, trigger) {
+      var sec = $(id);
+      if (!sec) return;
+      if (sec.classList.contains('team-only') && !document.body.classList.contains('team-mode')) return;
+      closeModal();
+      lastTrigger = trigger || null;
+      if (modalTitle) modalTitle.textContent = titleOf(id);
+      if (modalBody) {
+        sec.__cfnReturn = { parent: sec.parentNode, next: sec.nextSibling };
+        sec.classList.add('in-modal');
+        modalBody.appendChild(sec);
+      }
+      activeModal = id;
+      if (overlay) overlay.classList.remove('hidden');
+      document.body.classList.add('modal-open');
+      var cb = $('btnModalClose');
+      if (cb && cb.focus) { try { cb.focus(); } catch (e) {} }
+    }
+    function handleView(view, trigger) {
+      if (modalIds[view]) { openModal(view, trigger); return; }
+      if (homeIds[view]) {
+        show(HOME, true);
+        var card = $(view);
+        if (card && card.scrollIntoView) { try { card.scrollIntoView({ block: 'start' }); } catch (e) {} }
+        return;
+      }
+      show(view, true);
+    }
     items.forEach(function (it) {
-      it.addEventListener('click', function () { show(it.getAttribute('data-view'), true); });
+      it.addEventListener('click', function () { handleView(it.getAttribute('data-view'), it); });
+    });
+    // 首页功能入口按钮（图标栏入口由上面的 handleView 处理）
+    Array.prototype.forEach.call(document.querySelectorAll('[data-modal]'), function (btn) {
+      if (btn.classList && btn.classList.contains('rail-item')) return;
+      btn.addEventListener('click', function () { openModal(btn.getAttribute('data-modal'), btn); });
+    });
+    var closeBtn = $('btnModalClose');
+    if (closeBtn) closeBtn.addEventListener('click', closeModal);
+    if (overlay) overlay.addEventListener('click', function (e) { if (e.target === overlay) closeModal(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && activeModal) closeModal(); });
+    var apiBtn = $('btnOpenApiDocs');
+    if (apiBtn) apiBtn.addEventListener('click', function () {
+      if (window.open) { try { window.open('/docs', '_blank'); } catch (e) {} }
     });
     // 图标栏模块搜索：按标签过滤入口，不改动任何 section
     var railSearch = $('railSearch');
@@ -3020,14 +3165,18 @@ const UI_HTML = `<!DOCTYPE html>
     }
     mirrorStatus();
     if (window.setInterval) setInterval(mirrorStatus, 1500);
-    // 恢复上次视图；默认接入
+    // 恢复上次视图；默认首页（统计 + 通知同屏）
     var saved = null;
     try { saved = localStorage.getItem(STORE); } catch (e) {}
-    var initial = saved && $(saved) ? saved : 'sec-integration';
-    // 团队版关闭时不恢复到团队视图
-    if (initial === 'sec-team' && !document.body.classList.contains('team-mode')) initial = 'sec-integration';
+    var initial = saved && $(saved) ? saved : HOME;
+    if (homeIds[initial]) initial = HOME;
+    if (initial === 'sec-team' && !document.body.classList.contains('team-mode')) initial = HOME;
     show(initial, false);
-    window.CFN_RAIL = { show: show, items: items };
+    window.CFN_RAIL = {
+      show: show, items: items, openModal: openModal, closeModal: closeModal,
+      current: function () { return activeModal || (document.querySelector('.section.active-view') || {}).id; },
+      currentModal: function () { return activeModal; }
+    };
   })();
 
   // 更多菜单：展开/收起，点击外部或选择菜单项后关闭
@@ -3652,7 +3801,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.0.0</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.1.0</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -6111,7 +6260,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.0.0';
+const VERSION = '3.1.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

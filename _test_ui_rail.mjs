@@ -50,14 +50,15 @@ const ids = items.map(i => i.dataset.view).join(',');
 
 ok('图标栏存在', !!rail);
 ok('rail-mode 已启用', d.body.classList.contains('rail-mode'));
-ok('十个入口齐全', ids === 'sec-integration,sec-send,sec-channels,sec-reach,sec-rules,sec-key,sec-tips,sec-team,sec-stats,sec-list', ids);
+const needIds = ['sec-home','sec-integration','sec-send','sec-channels','sec-reach','sec-rules','sec-key','sec-tips','sec-api','sec-team','sec-stats','sec-list'];
+ok('全部入口齐全', needIds.every(id => ids.split(',').includes(id)), ids);
 ok('图标栏搜索框存在', !!d.querySelector('#railSearch'));
 ok('工作区面包屑存在', !!d.querySelector('#viewTitle') && !!d.querySelector('#viewStatus'));
 
 // 单工作区：默认仅一个视图可见
 const activeViews = [...d.querySelectorAll('.section.active-view')];
 ok('默认仅一个激活视图', activeViews.length === 1, activeViews.map(s => s.id).join(','));
-ok('默认激活接入', activeViews[0] && activeViews[0].id === 'sec-integration');
+ok('默认激活首页', activeViews[0] && activeViews[0].id === 'sec-home');
 ok('图标栏首个入口高亮', items[0].classList.contains('active') && items[0].getAttribute('aria-current') === 'page');
 
 // 点击切换视图
@@ -71,7 +72,7 @@ ok('切换后写入 localStorage', W.localStorage.getItem('cfn_active_view') ===
 
 // 所有核心功能入口完整
 const secIds = [...d.querySelectorAll('.section')].map(s => s.id);
-['sec-integration','sec-send','sec-channels','sec-reach','sec-rules','sec-key','sec-tips','sec-team','sec-stats','sec-list'].forEach(id => {
+['sec-home','sec-integration','sec-send','sec-channels','sec-reach','sec-rules','sec-key','sec-tips','sec-api','sec-team','sec-stats','sec-list'].forEach(id => {
   ok('功能区块保留 ' + id, secIds.includes(id));
 });
 
@@ -93,7 +94,8 @@ ok('工作区状态镜像存在', !!d.querySelector('#viewStatus').textContent);
 const { dom: dom2 } = makeDom('sec-stats');
 const d2 = dom2.window.document;
 await new Promise(r => setTimeout(r, 400));
-ok('刷新后恢复上次视图', d2.querySelector('#sec-stats').classList.contains('active-view'));
+ok('刷新后恢复首页视图', d2.querySelector('#sec-home').classList.contains('active-view'));
+ok('统计与通知已移入首页同屏', !!d2.querySelector('#homeGrid #sec-stats') && !!d2.querySelector('#homeGrid #sec-list'));
 
 ok('无 JS 运行时错误', errors.length === 0, errors.join(' | '));
 console.log('\nresult: pass=' + pass + ' fail=' + fail);
