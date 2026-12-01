@@ -122,6 +122,7 @@ const UI_CSS = `
     --card: #ffffff;
     --text: #1f2430;
     --muted: #6b7280;
+    --muted-strong: #4b5563;
     --border: #e5e7eb;
     --line: 1px solid var(--border);
     --primary: #2563eb;
@@ -136,6 +137,7 @@ const UI_CSS = `
       --card: #191c23;
       --text: #e8eaed;
       --muted: #9aa1ad;
+      --muted-strong: #b6bdc9;
       --border: #2b303b;
       --primary: #4f8cff;
       --primary-hover: #3b74e0;
@@ -589,11 +591,21 @@ const UI_CSS = `
   }
   .quick-nav a:hover, .quick-nav a.active { color:var(--primary); border-color:var(--primary); }
 
-  /* ---------- v2.0：服务状态小组件 ---------- */
+  /* ---------- 服务状态小组件：默认收起，点击标题展开 ---------- */
+  .health-toggle-btn {
+    display:inline-flex; align-items:center; gap:6px; font: inherit; font-size:12px;
+    color:var(--muted-strong); background:transparent; padding:4px 8px;
+    border:var(--line); border-radius:999px; cursor:pointer;
+  }
+  .health-toggle-btn:hover { border-color:var(--primary); color:var(--primary); }
+  .health-toggle-btn .chev { display:inline-block; transition:transform .18s ease; font-size:10px; line-height:1; }
+  .health-panel.collapsed .health-toggle-btn .chev { transform:rotate(0deg); }
+  .health-panel:not(.collapsed) .health-toggle-btn .chev { transform:rotate(90deg); }
   .health-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+  .health-panel.collapsed .health-grid { display:none; }
   .health-item {
-    display:flex; align-items:center; gap:7px; font-size:11.5px; padding:6px 8px;
-    border:var(--line); border-radius:8px; background:var(--bg); min-width:0;
+    display:flex; align-items:center; gap:7px; font-size:12px; padding:7px 10px;
+    border:var(--line); border-radius:8px; background:var(--bg); min-width:0; color:var(--text);
   }
   .health-item .flag { color:var(--ok); font-weight:700; flex:none; }
   .health-item.bad .flag { color:var(--danger); }
@@ -740,20 +752,29 @@ const UI_CSS = `
   .code-more { display:inline-block; margin-top:6px; font-size:11px; color:var(--primary); cursor:pointer; }
   .code-more:hover { text-decoration:underline; }
 
-  .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:14px; }
-  .stat-card { background:var(--bg); border:var(--line); border-radius:10px; padding:12px; }
-  .stat-card .v { font-size:20px; font-weight:700; line-height:1.2; }
-  .stat-card .k { font-size:11px; color:var(--muted); margin-top:4px; }
-  .stat-block { margin-top:12px; }
-  .stat-block h3 { font-size:12px; margin:0 0 8px; color:var(--muted); font-weight:600; }
-  .stat-bars { display:flex; align-items:flex-end; gap:3px; height:76px; }
-  .stat-bar { flex:1 1 0; min-width:2px; background:var(--primary); opacity:.75; border-radius:3px 3px 0 0; position:relative; }
+  .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
+  .stat-card { background:var(--bg); border:var(--line); border-radius:10px; padding:13px 14px; }
+  .stat-card .v { font-size:22px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; letter-spacing:-.3px; }
+  .stat-card .k { font-size:12px; color:var(--muted-strong); margin-top:5px; font-weight:500; }
+  .stat-block { margin-top:16px; }
+  .stat-block h3 { font-size:12.5px; margin:0 0 9px; color:var(--muted-strong); font-weight:650; }
+  /* 近 14 天柱状图：加基线/峰值高亮/日期轴，悬浮可读具体数值 */
+  .stat-bars { display:flex; align-items:flex-end; gap:3px; height:60px; border-bottom:1px solid var(--border); padding-bottom:0; }
+  .stat-bar { flex:1 1 0; min-width:2px; background:var(--primary); opacity:.55; border-radius:3px 3px 0 0; position:relative; transition:opacity .15s; }
+  .stat-bar.peak { opacity:1; }
   .stat-bar:hover { opacity:1; }
-  .stat-row { display:flex; align-items:center; gap:8px; font-size:11.5px; margin:5px 0; }
-  .stat-row .n { flex:0 0 88px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .stat-row .track { flex:1 1 auto; height:8px; background:var(--bg); border-radius:4px; overflow:hidden; }
+  .stat-bar:hover::after {
+    content:attr(data-tip); position:absolute; left:50%; bottom:calc(100% + 5px); transform:translateX(-50%);
+    background:var(--text); color:var(--card); font-size:10.5px; line-height:1.4; white-space:nowrap;
+    padding:3px 7px; border-radius:5px; z-index:2; pointer-events:none;
+  }
+  .stat-axis { display:flex; justify-content:space-between; margin-top:5px; font-size:10.5px; color:var(--muted-strong); }
+  .stat-row { display:flex; align-items:center; gap:9px; font-size:12px; margin:7px 0; }
+  .stat-row .n { flex:0 1 auto; min-width:0; max-width:60%; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
+  .stat-row .track { flex:1 1 auto; min-width:40px; height:8px; background:var(--bg); border-radius:4px; overflow:hidden; }
   .stat-row .fill { height:100%; background:var(--primary); border-radius:4px; }
-  .stat-row .c { flex:0 0 44px; text-align:right; color:var(--muted); }
+  .stat-row .c { flex:0 0 46px; text-align:right; color:var(--muted-strong); font-variant-numeric:tabular-nums; font-weight:600; }
+  .stat-foot { font-size:11.5px; color:var(--muted-strong); margin-top:10px; line-height:1.6; }
 
   .doc-table { overflow-x:auto; }
   .doc-table table { width:100%; border-collapse:collapse; font-size:12px; }
@@ -771,7 +792,7 @@ const UI_CSS = `
 
   @media (max-width: 600px) {
     .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .stat-row .n { flex-basis:66px; }
+    .stat-row .n { max-width:52%; }
     .doc-table { font-size:11px; }
   }
 
@@ -1039,9 +1060,14 @@ const UI_HTML = `<!DOCTYPE html>
     <div class="diag-strip" id="diagStrip" hidden>
       <div class="diag-inner" id="diagBody"></div>
     </div>
-    <div class="section" id="healthPanel" style="display:none">
-      <div class="tool-head"><h2>服务状态</h2><span class="tool-badge" id="healthBadge">检查中</span></div>
-      <div class="health-grid" id="healthGrid"></div>
+    <div class="section health-panel collapsed" id="healthPanel" style="display:none">
+      <div class="tool-head">
+        <button type="button" class="health-toggle-btn" id="healthToggle" aria-expanded="false" aria-controls="healthGrid">
+          <span class="chev" aria-hidden="true">▶</span><span>服务状态</span>
+        </button>
+        <span class="tool-badge" id="healthBadge">检查中</span>
+      </div>
+      <div class="health-grid" id="healthGrid" style="margin-top:10px"></div>
     </div>
 
     <div class="panel-cols">
@@ -1250,7 +1276,7 @@ const UI_HTML = `<!DOCTYPE html>
           <div class="stats-grid" id="statsCards"><div class="stat-card"><div class="v">—</div><div class="k">加载中…</div></div></div>
           <div class="stat-block"><h3 data-i18n="stats.sources">来源分布</h3><div id="statsSources"></div></div>
           <div class="stat-block"><h3 data-i18n="stats.channels">渠道投递</h3><div id="statsChannels"></div></div>
-          <div class="stat-block"><h3>近 14 天 / UTC+8</h3><div class="stat-bars" id="statsDaily"></div><div class="hint" id="statsNote"></div></div>
+          <div class="stat-block"><h3>近 14 天 / UTC+8</h3><div class="stat-bars" id="statsDaily"></div><div class="stat-axis" id="statsAxis"></div><div class="stat-foot" id="statsNote"></div></div>
         </section>
 
         <section class="section" id="sec-list">
@@ -1718,7 +1744,7 @@ const UI_HTML = `<!DOCTYPE html>
     renderHealth(s, allOk);
   }
 
-  // 常驻服务状态小组件（U6）：默认展开，异常项用红色标识。
+  // 服务状态小组件：默认收起，点击标题展开；异常项用红色标识。
   function renderHealth(s, allOk) {
     if (!s || !s.diagnostics) return;
     var d = s.diagnostics;
@@ -1744,6 +1770,12 @@ const UI_HTML = `<!DOCTYPE html>
     $('healthBadge').textContent = good + '/' + items.length + ' 正常';
     $('healthBadge').className = 'tool-badge' + (good === items.length ? ' on' : '');
     $('healthPanel').style.display = '';
+    // 折叠切换：onclick 赋值避免状态刷新时重复绑定
+    $('healthToggle').onclick = function () {
+      var panel = $('healthPanel');
+      var collapsed = panel.classList.toggle('collapsed');
+      this.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    };
   }
 
   function renderServerchanUrl() {
@@ -1941,10 +1973,18 @@ const UI_HTML = `<!DOCTYPE html>
           '<span class="c">' + (c.rate == null ? '—' : c.rate + '%') + '</span></div>';
       }).join('');
       $('statsDaily').innerHTML = s.daily.map(function (d) {
-        var h = Math.max(2, Math.round(d.count * 66 / maxDay));
-        return '<span class="stat-bar" style="height:' + h + 'px" title="' + esc(d.date) + ': ' + d.count + '"></span>';
+        var h = Math.max(2, Math.round(d.count * 56 / maxDay));
+        var isPeak = d.count === maxDay && d.count > 0;
+        var tip = d.date + ' · ' + d.count + ' 条';
+        return '<span class="stat-bar' + (isPeak ? ' peak' : '') + '" style="height:' + h + 'px" data-tip="' + esc(tip) + '" title="' + esc(tip) + '"></span>';
       }).join('');
-      $('statsNote').textContent = T('stats.sample', { n: s.sampled }) + (s.truncated ? '（仅最近 500 条）' : '');
+      var axis = $('statsAxis');
+      if (axis && s.daily.length) {
+        var first = s.daily[0].date, last = s.daily[s.daily.length - 1].date;
+        var short = function (x) { return x.length >= 10 ? x.slice(5).replace('-', '/') : x; };
+        axis.textContent = short(first) + ' — ' + short(last);
+      }
+      $('statsNote').textContent = T('stats.sample', { n: s.sampled });
     }).catch(function () {
       $('statsBadge').textContent = '—';
     });
@@ -3006,7 +3046,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.4.4</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.5.0</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5465,7 +5505,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '2.4.4';
+const VERSION = '2.5.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
