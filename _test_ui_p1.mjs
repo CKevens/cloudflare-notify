@@ -77,7 +77,7 @@ ok('小贴士徽章为 optional', !!s.querySelector('#sec-tips .tool-badge.optio
 
 const navIds = [...d.querySelectorAll('#quickNav a[data-nav]')].map(a => a.dataset.nav).join(',');
 ok('导航顺序与页面顺序一致',
-  navIds === 'sec-integration,sec-send,sec-channels,sec-reach,sec-rules,sec-key,sec-team,sec-stats,sec-list', navIds);
+  navIds === 'sec-integration,sec-send,sec-channels,sec-reach,sec-rules,sec-key,sec-tips,sec-team,sec-stats,sec-list', navIds);
 ok('发送区块标题为短名「发送测试」', d.querySelector('#sec-send h2')?.textContent === '发送测试');
 ok('三个组头 i18n 键存在',
   ['group.start', 'group.channels', 'group.ops'].every(k => d.querySelector('[data-i18n="' + k + '"]')));

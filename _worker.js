@@ -217,6 +217,9 @@ const UI_CSS = `
   }
   .side-tools .side-actions button:hover { color:var(--primary); border-color:var(--primary); }
   .group-head[role="button"] { cursor:pointer; user-select:none; }
+  .grp-no { flex:none; font-size:10px; color:var(--muted); opacity:.7; font-variant-numeric:tabular-nums; }
+  .group-head.current { color:var(--primary); }
+  .group-head.current .grp-no { color:var(--primary); opacity:1; }
   .grp-caret { flex:none; font-size:9px; color:var(--muted); transition:transform .18s ease; }
   .side-group.collapsed .grp-caret { transform:rotate(-90deg); }
   .side-group.collapsed .section { display:none; }
@@ -646,9 +649,24 @@ const UI_CSS = `
   .quick-nav a:hover, .quick-nav a.active { color:var(--primary); border-color:var(--primary); }
   .quick-nav a.active { background:rgba(79,140,255,.1); position:relative; }
   .quick-nav a.active::after { content:''; position:absolute; left:11px; right:11px; bottom:-3px; height:2px; border-radius:2px; background:var(--primary); }
+  /* v2.9：导航按组分层，组标签即一级层级标识 */
+  .quick-nav .nav-group { display:inline-flex; align-items:center; margin-left:8px; flex:none; }
+  .quick-nav .nav-group:first-child { margin-left:0; }
+  .quick-nav .nav-group::before { content:''; width:1px; height:12px; background:var(--border); margin-right:8px; }
+  .quick-nav .nav-group:first-child::before { display:none; }
+  .quick-nav .nav-group i {
+    font-style:normal; font-size:10px; letter-spacing:.4px; color:var(--muted);
+    opacity:.85; white-space:nowrap;
+  }
+  .quick-nav .nav-group.current i { color:var(--primary); opacity:1; font-weight:600; }
   /* 连接状态移到导航行最右侧；窄屏独占一行，避免挤压导航项 */
   .quick-nav .nav-status { display:inline-flex; align-items:center; gap:7px; margin-left:auto; font-size:11.5px; color:var(--muted); white-space:nowrap; }
-  @media (max-width: 600px) { .quick-nav .nav-status { flex:1 1 100%; margin-left:0; padding-left:2px; } }
+  @media (max-width: 600px) {
+    .quick-nav .nav-status { flex:1 1 100%; margin-left:0; padding-left:2px; }
+    .quick-nav .nav-group { margin-left:4px; }
+    .quick-nav .nav-group::before { display:none; }
+    .quick-nav .nav-group i { font-size:9.5px; }
+  }
 
   /* ---------- 服务状态横条：与配置自检同款，顶部按钮点击显示 ---------- */
   .health-strip { border-bottom: var(--line); background: rgba(34,197,94,.06); }
@@ -910,9 +928,9 @@ const I18N_JS = `
       'app.name': '通知中心',
       'app.sub': '免费、免服务器的消息通知',
       'nav.integration': '接入', 'nav.channels': '渠道', 'nav.rules': '规则', 'nav.keys': '密钥',
-      'nav.send': '发送', 'nav.list': '通知', 'nav.stats': '统计', 'nav.docs': 'API 文档',
-      'group.start': '快速开始', 'group.channels': '通道配置', 'group.ops': '安全与运维',
-      'label.moduleSearch': '搜索模块或字段…', 'btn.expandAll': '全部展开',
+      'nav.send': '发送', 'nav.list': '通知', 'nav.stats': '统计', 'nav.docs': 'API 文档', 'nav.tips': '贴士',
+      'group.start': '快速开始', 'group.channels': '通道配置', 'group.ops': '安全与运维', 'group.workspace': '工作区',
+      'label.moduleSearch': '搜索模块或字段…', 'btn.expandModules': '展开全部模块', 'btn.collapseModules': '折叠全部模块',
       'header.theme': '主题', 'header.diag': '配置自检', 'header.health': '服务状态', 'header.logout': '退出', 'header.lang': 'EN', 'header.more': '更多',
       'header.github': 'GitHub 项目主页', 'header.backTop': '回到顶部',
       'tips.title': '使用小贴士', 'tips.badge': '快速上手', 'tips.selfhost': '单文件 · 自托管',
@@ -972,9 +990,9 @@ const I18N_JS = `
       'app.name': 'Notification Center',
       'app.sub': 'Free, serverless message notifications',
       'nav.integration': 'Integrations', 'nav.channels': 'Channels', 'nav.rules': 'Rules', 'nav.keys': 'Keys',
-      'nav.send': 'Send', 'nav.list': 'Messages', 'nav.stats': 'Stats', 'nav.docs': 'API Docs',
-      'group.start': 'Quick start', 'group.channels': 'Delivery setup', 'group.ops': 'Security & ops',
-      'label.moduleSearch': 'Search modules or fields…', 'btn.expandAll': 'Expand all',
+      'nav.send': 'Send', 'nav.list': 'Messages', 'nav.stats': 'Stats', 'nav.docs': 'API Docs', 'nav.tips': 'Tips',
+      'group.start': 'Quick start', 'group.channels': 'Delivery setup', 'group.ops': 'Security & ops', 'group.workspace': 'Workspace',
+      'label.moduleSearch': 'Search modules or fields…', 'btn.expandModules': 'Expand modules', 'btn.collapseModules': 'Collapse modules',
       'header.theme': 'Theme', 'header.diag': 'Diagnostics', 'header.health': 'Service status', 'header.logout': 'Sign out', 'header.lang': '中文', 'header.more': 'More',
       'header.github': 'GitHub repository', 'header.backTop': 'Back to top',
       'tips.title': 'Quick tips', 'tips.badge': 'Getting started', 'tips.selfhost': 'Single file · Self-hosted',
@@ -1158,15 +1176,20 @@ const UI_HTML = `<!DOCTYPE html>
   </header>
 
   <nav class="quick-nav" id="quickNav">
-    <a href="#sec-integration" data-nav="sec-integration" data-i18n="nav.integration">接入</a>
-    <a href="#sec-send" data-nav="sec-send" data-i18n="nav.send">发送</a>
-    <a href="#sec-channels" data-nav="sec-channels" data-i18n="nav.channels">渠道</a>
-    <a href="#sec-reach" data-nav="sec-reach" data-i18n="nav.reach">直达</a>
-    <a href="#sec-rules" data-nav="sec-rules" data-i18n="nav.rules">规则</a>
-    <a href="#sec-key" data-nav="sec-key" data-i18n="nav.keys">密钥</a>
-    <a href="#sec-team" data-nav="sec-team" data-i18n="nav.team" class="team-only">团队</a>
-    <a href="#sec-stats" data-nav="sec-stats" data-i18n="nav.stats">统计</a>
-    <a href="#sec-list" data-nav="sec-list" data-i18n="nav.list">通知</a>
+    <span class="nav-group" data-group="start"><i data-i18n="group.start">快速开始</i></span>
+    <a href="#sec-integration" data-nav="sec-integration" data-group="start" data-i18n="nav.integration">接入</a>
+    <a href="#sec-send" data-nav="sec-send" data-group="start" data-i18n="nav.send">发送</a>
+    <span class="nav-group" data-group="channels"><i data-i18n="group.channels">通道配置</i></span>
+    <a href="#sec-channels" data-nav="sec-channels" data-group="channels" data-i18n="nav.channels">渠道</a>
+    <a href="#sec-reach" data-nav="sec-reach" data-group="channels" data-i18n="nav.reach">直达</a>
+    <a href="#sec-rules" data-nav="sec-rules" data-group="channels" data-i18n="nav.rules">规则</a>
+    <span class="nav-group" data-group="ops"><i data-i18n="group.ops">安全与运维</i></span>
+    <a href="#sec-key" data-nav="sec-key" data-group="ops" data-i18n="nav.keys">密钥</a>
+    <a href="#sec-tips" data-nav="sec-tips" data-group="ops" data-i18n="nav.tips">贴士</a>
+    <span class="nav-group" data-group="workspace"><i data-i18n="group.workspace">工作区</i></span>
+    <a href="#sec-team" data-nav="sec-team" data-group="workspace" data-i18n="nav.team" class="team-only">团队</a>
+    <a href="#sec-stats" data-nav="sec-stats" data-group="workspace" data-i18n="nav.stats">统计</a>
+    <a href="#sec-list" data-nav="sec-list" data-group="workspace" data-i18n="nav.list">通知</a>
     <span class="nav-status" role="status">
       <span class="dot" id="dot"></span>
       <span id="statusText">正在连接…</span>
@@ -1189,8 +1212,8 @@ const UI_HTML = `<!DOCTYPE html>
         <div class="side-tools">
           <div class="search-box"><input id="fModuleSearch" type="search" data-i18n-ph="label.moduleSearch" placeholder="搜索模块或字段…" autocomplete="off" aria-label="搜索模块" /></div>
           <div class="side-actions">
-            <button type="button" id="btnExpandAll" data-i18n="btn.expandAll">全部展开</button>
-            <button type="button" id="btnCollapseAll" data-i18n="btn.collapseAll">全部折叠</button>
+            <button type="button" id="btnExpandAll" data-i18n="btn.expandModules">展开全部模块</button>
+            <button type="button" id="btnCollapseAll" data-i18n="btn.collapseModules">折叠全部模块</button>
           </div>
         </div>
         <div class="side-group" data-group="start">
@@ -1392,6 +1415,8 @@ const UI_HTML = `<!DOCTYPE html>
       </div>
 
       <div class="panel-main">
+        <div class="side-group" data-group="workspace">
+          <div class="group-head" data-i18n="group.workspace">工作区</div>
         <section class="section team-only" id="sec-team">
           <div class="tool-head">
             <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><path d="M1.5 14c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5M10.5 3a2.5 2.5 0 0 1 0 5M11 9.5c2 .5 3.5 2.3 3.5 4.5"/></svg></span><h2 data-i18n="sec.team">团队成员</h2></div>
@@ -1452,6 +1477,7 @@ const UI_HTML = `<!DOCTYPE html>
             </div>
           </div>
         </section>
+        </div>
       </div>
     </div>
   </div>
@@ -2626,11 +2652,20 @@ const UI_HTML = `<!DOCTYPE html>
   });
 
   function setActiveNav(a) {
+    var activeGroup = a ? a.getAttribute('data-group') : null;
     Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (n) {
       var on = n === a;
-      n.className = on ? 'active' : '';
+      n.className = on ? 'active' : (n.classList.contains('team-only') ? 'team-only' : '');
       var target = $(n.getAttribute('data-nav'));
       if (target) target.classList.toggle('in-view', on);
+    });
+    // v2.9：导航项与所属组标签、面板组头三处同步高亮，明确当前位置
+    Array.prototype.forEach.call(document.querySelectorAll('.quick-nav .nav-group'), function (n) {
+      n.classList.toggle('current', !!activeGroup && n.getAttribute('data-group') === activeGroup);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.side-group'), function (grp) {
+      var gh = grp.querySelector('.group-head');
+      if (gh) gh.classList.toggle('current', !!activeGroup && grp.getAttribute('data-group') === activeGroup);
     });
   }
 
@@ -2705,9 +2740,16 @@ const UI_HTML = `<!DOCTYPE html>
     var saved = readSaved();
     sections.forEach(function (sec) { setSection(sec, isOpen(sec, saved), true); });
 
-    Array.prototype.forEach.call(side.querySelectorAll('.side-group'), function (grp) {
+    Array.prototype.forEach.call(document.querySelectorAll('.side-group'), function (grp, idx) {
       var gh = grp.querySelector('.group-head');
       if (!gh) return;
+      var no = document.createElement('span');
+      no.className = 'grp-no';
+      no.setAttribute('aria-hidden', 'true');
+      no.textContent = ('0' + (idx + 1)).slice(-2);
+      gh.insertBefore(no, gh.firstChild);
+      // 工作区组只做层级标识，不折叠右列内容，避免影响消息与统计查看
+      if (grp.getAttribute('data-group') === 'workspace') return;
       gh.setAttribute('role', 'button');
       gh.setAttribute('tabindex', '0');
       gh.setAttribute('aria-expanded', 'true');
@@ -2715,7 +2757,7 @@ const UI_HTML = `<!DOCTYPE html>
       caret.className = 'grp-caret';
       caret.setAttribute('aria-hidden', 'true');
       caret.textContent = '▾';
-      gh.insertBefore(caret, gh.firstChild);
+      gh.appendChild(caret);
       function toggle() {
         var collapsing = !grp.classList.contains('collapsed');
         setGroup(grp, collapsing);
@@ -3420,7 +3462,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.8.0</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v2.9.0</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5879,7 +5921,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '2.8.0';
+const VERSION = '2.9.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
