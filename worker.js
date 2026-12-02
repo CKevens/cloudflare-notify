@@ -130,7 +130,7 @@ const FAVICON_LINK = '<link rel="icon" type="image/svg+xml" href="data:image/svg
     '</svg>'
   ) + '" />';
 
-// v3.7.3 站点页脚：与顶部快捷导航同款圆角卡片，横向胶囊排布，登录页与内页共用。
+// v3.7.4 站点页脚：与顶部快捷导航同款圆角卡片，横向胶囊排布，登录页与内页共用。
 // 包含 Power By P4x1s（作者 GitHub 主页 + 内联图标）、Cloudflare Notify 项目仓库
 // （同款 GitHub 图标 + 项目链接）、商用授权与个人搭建两个入口（统一指向
 // COMMERCIAL_LICENSE.md），以及对 Cloudflare / GitHub 的感谢。
@@ -160,7 +160,7 @@ const SITE_FOOTER_HTML = `
 </footer>`;
 
 const UI_CSS = `
-  /* ---------- v3.7.3 站点页脚：圆角卡片、整行居中，小屏固定两行，登录页与内页共用 ---------- */
+  /* ---------- v3.7.4 站点页脚：圆角卡片、整行居中，小屏固定两行，登录页与内页共用 ---------- */
   .site-foot {
     margin: 14px auto 0; padding: 0 20px calc(14px + env(safe-area-inset-bottom));
     width: 100%; max-width: 1220px; box-sizing: border-box;
@@ -280,9 +280,9 @@ const UI_CSS = `
   .panel-side > .section, .panel-main > .section { flex: 0 0 auto; }
   /* 末卡拉伸：谁短谁补，两列底部严格齐平，不出现单边空白 */
   .panel-side > .section:last-child, .panel-main > .section:last-child { flex: 1 1 auto; }
-  /* 通知卡片铺满列高；消息列表用 flex 均匀分布填满卡片，不留大片空白、无内部滚动条 */
+  /* 通知卡片铺满列高；消息列表从顶部开始排列，最新消息始终在卡片顶部可见，无内部滚动条 */
   #sec-list { display: flex; flex-direction: column; min-height: 0; }
-  #list { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; }
+  #list { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; }
   @media (max-width: 980px) {
     .panel-cols { grid-template-columns: 1fr; align-items: start; }
     .panel-side > .section:last-child, .panel-main > .section:last-child { flex: 0 0 auto; }
@@ -6231,7 +6231,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.7.3';
+const VERSION = '3.7.4';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

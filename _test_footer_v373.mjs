@@ -26,7 +26,7 @@ ok('项目仓库链接存在', footer.includes('href="https://github.com/P4x1s/c
   && footer.includes('<span>Cloudflare Notify</span>'));
 ok('两个 GitHub 图标', (footer.match(/class="foot-gh"/g) || []).length === 2);
 ok('项目链接使用 foot-project 类', footer.includes('class="foot-brand foot-project"'));
-ok('版本为 3.7.3', src.includes("const VERSION = '3.7.3';"));
+ok('版本为 3.7.4', src.includes("const VERSION = '3.7.4';"));
 ok('商用授权入口存在', footer.includes('>商用授权</a>'));
 ok('个人搭建入口存在', footer.includes('>个人搭建</a>'));
 ok('两个入口均指向 COMMERCIAL_LICENSE.md',
