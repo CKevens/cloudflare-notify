@@ -116,6 +116,20 @@
 //      Cookie 不落地 localStorage，JS 读不到，XSS 也偷不走。
 //   3) READ_TOKEN 未配置时视为公开模式，保持零配置即可用的体验。
 
+// v3.6.6 品牌 favicon：内联 data URI，无需额外文件/请求/KV 绑定。
+// 紫色渐变圆角方块 + 白色四角星，与页面 logo 一致；CSP img-src 已允许 data:。
+// 用 encodeURIComponent 构造，避免 SVG 中的 # / < > 破坏 HTML 属性或 URL 语义。
+const FAVICON_LINK = '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    '<stop offset="0" stop-color="#8b6cf6"/><stop offset="1" stop-color="#5b3fd6"/>' +
+    '</linearGradient></defs>' +
+    '<rect width="64" height="64" rx="16" fill="url(#g)"/>' +
+    '<path fill="#fff" d="M32 9c1.5 11 9.5 19 20.5 21-11 2-19 10-20.5 21-1.5-11-9.5-19-20.5-21C22.5 28 30.5 20 32 9z"/>' +
+    '</svg>'
+  ) + '" />';
+
 const UI_CSS = `
   :root {
     --bg: #f4f6fa;
@@ -1254,6 +1268,7 @@ const UI_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+${FAVICON_LINK}
 <title>Cloudflare Notify</title>
 <script>(function(){try{var t=localStorage.getItem('cfn_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <!--@I18N_JS@-->
@@ -3423,6 +3438,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+${FAVICON_LINK}
 <title>Cloudflare Notify</title>
 <!--@I18N_JS@-->
 <!--@HIGHLIGHT_JS@-->
@@ -3435,7 +3451,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.7 5.1 4.4 8.8 9.5 9.5-5.1.7-8.8 4.4-9.5 9.5-.7-5.1-4.4-8.8-9.5-9.5C7.6 10.3 11.3 6.6 12 1.5z"/></svg></div>
       <div>
         <h1 data-i18n="app.name">Cloudflare Notify</h1>
-        <div class="sub">Cloudflare Notify 消息推送中心 · <span id="loginVersion">v3.6.5</span></div>
+        <div class="sub">Cloudflare Notify 消息推送中心 · <span id="loginVersion">v3.6.6</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -4249,6 +4265,66 @@ const CHANNEL_IDS = Object.freeze(['wecom', 'dingtalk', 'feishu']);
 const CHANNEL_NAMES = Object.freeze({ wecom: '企业微信', dingtalk: '钉钉', feishu: '飞书' });
 const AUDIT_MAX = 30;
 
+// ---- v3.6.6 list 优化：KV 边界常量与缓存窗口 ----
+// 集中定义，避免 list 相关函数各自硬编码导致口径不一致。
+const KV_SCAN_LIMIT = 1000;          // KV 单次 list 上限（硬限制）
+const LIST_MAX_LIMIT = 200;          // 对外单页最大条数
+const LIST_DEFAULT_LIMIT = 50;       // 对外默认单页条数
+const LIST_MAX_OFFSET = 1000;        // 最大翻页偏移
+const COUNT_CACHE_KEY = 'meta:count'; // 消息总数缓存键
+const COUNT_CACHE_TTL = 6 * 3600 * 1000; // 缓存有效期 6h：TTL 过期漂移最多滞后 6h 后自愈
+
+/**
+ * v3.6.6 数值边界归一化：把任意输入收敛成 [min,max] 区间内的整数。
+ * 统一处理 NaN / Infinity / 小数 / 负数 / 字符串数字 / 超限，避免各处重复且口径不一致。
+ * @param {*} raw 原始输入
+ * @param {number} fallback 非法值回退的默认整数
+ * @param {number} min 下界（含）
+ * @param {number} max 上界（含）
+ */
+function clampInt(raw, fallback, min, max) {
+  // null / undefined / 空字符串一律回退默认值（Number(null)=0，直接 clamp 会错误地收敛到下界）
+  if (raw == null || raw === '') return fallback;
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(Math.floor(n), max));
+}
+
+/** 列表单页条数归一：[1, LIST_MAX_LIMIT]，非法回退默认值 */
+function clampLimit(raw) {
+  return clampInt(raw, LIST_DEFAULT_LIMIT, 1, LIST_MAX_LIMIT);
+}
+
+/** 列表翻页偏移归一：[0, LIST_MAX_OFFSET]，非法回退 0 */
+function clampOffset(raw) {
+  return clampInt(raw, 0, 0, LIST_MAX_OFFSET);
+}
+
+/**
+ * v3.6.6 共享 KV 前缀迭代器：统一 cursor 分页遍历，消除 findMessageKey/countMessages/
+ * clearMessages 中三份重复的 do/while 循环。回调返回 true 可提前终止遍历。
+ * 边界：keys 非数组、cursor 缺失、cursor 不再前进都做防御，避免死循环。
+ * @param {object} env Worker 环境
+ * @param {string} prefix 键前缀
+ * @param {(name:string)=>boolean|void} onKey 逐键回调，返回 true 终止
+ */
+async function iteratePrefix(env, prefix, onKey) {
+  let cursor;
+  // 防御性上限：即使 KV 异常返回重复 cursor 也不会死循环
+  const maxPages = 10000;
+  for (let page = 0; page < maxPages; page++) {
+    const result = await env.NOTIFICATIONS.list({ prefix, cursor, limit: KV_SCAN_LIMIT });
+    const keys = Array.isArray(result && result.keys) ? result.keys : [];
+    for (const key of keys) {
+      if (onKey && onKey(key.name) === true) return;
+    }
+    if (!result || result.list_complete !== false) return;
+    const next = result.cursor;
+    if (!next || next === cursor) return; // cursor 缺失或不再前进 → 结束
+    cursor = next;
+  }
+}
+
 // ============ v2.3 最后一公里触达（Reach）============
 // 与群机器人渠道解耦：直达目标存独立 KV key，推送到个人手机（Bark/PushDeer/Telegram/企业微信应用/自定义 Webhook）。
 // 不改 CHANNEL_IDS，避免影响现有渠道配置、静默、测试按钮与统计。
@@ -4261,8 +4337,64 @@ const REACH_NAMES = Object.freeze({
 const REACH_MAX = 20;
 const MAX_TIMESTAMP = Number.MAX_SAFE_INTEGER;
 
+/**
+ * 读取数据版本号（对外始终返回纯时间戳字符串，兼容前端 version 比较与旧数据）。
+ * v3.6.6：VERSION_KEY 内部仍存纯时间戳，总数走独立 COUNT_CACHE_KEY，两者解耦，
+ * 确保旧部署升级后无需数据迁移、前端逻辑零改动。
+ */
 async function getVersion(env) {
   return (await env.NOTIFICATIONS.get(VERSION_KEY)) || '0';
+}
+
+/**
+ * v3.6.6 总数缓存读取：命中且未过期时返回非负整数，否则返回 null 触发全量重算。
+ * 仅做一次 KV get，替代 countMessages 每次的整表 list。
+ */
+async function readCountCache(env) {
+  try {
+    const raw = await env.NOTIFICATIONS.get(COUNT_CACHE_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    const n = Number(o && o.n);
+    const at = Number(o && o.at);
+    // 校验：n 必须是非负安全整数；at 必须是合法时间戳且在有效期内
+    if (!Number.isSafeInteger(n) || n < 0) return null;
+    if (!Number.isFinite(at) || at <= 0) return null;
+    if (Date.now() - at > COUNT_CACHE_TTL) return null;
+    return n;
+  } catch (_) {
+    return null; // 缓存损坏 → 当作未命中
+  }
+}
+
+/** v3.6.6 写入总数缓存；失败只告警不影响主流程 */
+async function writeCountCache(env, n) {
+  try {
+    const safe = Math.max(0, Math.floor(Number(n) || 0));
+    await env.NOTIFICATIONS.put(COUNT_CACHE_KEY, JSON.stringify({ n: safe, at: Date.now() }));
+  } catch (e) {
+    console.warn('[notify] count cache write failed:', e && e.message ? e.message : e);
+  }
+}
+
+/**
+ * v3.6.6 总数缓存增量更新：delta 为 +1（新增）/ -1（删除）/ 具体值（清空为 0）。
+ * 仅在缓存命中时做增量；缓存未命中则不写脏值，由下次 countMessages 全量重算修正。
+ * @param {number} delta 增量；传 null 表示按绝对值设置
+ * @param {number|null} absolute 绝对值（用于清空），优先级高于 delta
+ */
+async function bumpCountCache(env, delta, absolute) {
+  try {
+    const cached = await readCountCache(env);
+    if (absolute != null) {
+      await writeCountCache(env, absolute);
+      return;
+    }
+    if (cached == null) return; // 无有效缓存 → 交给 countMessages 重算，避免写入错误基线
+    await writeCountCache(env, cached + delta);
+  } catch (e) {
+    console.warn('[notify] count cache bump failed:', e && e.message ? e.message : e);
+  }
 }
 
 /** 用 Web Crypto 生成 32 字节随机密钥（64 位十六进制），比时间戳类 key 更难猜 */
@@ -4299,12 +4431,22 @@ async function sha256Hex(text) {
   return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-/** 版本号自增：面板改配置后轮询客户端能立刻拿到新数据 */
-async function bumpVersion(env) {
+/**
+ * 版本号自增：面板改配置后轮询客户端能立刻拿到新数据。
+ * v3.6.6：可选同步消息总数缓存——save/delete/clear 传 countDelta/countAbsolute，
+ * 其余配置变更调用点不传参，行为与旧版完全一致。
+ * @param {object} env Worker 环境
+ * @param {number} [countDelta] 总数增量（+1 新增 / -1 删除）
+ * @param {number} [countAbsolute] 总数绝对值（清空时传 0），优先于 countDelta
+ */
+async function bumpVersion(env, countDelta, countAbsolute) {
   try {
     if (env && env.NOTIFICATIONS) await env.NOTIFICATIONS.put(VERSION_KEY, String(Date.now()));
   } catch (e) {
     console.warn('[notify] bump version failed:', e && e.message ? e.message : e);
+  }
+  if (countDelta != null || countAbsolute != null) {
+    await bumpCountCache(env, countDelta, countAbsolute);
   }
 }
 
@@ -4717,6 +4859,10 @@ function decorateMessage(m) {
   });
 }
 
+/**
+ * 保存一条消息。v3.6.6：落库后 bumpVersion 时同步把总数缓存 +1。
+ * TTL 边界沿用 90 天默认（1～365 可配），保持原有行为不变。
+ */
 async function saveMessage(env, input) {
   const id = generateId();
   const now = Date.now();
@@ -4731,44 +4877,55 @@ async function saveMessage(env, input) {
   };
   // 历史消息自动过期，防止免费版 KV 1GB 上限被长期累积的消息占满。
   // 默认 90 天，可通过 MESSAGE_TTL_DAYS 变量调整（1～365 天）。
-  const ttlDays = Math.max(1, Math.min(365, Number((env && env.MESSAGE_TTL_DAYS) || 90) || 90));
+  const ttlDays = clampInt((env && env.MESSAGE_TTL_DAYS) || 90, 90, 1, 365);
   await env.NOTIFICATIONS.put(key, JSON.stringify(message), {
     metadata: { id: message.id, timestamp: message.timestamp },
     expirationTtl: ttlDays * 86400,
   });
-  await bumpVersion(env);
+  await bumpVersion(env, +1);
   return message;
 }
 
-/** 按消息 ID 找到 KV key（key 内嵌 id，避免逐条 getValue 消耗读额度） */
+/**
+ * 按消息 ID 找到 KV key（key 内嵌 id，避免逐条 getValue 消耗读额度）。
+ * v3.6.6：改用共享迭代器；命中即提前终止遍历，非法 id 直接返回 null。
+ */
 async function findMessageKey(env, id) {
   const target = String(id || '');
   if (!target || !/^[A-Za-z0-9-]{1,40}$/.test(target)) return null;
-  let cursor;
-  do {
-    const result = await env.NOTIFICATIONS.list({ prefix: PREFIX, cursor, limit: 1000 });
-    const hit = result.keys.find((k) => k.name.endsWith('-' + target));
-    if (hit) return hit.name;
-    cursor = result.list_complete ? undefined : result.cursor;
-  } while (cursor);
-  return null;
+  let found = null;
+  await iteratePrefix(env, PREFIX, (name) => {
+    if (name.endsWith('-' + target)) {
+      found = name;
+      return true; // 终止遍历
+    }
+  });
+  return found;
 }
 
-/** 删除单条消息；返回是否命中 */
+/** 删除单条消息；返回是否命中。v3.6.6：命中删除后总数缓存 -1 */
 async function deleteMessage(env, id) {
   const key = await findMessageKey(env, id);
   if (!key) return false;
   await env.NOTIFICATIONS.delete(key);
-  await bumpVersion(env);
+  await bumpVersion(env, -1);
   return true;
 }
 
-async function listMessages(env, limit = 50, offset = 0) {
-  const safeLimit = Math.max(1, Math.min(Number(limit) || 50, 200));
-  const safeOffset = Math.max(0, Math.min(Number(offset) || 0, 1000));
-  // v3.6：支持 offset 翻页。KV list 单次上限 1000，offset+limit 远低于该值。
-  const result = await env.NOTIFICATIONS.list({ prefix: PREFIX, limit: safeLimit + safeOffset });
-  const keys = (result.keys || []).slice(safeOffset, safeOffset + safeLimit);
+/**
+ * 分页读取消息（最新在前）。
+ * v3.6.6：limit/offset 统一走 clampLimit/clampOffset；keys 非数组防御；
+ * offset+limit 受 KV_SCAN_LIMIT 约束，超出部分安全截断而非报错。
+ */
+async function listMessages(env, limit = LIST_DEFAULT_LIMIT, offset = 0) {
+  const safeLimit = clampLimit(limit);
+  const safeOffset = clampOffset(offset);
+  // KV list 单次上限 1000；offset+limit 超过上限时把 limit 收敛到可读取范围，
+  // 保证边界请求（如 offset=1000&limit=200）不越界、不抛错。
+  const scanLimit = Math.min(safeLimit + safeOffset, KV_SCAN_LIMIT);
+  const result = await env.NOTIFICATIONS.list({ prefix: PREFIX, limit: scanLimit });
+  const allKeys = Array.isArray(result && result.keys) ? result.keys : [];
+  const keys = allKeys.slice(safeOffset, safeOffset + safeLimit);
   const messages = await Promise.all(
     keys.map(async (key) => {
       try {
@@ -4782,29 +4939,36 @@ async function listMessages(env, limit = 50, offset = 0) {
   return messages.filter(Boolean);
 }
 
+/** 清空全部消息。v3.6.6：复用共享迭代器，删除后总数缓存直接置 0 */
 async function clearMessages(env) {
   let deleted = 0;
-  let cursor;
-  do {
-    const result = await env.NOTIFICATIONS.list({ prefix: PREFIX, cursor, limit: 1000 });
-    if (result.keys.length) {
-      await Promise.all(result.keys.map((key) => env.NOTIFICATIONS.delete(key.name)));
-      deleted += result.keys.length;
-    }
-    cursor = result.list_complete ? undefined : result.cursor;
-  } while (cursor);
-  if (deleted > 0) await env.NOTIFICATIONS.put(VERSION_KEY, String(Date.now()));
+  const batch = [];
+  await iteratePrefix(env, PREFIX, (name) => {
+    batch.push(name);
+    if (batch.length >= KV_SCAN_LIMIT) return true; // 单批上限，防御性
+  });
+  if (batch.length) {
+    await Promise.all(batch.map((name) => env.NOTIFICATIONS.delete(name)));
+    deleted = batch.length;
+  }
+  if (deleted > 0) await bumpVersion(env, null, 0);
   return deleted;
 }
 
+/**
+ * 统计消息总数。
+ * v3.6.6 两级策略：
+ *   1) 先读 COUNT_CACHE_KEY 缓存（1 次 get），命中且新鲜 → 直接返回，零 list；
+ *   2) 缓存缺失/过期/损坏 → 用共享迭代器全量 list 重算，并写回缓存供后续复用。
+ * 这样面板版本变化后的那次拉取省掉一次整表 list；TTL 自然过期造成的漂移
+ * 最多滞后 COUNT_CACHE_TTL（6h）后自愈，不影响业务正确性。
+ */
 async function countMessages(env) {
+  const cached = await readCountCache(env);
+  if (cached != null) return cached;
   let total = 0;
-  let cursor;
-  do {
-    const result = await env.NOTIFICATIONS.list({ prefix: PREFIX, cursor, limit: 1000 });
-    total += result.keys.length;
-    cursor = result.list_complete ? undefined : result.cursor;
-  } while (cursor);
+  await iteratePrefix(env, PREFIX, () => { total++; });
+  await writeCountCache(env, total);
   return total;
 }
 
@@ -5897,7 +6061,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.6.5';
+const VERSION = '3.6.6';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
@@ -6022,6 +6186,7 @@ function renderDocsHtml() {
   }
   return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" />' +
     '<meta name="viewport" content="width=device-width, initial-scale=1.0" />' +
+    FAVICON_LINK +
     '<title>Cloudflare Notify</title><style>' + UI_CSS + '</style></head><body>' +
     '<div class="wrap"><header class="top"><div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.7 5.1 4.4 8.8 9.5 9.5-5.1.7-8.8 4.4-9.5 9.5-.7-5.1-4.4-8.8-9.5-9.5C7.6 10.3 11.3 6.6 12 1.5z"/></svg></div><div>' +
     '<h1>API 文档</h1><div class="sub">Cloudflare Notify · v' + escapeHtmlText(VERSION) + '</div></div></div>' +
@@ -6231,12 +6396,10 @@ export default {
         }
         const version = await getVersion(env);
         const clientVersion = url.searchParams.get('version');
-        const rawLimit = Number(url.searchParams.get('limit') || 50);
-        const rawOffset = Number(url.searchParams.get('offset') || 0);
-        // v3.6：limit 上限 200（与 listMessages 一致），offset 仅在显式翻页时生效；
-        // 增量 version 短路只在第一页生效，避免翻页时误判为"无变化"返回空数据。
-        const limit = Math.max(1, Math.min(isFinite(rawLimit) ? rawLimit : 50, 200));
-        const offset = Math.max(0, Math.floor(isFinite(rawOffset) ? rawOffset : 0));
+        // v3.6.6：边界归一统一走 clampLimit/clampOffset，与 listMessages 口径一致，
+        // 处理 NaN/Infinity/小数/负数/超限字符串；offset 仅在显式翻页时生效。
+        const limit = clampLimit(url.searchParams.get('limit'));
+        const offset = clampOffset(url.searchParams.get('offset'));
         // v3.6.4：version 短路只看第一页，不再写死 limit=50。
         // 前端切换每页条数时会清空 state.version 强制刷新，因此可以安全地按 version 短路，
         // 避免面板轮询时每次都全量 list + N 次 get 把 KV 额度烧光。

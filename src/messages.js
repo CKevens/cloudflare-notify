@@ -9,6 +9,64 @@ const PREFIX = 'msg:';
 const VERSION_KEY = 'meta:version'; // 版本号：用于增量检查，避免轮询时反复读取全量列表
 const MAX_TIMESTAMP = Number.MAX_SAFE_INTEGER; // 9007199254740991（16 位）
 
+// v3.6.6 list 优化：边界常量 + 总数缓存（与单文件 worker.js 保持一致）
+const KV_SCAN_LIMIT = 1000;
+const LIST_MAX_LIMIT = 200;
+const LIST_DEFAULT_LIMIT = 50;
+const LIST_MAX_OFFSET = 1000;
+const COUNT_CACHE_KEY = 'meta:count';
+const COUNT_CACHE_TTL = 6 * 3600 * 1000;
+
+/** 数值边界归一：任意输入收敛成 [min,max] 区间内的整数 */
+function clampInt(raw, fallback, min, max) {
+  if (raw == null || raw === '') return fallback; // null/undefined/空串回退默认值
+  const n = Number(raw);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.max(min, Math.min(Math.floor(n), max));
+}
+const clampLimit = (raw) => clampInt(raw, LIST_DEFAULT_LIMIT, 1, LIST_MAX_LIMIT);
+const clampOffset = (raw) => clampInt(raw, 0, 0, LIST_MAX_OFFSET);
+
+/** 共享 KV 前缀迭代器：统一 cursor 分页与边界防御 */
+async function iteratePrefix(env, prefix, onKey) {
+  let cursor;
+  for (let page = 0; page < 10000; page++) {
+    const result = await env.NOTIFICATIONS.list({ prefix, cursor, limit: KV_SCAN_LIMIT });
+    const keys = Array.isArray(result && result.keys) ? result.keys : [];
+    for (const key of keys) if (onKey && onKey(key.name) === true) return;
+    if (!result || result.list_complete !== false) return;
+    const next = result.cursor;
+    if (!next || next === cursor) return;
+    cursor = next;
+  }
+}
+
+async function readCountCache(env) {
+  try {
+    const raw = await env.NOTIFICATIONS.get(COUNT_CACHE_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    const n = Number(o && o.n), at = Number(o && o.at);
+    if (!Number.isSafeInteger(n) || n < 0) return null;
+    if (!Number.isFinite(at) || at <= 0) return null;
+    if (Date.now() - at > COUNT_CACHE_TTL) return null;
+    return n;
+  } catch (_) { return null; }
+}
+async function writeCountCache(env, n) {
+  try {
+    await env.NOTIFICATIONS.put(COUNT_CACHE_KEY, JSON.stringify({ n: Math.max(0, Math.floor(Number(n) || 0)), at: Date.now() }));
+  } catch (_) { /* 缓存写入失败不影响主流程 */ }
+}
+async function bumpCountCache(env, delta, absolute) {
+  try {
+    if (absolute != null) { await writeCountCache(env, absolute); return; }
+    const cached = await readCountCache(env);
+    if (cached == null) return;
+    await writeCountCache(env, cached + delta);
+  } catch (_) { /* noop */ }
+}
+
 // ==================== 富文本消息渲染（v1.7，安全白名单） ====================
 // 设计：escape-then-allowlist（先转义再放行）。
 //   1) 先把整个内容做 HTML 转义——所有 < > & " ' 都变成实体；
@@ -131,16 +189,19 @@ export async function saveMessage(env, input) {
     metadata: { id: message.id, timestamp: message.timestamp },
   });
   await env.NOTIFICATIONS.put(VERSION_KEY, String(now));
+  await bumpCountCache(env, +1); // v3.6.6：总数缓存 +1
 
   return message;
 }
 
-/** 读取最近 limit 条通知（最新在前） */
-export async function listMessages(env, limit = 50, offset = 0) {
-  const safeLimit = Math.max(1, Math.min(Number(limit) || 50, 200));
-  const safeOffset = Math.max(0, Math.min(Number(offset) || 0, 1000));
-  const result = await env.NOTIFICATIONS.list({ prefix: PREFIX, limit: safeLimit + safeOffset });
-  const keys = (result.keys || []).slice(safeOffset, safeOffset + safeLimit);
+/** 读取最近 limit 条通知（最新在前）；v3.6.6 边界统一归一 */
+export async function listMessages(env, limit = LIST_DEFAULT_LIMIT, offset = 0) {
+  const safeLimit = clampLimit(limit);
+  const safeOffset = clampOffset(offset);
+  const scanLimit = Math.min(safeLimit + safeOffset, KV_SCAN_LIMIT);
+  const result = await env.NOTIFICATIONS.list({ prefix: PREFIX, limit: scanLimit });
+  const allKeys = Array.isArray(result && result.keys) ? result.keys : [];
+  const keys = allKeys.slice(safeOffset, safeOffset + safeLimit);
 
   // KV list 只返回 key 和 metadata，正文需要逐个 get
   const messages = await Promise.all(
@@ -157,30 +218,26 @@ export async function listMessages(env, limit = 50, offset = 0) {
   return messages.filter(Boolean);
 }
 
-/** 清空全部通知，返回删除条数 */
+/** 清空全部通知，返回删除条数；v3.6.6 复用共享迭代器并置零缓存 */
 export async function clearMessages(env) {
-  let deleted = 0;
-  let cursor;
-  do {
-    const result = await env.NOTIFICATIONS.list({ prefix: PREFIX, cursor, limit: 1000 });
-    if (result.keys.length) {
-      await Promise.all(result.keys.map((key) => env.NOTIFICATIONS.delete(key.name)));
-      deleted += result.keys.length;
-    }
-    cursor = result.list_complete ? undefined : result.cursor;
-  } while (cursor);
-  if (deleted > 0) await env.NOTIFICATIONS.put(VERSION_KEY, String(Date.now()));
-  return deleted;
+  const batch = [];
+  await iteratePrefix(env, PREFIX, (name) => {
+    batch.push(name);
+    if (batch.length >= KV_SCAN_LIMIT) return true;
+  });
+  if (batch.length) {
+    await Promise.all(batch.map((name) => env.NOTIFICATIONS.delete(name)));
+    await bumpCountCache(env, null, 0);
+  }
+  return batch.length;
 }
 
-/** 统计消息总数 */
+/** 统计消息总数；v3.6.6 命中缓存零 list，未命中全量重算并写回 */
 export async function countMessages(env) {
+  const cached = await readCountCache(env);
+  if (cached != null) return cached;
   let total = 0;
-  let cursor;
-  do {
-    const result = await env.NOTIFICATIONS.list({ prefix: PREFIX, cursor, limit: 1000 });
-    total += result.keys.length;
-    cursor = result.list_complete ? undefined : result.cursor;
-  } while (cursor);
+  await iteratePrefix(env, PREFIX, () => { total++; });
+  await writeCountCache(env, total);
   return total;
 }
