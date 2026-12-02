@@ -1,6 +1,6 @@
-# Cloudflare Notify 通知中心
+# Cloudflare Notify
 
-> 一套可自行部署的私有通知服务。单个 Worker 文件配合一个 KV 命名空间即可运行，消息数据存放在部署者的 Cloudflare 账号中，不经过第三方平台。
+> Cloudflare Notify 消息推送中心 · 开源 · 免费 · 免服务器的消息通知服务。单个 Worker 文件配合一个 KV 命名空间即可运行，消息数据存放在部署者的 Cloudflare 账号中，不经过第三方平台。
 
 ---
 
@@ -34,7 +34,7 @@ Cloudflare Notify 是一个部署在 Cloudflare Workers 上的通知收集中转
 
 ![通知中心主界面](docs/screenshot-notifications.png)
 
-> 图 1：通知中心首页。顶部是快捷导航，接入、渠道、统计、通知等功能各自独立成卡片，带柔和阴影与专属强调色，一眼就能分清每个区域的作用。
+> 图 1：Cloudflare Notify 消息推送中心首页。顶部是快捷导航，接入、渠道、统计、通知等功能各自独立成卡片，带柔和阴影与专属强调色，一眼就能分清每个区域的作用。
 
 ![全部功能卡片总览](docs/screenshot-cards-full.png)
 

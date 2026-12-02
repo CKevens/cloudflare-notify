@@ -46,7 +46,7 @@ import {
   decorateMessage,
 } from './messages.js';
 
-const VERSION = '3.6.4';
+const VERSION = '3.6.5';
 
 // 登录失败限速：按 IP 计数（单 isolate 内尽力而为，生产环境建议再加 WAF 规则）
 const loginAttempts = new Map();
@@ -314,7 +314,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>访问验证 · Cloudflare Notify</title>
+<title>Cloudflare Notify</title>
 <style>
   :root { --bg:#f4f6fa; --card:#fff; --text:#1f2430; --muted:#6b7280; --border:#e5e7eb; --primary:#2563eb; --danger:#dc2626; }
   @media (prefers-color-scheme: dark) { :root { --bg:#0f1115; --card:#191c23; --text:#e8eaed; --muted:#9aa1ad; --border:#2b303b; --primary:#4f8cff; --danger:#f87171; } }
@@ -324,8 +324,9 @@ const LOGIN_HTML = `<!DOCTYPE html>
     background:var(--bg); color:var(--text); line-height:1.6; -webkit-font-smoothing:antialiased; }
   .auth-card { width:100%; max-width:380px; background:var(--card); border:1px solid var(--border);
     border-radius:16px; padding:30px 28px; box-shadow:0 8px 30px rgba(0,0,0,.08); }
-  .logo { width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,var(--primary),#7c3aed);
-    display:flex; align-items:center; justify-content:center; color:#fff; font-size:20px; margin-bottom:18px; }
+  .logo { width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,#8b6cf6,#5b3fd6);
+    display:flex; align-items:center; justify-content:center; color:#fff; margin-bottom:18px; }
+  .logo svg { width:55%; height:55%; display:block; }
   h1 { font-size:18px; margin:0 0 6px; }
   .lead { font-size:13px; color:var(--muted); margin:0 0 18px; line-height:1.7; }
   label { display:block; font-size:12px; color:var(--muted); margin:0 0 5px; }
@@ -343,13 +344,13 @@ const LOGIN_HTML = `<!DOCTYPE html>
 </head>
 <body>
 <div class="auth-card">
-  <div class="logo">✦</div>
-  <h1>通知中心</h1>
+  <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.7 5.1 4.4 8.8 9.5 9.5-5.1.7-8.8 4.4-9.5 9.5-.7-5.1-4.4-8.8-9.5-9.5C7.6 10.3 11.3 6.6 12 1.5z"/></svg></div>
+  <h1>Cloudflare Notify</h1>
   <p class="lead">该通知服务已开启查看验证。请输入查看密钥（READ_TOKEN）以查看通知与接入地址。</p>
   <label for="loginToken">查看密钥</label>
   <input id="loginToken" type="password" placeholder="READ_TOKEN" autocomplete="current-password" />
   <!--@TS_WIDGET@-->
-  <button id="btnLogin">进入通知中心</button>
+  <button id="btnLogin">进入 Cloudflare Notify</button>
   <div class="err" id="loginErr"></div>
   <div class="hint">验证通过后会签发 HttpOnly 会话 Cookie，密钥不会保存在浏览器本地。</div>
 </div>

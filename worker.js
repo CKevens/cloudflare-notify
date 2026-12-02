@@ -173,10 +173,11 @@ const UI_CSS = `
   .brand { display: flex; align-items: center; gap: 12px; }
   .brand .logo {
     width: 40px; height: 40px; border-radius: 11px; flex: none;
-    background: linear-gradient(135deg, var(--primary), #7c3aed);
+    background: linear-gradient(135deg, #8b6cf6, #5b3fd6);
     display: flex; align-items: center; justify-content: center;
-    color: #fff; font-size: 20px; box-shadow: var(--shadow);
+    color: #fff; box-shadow: var(--shadow);
   }
+  .brand .logo svg { width: 55%; height: 55%; display: block; }
   .brand h1 { font-size: 19px; margin: 0; letter-spacing: .2px; }
   .brand .sub { font-size: 12px; color: var(--muted); }
   .status { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
@@ -544,7 +545,7 @@ const UI_CSS = `
   }
   @keyframes loginRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .login-card .brand { margin-bottom: 30px; }
-  .login-card .brand .logo { width: 46px; height: 46px; border-radius: 13px; font-size: 22px; }
+  .login-card .brand .logo { width: 46px; height: 46px; border-radius: 13px; }
   .login-card h1 { font-size: 20px; font-weight: 680; letter-spacing: .2px; }
   .login-card .sub { font-size: 11.5px; color: var(--muted); letter-spacing: .3px; }
   .login-badge {
@@ -1048,8 +1049,8 @@ const I18N_JS = `
   'use strict';
   var D = {
     zh: {
-      'app.name': '通知中心',
-      'app.sub': '免费、免服务器的消息通知',
+      'app.name': 'Cloudflare Notify',
+      'app.sub': 'Cloudflare Notify 消息推送中心 · 开源 · 免费 · 免服务器的消息通知服务',
       'nav.integration': '接入', 'nav.channels': '渠道', 'nav.rules': '规则', 'nav.keys': '密钥',
       'nav.send': '发送', 'nav.list': '通知', 'nav.stats': '统计', 'nav.docs': 'API 文档',
       'header.theme': '主题', 'header.diag': '配置自检', 'header.health': '服务状态', 'header.logout': '退出', 'header.lang': 'EN', 'header.more': '更多',
@@ -1108,8 +1109,8 @@ const I18N_JS = `
       'toast.refreshed': '已刷新', 'toast.copied': '已复制', 'toast.exported': '已生成导出文件'
     },
     en: {
-      'app.name': 'Notification Center',
-      'app.sub': 'Free, serverless message notifications',
+      'app.name': 'Cloudflare Notify',
+      'app.sub': 'Cloudflare Notify · Open source · Free · Serverless message notification service',
       'nav.integration': 'Integrations', 'nav.channels': 'Channels', 'nav.rules': 'Rules', 'nav.keys': 'Keys',
       'nav.send': 'Send', 'nav.list': 'Messages', 'nav.stats': 'Stats', 'nav.docs': 'API Docs',
       'header.theme': 'Theme', 'header.diag': 'Diagnostics', 'header.health': 'Service status', 'header.logout': 'Sign out', 'header.lang': '中文', 'header.more': 'More',
@@ -1253,7 +1254,7 @@ const UI_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>通知中心 · Cloudflare Notify</title>
+<title>Cloudflare Notify</title>
 <script>(function(){try{var t=localStorage.getItem('cfn_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <!--@I18N_JS@-->
 <!--@HIGHLIGHT_JS@-->
@@ -1263,10 +1264,10 @@ const UI_HTML = `<!DOCTYPE html>
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <div class="logo">✦</div>
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.7 5.1 4.4 8.8 9.5 9.5-5.1.7-8.8 4.4-9.5 9.5-.7-5.1-4.4-8.8-9.5-9.5C7.6 10.3 11.3 6.6 12 1.5z"/></svg></div>
       <div>
-        <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span data-i18n="app.sub">免费、免服务器的消息通知</span></div>
+        <h1 data-i18n="app.name">Cloudflare Notify</h1>
+        <div class="sub" data-i18n="app.sub">Cloudflare Notify 消息推送中心 · 开源 · 免费 · 免服务器的消息通知服务</div>
       </div>
     </div>
     <div class="status">
@@ -3422,7 +3423,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>访问验证 · Cloudflare Notify</title>
+<title>Cloudflare Notify</title>
 <!--@I18N_JS@-->
 <!--@HIGHLIGHT_JS@-->
 <style>${UI_CSS}</style>
@@ -3431,10 +3432,10 @@ const LOGIN_HTML = `<!DOCTYPE html>
 <div class="login-scene">
   <main class="login-card">
     <div class="brand">
-      <div class="logo" aria-hidden="true">✦</div>
+      <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.7 5.1 4.4 8.8 9.5 9.5-5.1.7-8.8 4.4-9.5 9.5-.7-5.1-4.4-8.8-9.5-9.5C7.6 10.3 11.3 6.6 12 1.5z"/></svg></div>
       <div>
-        <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.6.4</span></div>
+        <h1 data-i18n="app.name">Cloudflare Notify</h1>
+        <div class="sub">Cloudflare Notify 消息推送中心 · <span id="loginVersion">v3.6.5</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5896,7 +5897,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.6.4';
+const VERSION = '3.6.5';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
@@ -6021,8 +6022,8 @@ function renderDocsHtml() {
   }
   return '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8" />' +
     '<meta name="viewport" content="width=device-width, initial-scale=1.0" />' +
-    '<title>API 文档 · Cloudflare Notify</title><style>' + UI_CSS + '</style></head><body>' +
-    '<div class="wrap"><header class="top"><div class="brand"><div class="logo">✦</div><div>' +
+    '<title>Cloudflare Notify</title><style>' + UI_CSS + '</style></head><body>' +
+    '<div class="wrap"><header class="top"><div class="brand"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.7 5.1 4.4 8.8 9.5 9.5-5.1.7-8.8 4.4-9.5 9.5-.7-5.1-4.4-8.8-9.5-9.5C7.6 10.3 11.3 6.6 12 1.5z"/></svg></div><div>' +
     '<h1>API 文档</h1><div class="sub">Cloudflare Notify · v' + escapeHtmlText(VERSION) + '</div></div></div>' +
     '<div class="status"><a class="ghost" href="/">返回通知中心</a>' +
     '<a class="ghost" href="/openapi.json">OpenAPI JSON</a></div></header>' +
