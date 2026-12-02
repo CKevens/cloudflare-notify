@@ -113,11 +113,16 @@ globalThis.fetch = async function (input, init) {
 
 function makeEnv(over = {}) {
   const kv = new MockKV();
+  // v3.6.8 起渠道只从 KV meta:channels 读取；仅 C 段需要企微推送
+  if (over.withWecom) {
+    kv.map.set('meta:channels', { value: JSON.stringify([
+      { id: 'wecom', name: '企业微信', webhook: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=test', enabled: true },
+    ]) });
+  }
   const env = {
     NOTIFICATIONS: kv,
     SEND_TOKEN: 'master-secret-123',
     READ_TOKEN: 'read-secret-456',
-    WECOM_WEBHOOK: '',
     ...over.env,
   };
   const doBinding = new MockDOBinding(env, wecomCalls);
@@ -229,7 +234,7 @@ section('A. 普通消息（manuINFO/cronINFO/ifUP/newDHCP）');
 // ============ B. 传感器（无 DO 绑定，逐条降级验证解析） ============
 section('B. 传感器字段解析（无 DO 降级为逐条通知）');
 {
-  const { env } = makeEnv({ env: { WECOM_WEBHOOK: '' } });
+  const { env } = makeEnv();
   env.ROUTERHOOK_SENSOR = undefined; // 关闭 DO，走逐条降级
   const cases = [
     ['rh_load', { value1: 1.25, value2: '1min', value3: 'Router SystemLoad', state: 1.25, attributes: { unit_of_measurement: '1min', friendly_name: 'Router SystemLoad' } }, 'Router SystemLoad', '1.25 1min'],
@@ -264,7 +269,7 @@ section('B. 传感器字段解析（无 DO 降级为逐条通知）');
 // ============ C. 聚合（DO Mock） ============
 section('C. 传感器 Durable Object 聚合');
 {
-  const { env, doBinding } = makeEnv({ env: { WECOM_WEBHOOK: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=test' } });
+  const { env, doBinding } = makeEnv({ withWecom: true });
   const ingest = (event, body, device = 'RAX50') =>
     call('/api/routerhook/' + event + '?device=' + device, jsonBody(body, { 'X-Token': TOKEN }), env);
 

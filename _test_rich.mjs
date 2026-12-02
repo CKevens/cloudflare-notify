@@ -56,12 +56,18 @@ globalThis.fetch = async function (input, init) {
 };
 
 function makeEnv(over = {}) {
+  const kv = over.kv || new MockKV();
+  // v3.6.8 起渠道只从 KV meta:channels 读取
+  if (!over.noChannels && !kv.map.has('meta:channels')) {
+    kv.map.set('meta:channels', { value: JSON.stringify([
+      { id: 'wecom', name: '企业微信', webhook: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=test-key', enabled: true },
+    ]) });
+  }
   return {
     env: {
-      NOTIFICATIONS: new MockKV(),
+      NOTIFICATIONS: kv,
       SEND_TOKEN: 'master-secret-123',
       READ_TOKEN: 'read-secret-456',
-      WECOM_WEBHOOK: '',
       ...over.env,
     },
   };
@@ -93,7 +99,7 @@ function cookieHeader(res) {
 }
 
 // ---------- 端到端：登录 → 发送 → 读取 ----------
-const { env: bindings } = makeEnv({ env: { WECOM_WEBHOOK: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=test-key' } });
+const { env: bindings } = makeEnv();
 const IP = nextIp();
 const lr = await call('/api/login', jsonBody({ token: 'read-secret-456' }), bindings, IP);
 ok('登录成功', lr.status === 200, 'got ' + lr.status);

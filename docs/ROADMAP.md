@@ -25,7 +25,7 @@
 
 ### 现状问题
 
-1. **渠道硬编码**：`pushToWecom(env, message)` 是唯一出站通道，Webhook URL 来自 `env.WECOM_WEBHOOK` 单个 Secret。新增渠道意味着改核心函数。
+1. **渠道硬编码（历史问题，v2.0 已解决）**：早期 `pushToWecom(env, message)` 是唯一出站通道，Webhook URL 来自 `env.WECOM_WEBHOOK` 单个 Secret；现已改为渠道抽象层 + 网页面板配置（KV `meta:channels`）。
 2. **无渠道抽象层**：`createMessage()` 和 `serverchanSend()` 都直接 `await pushToWecom()`，没有统一的渠道接口定义。
 3. **无渠道配置管理**：每个渠道的 Webhook、密钥、开关都散落在环境变量里，没有面板配置入口。
 4. **无发送状态追踪**：`recordDelivery()` 只记企微单渠道的投递结果，无法知道「这条消息推给了哪些渠道、各自的成败」。

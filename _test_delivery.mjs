@@ -34,12 +34,17 @@ const WEBHOOK = 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=SECRET-KEY
 
 function makeEnv(over = {}) {
   const kv = over.kv || new MockKV();
+  // v3.6.8 起渠道只从 KV meta:channels 读取，测试桩不再依赖 WECOM_WEBHOOK 环境变量
+  if (!over.noChannels && !kv.map.has('meta:channels')) {
+    kv.map.set('meta:channels', { value: JSON.stringify([
+      { id: 'wecom', name: '企业微信', webhook: WEBHOOK, enabled: true },
+    ]) });
+  }
   return {
     env: {
       NOTIFICATIONS: kv,
       SEND_TOKEN: 'master-secret-123',
       READ_TOKEN: 'read-secret-456',
-      WECOM_WEBHOOK: WEBHOOK,
       ...over.env,
     },
     kv,
@@ -161,7 +166,7 @@ section('6. 环形缓冲上限 30');
 
 section('7. 未配置 Webhook：不写投递记录');
 {
-  const { env, kv } = makeEnv({ env: { WECOM_WEBHOOK: '' } });
+  const { env, kv } = makeEnv({ noChannels: true });
   const r = await call('/send?token=master-secret-123&title=无webhook&content=x', {}, env);
   ok('发送成功', r.status === 200 && r.body.ok === true);
   ok('wecom.skipped=true', r.body.wecom && r.body.wecom.skipped === true);

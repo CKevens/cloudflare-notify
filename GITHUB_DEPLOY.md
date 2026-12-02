@@ -54,7 +54,7 @@ Cloudflare 后台有两个入口。本项目**两个都支持**，仓库里各�
 | --- | --- | --- |
 | 代码配置 | GitHub 仓库里的 `wrangler.toml` | Worker 名称、入口文件 |
 | 绑定 Binding | Dashboard → Settings → Bindings | KV 命名空间 `NOTIFICATIONS` |
-| 密钥 Secret | Dashboard → Settings → Variables → Secrets | `SEND_TOKEN`、`WECOM_WEBHOOK`、`TURNSTILE_SECRET_KEY` |
+| 密钥 Secret | Dashboard → Settings → Variables → Secrets | `SEND_TOKEN`、`TURNSTILE_SECRET_KEY` |
 | 普通变量 Text | Dashboard → Settings → Variables → Variables | `TURNSTILE_SITE_KEY`（公开的，可放普通变量） |
 
 **密钥绝不写进 GitHub 仓库**——仓库是公开的，写进去等于把发消息权限公开。
@@ -132,7 +132,7 @@ Cloudflare 后台有两个入口。本项目**两个都支持**，仓库里各�
 | --- | --- | --- |
 | 发送密钥 | Settings → **Environment variables** → Add | `SEND_TOKEN`（选 Production 环境） |
 | 查看密钥（可选） | 同上 | `READ_TOKEN` |
-| 企微推送（可选） | 同上 | `WECOM_WEBHOOK`，值填群机器人 Webhook 地址 |
+| 通知渠道（可选） | 通知页 →「通知渠道」 | 填企微 / 钉钉 / 飞书 Webhook 并保存（写入 KV，无需 Secret） |
 | KV 存储 | Settings → **Bindings** → Add → **KV namespace** | Variable name 填 `NOTIFICATIONS`（全大写） |
 
 > 密钥在 Environment variables 里建议选 **Secret（加密）** 类型。环境变量和绑定改动后需 **Redeploy（重新部署）** 才生效。
@@ -281,7 +281,6 @@ KV 是 Cloudflare 的键值存储，用来保存通知消息。不绑定时页�
 | --- | --- | --- |
 | `SEND_TOKEN` | 强烈建议 | **管理主密钥**：用于轮换/查看推送密钥，也可发送。不进 URL，只在后台管理用。不设则任何人都能发消息且无法轮换 |
 | `READ_TOKEN` | 可选但推荐 | 查看页面与只读接口的查看密钥。**一旦设置，网页会变成需要登录的状态**（未验证只能看到独立登录页，看不到推送地址与密钥）。留空则查看页面完全公开 |
-| `WECOM_WEBHOOK` | 可选 | 企业微信群机器人 Webhook 完整 URL；配了才会主动推群 |
 
 **两级密钥与轮换（v1.3）**：`SEND_TOKEN` 是管理主密钥（Secret，不可轮换），给软件填的应是另一个**轮换推送密钥**——在通知页「密钥与轮换」区域填入 `SEND_TOKEN` 后点「生成新推送密钥」即得，或调用 `POST /api/key/rotate -H "X-Token: <SEND_TOKEN>"`。轮换后旧 key 立即失效，无需重新部署。密钥也可用 `X-Token` Header 或 POST body 传递，避免进入 URL 历史与日志。详见 `README.md` 第 3.3 节。
 
@@ -298,15 +297,15 @@ KV 是 Cloudflare 的键值存储，用来保存通知消息。不绑定时页�
 openssl rand -hex 24
 ```
 
-**获取 `WECOM_WEBHOOK`**：企业微信 App → 进入群聊 → 右上角「…」→ 群机器人 → 添加机器人 → 复制 Webhook 地址，形如：
+**配置通知渠道（可选）**：部署并登录通知页后，进入「通知渠道」区域，选择企业微信 / 钉钉 / 飞书，粘贴对应 Webhook 并保存。企业微信 Webhook 获取方式：企业微信 App → 进入群聊 → 右上角「…」→ 群机器人 → 添加机器人 → 复制 Webhook 地址，形如：
 
 ```
 https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=你的key
 ```
 
-> 这些值只存在于 Cloudflare 后台，保存即生效，不要写进代码或 GitHub。Webhook 地址等同于发消息凭证，泄露后可在群机器人设置里重置。
+> 渠道 Webhook 保存在 KV 的 `meta:channels`，**Worker 里不需要设置任何渠道 Secret**。页面保存后立即生效，无需重新部署。Webhook 地址等同于发消息凭证，泄露后可在群机器人设置里重置。
 
-验证：刷新 `/api/status`，`needSendToken` 和 `wecomConfigured` 应为 `true`。
+验证：刷新 `/api/status`，`needSendToken` 和 `wecomConfigured` 应为 `true`（`wecomConfigured` 由网页渠道配置派生）。
 
 ---
 
@@ -437,7 +436,7 @@ https://<你的域名>/send?token=<SEND_TOKEN>&title=测试&content=来自Cloudf
 返回 `"ok": true` 即发送成功。此时：
 
 - 打开通知页面能看到这条消息 = KV 存储正常；
-- 若配了 `WECOM_WEBHOOK`，响应里还有 `"wecom": {"configured": true, "ok": true}` = 企业微信也收到了推送。
+- 若已配置企业微信渠道，响应里还有 `"wecom": {"configured": true, "ok": true}` = 企业微信也收到了推送。
 
 也可以点页面上的「测试企微推送」按钮验证连通性（需先设 `SEND_TOKEN`）。
 
@@ -519,9 +518,9 @@ https://<你的域名>/<SEND_TOKEN>.send?text=标题&desp=正文
 
 **第三步（重要）：了解 `--keep-vars`**
 
-本项目的 `SEND_TOKEN` / `READ_TOKEN` / `WECOM_WEBHOOK` / `TURNSTILE_SECRET_KEY` 都在 **Dashboard** 上配置，而 `wrangler.toml` 里**没有**这些值。
+本项目的 `SEND_TOKEN` / `READ_TOKEN` / `TURNSTILE_SECRET_KEY` 都在 **Dashboard** 上配置，而 `wrangler.toml` 里**没有**这些值；通知渠道 Webhook 则保存在 KV 的 `meta:channels`，与 Dashboard 变量无关。
 
-> ⚠️ **`wrangler deploy` 默认会删除 Dashboard 上的全部变量**，再写入配置文件里的那些。如果不加 `--keep-vars`，一次部署就会把登录密钥、企微 webhook、人机验证 secret 全部清空 → 登录失效、推送失效。
+> ⚠️ **`wrangler deploy` 默认会删除 Dashboard 上的全部变量**，再写入配置文件里的那些。如果不加 `--keep-vars`，一次部署就会把登录密钥、人机验证 secret 全部清空 → 登录失效。通知渠道 Webhook 存在 KV 里，不受此影响。
 >
 > 仓库自带的 workflow 已经带上了 `--keep-vars`，用 Actions 部署不需要额外操心。
 >
@@ -644,7 +643,7 @@ Cloudflare 免费版完全够个人通知使用：
 | **登录提示「人机验证未通过，请重试」** | Siteverify 校验未通过 | ① 确认 Secret Key 与 Site Key 属于**同一个 widget**；② token 单次使用且 300 秒过期，刷新页面重新验证；③ 若用的是官方测试密钥，只能用于本地自测 |
 | `/api/status` 里 `turnstileMisconfigured:true` | 只配了 Site Key 或只配了 Secret Key | 两个变量必须**同时设置**；补齐另一个即可自动启用 |
 | `/api/status` 里 `turnstileEnabled:false`（两个都配了） | 变量名写错，或配在了别的 Worker 上 | 核对变量名必须是 `TURNSTILE_SITE_KEY` / `TURNSTILE_SECRET_KEY`，且在**同一个 Worker** 的 Variables and Secrets 里 |
-| 企业微信没收到消息 | `WECOM_WEBHOOK` 未配或已失效 | 重新获取 Webhook，更新 Secret；点「测试企微推送」验证 |
+| 企业微信没收到消息 | 网页渠道未配置或 Webhook 已失效 | 登录通知页 →「通知渠道」重新填写 Webhook 并保存；点「测试企微推送」验证 |
 | 地址被占用 | workers.dev 子域名全局唯一 | 改 `wrangler.toml` 的 `name`，push 后重新部署 |
 | `workers.dev` 打不开（超时） | 国内网络对该域名不稳定 | 按第 7 步绑定自定义域名 |
 | 自定义域名添加失败 | 域名未接入 Cloudflare，或该主机名已有 CNAME | 先把域名接入 Cloudflare，删掉冲突的 CNAME 记录 |

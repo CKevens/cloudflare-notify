@@ -487,13 +487,13 @@
       ['KV 存储绑定', d.kvOk, d.kvOk ? '正常，消息可存取' : (d.kvError || '未绑定，请在 Settings → Variables → KV Namespace Bindings 添加 NOTIFICATIONS')],
       ['发送密钥 SEND_TOKEN', d.sendTokenSet, d.sendTokenSet ? '已设置，方糖地址可用' : '未设置，请先添加 Secret'],
       ['查看密钥 READ_TOKEN', d.readTokenSet, d.readTokenSet ? '已设置，查看需验证' : '未设置，查看页公开'],
-      ['企业微信 WECOM_WEBHOOK', d.wecomWebhookSet, d.wecomWebhookSet ? '已配置，可主动推送' : '未配置，仅网页收件箱'],
+      ['企业微信推送渠道', d.wecomWebhookSet, d.wecomWebhookSet ? '已配置，可主动推送' : '未配置，仅网页收件箱'],
     ];
     var allOk = true;
     var html = '';
     for (var i = 0; i < rows.length; i++) {
       var label = rows[i][0], okFlag = rows[i][1], note = rows[i][2];
-      if (!okFlag && label !== '查看密钥 READ_TOKEN' && label !== '企业微信 WECOM_WEBHOOK') allOk = false;
+      if (!okFlag && label !== '查看密钥 READ_TOKEN' && label !== '企业微信推送渠道') allOk = false;
       var color = okFlag ? 'var(--ok)' : 'var(--danger)';
       html += '<div style="display:flex;gap:9px;align-items:flex-start">' +
         '<span style="color:' + color + ';font-weight:600;white-space:nowrap">' + (okFlag ? '● 正常' : '● 异常') + '</span>' +
@@ -615,7 +615,7 @@
         : '服务端未设置发送密钥，可直接发送（建议线上设置）。';
       $('wecomHint').textContent = s.wecomConfigured
         ? '企业微信推送：已开启，新消息会同步推到群。'
-        : '企业微信推送：未配置（在 Worker Secrets 设置 WECOM_WEBHOOK 即可开启）。';
+        : '企业微信推送：未配置（在「通知渠道」面板填写 Webhook 即可开启）。';
       $('btnTestWecom').disabled = !s.wecomConfigured;
       renderDiagnostics(s);
       renderKeyStatus(s);

@@ -12,17 +12,17 @@
  * 4. Settings → Variables → Secrets → Add secret（强烈建议设置）：
  *      SEND_TOKEN = 发送密钥（调用 /send、/api/send 时必带）
  *      READ_TOKEN = 查看密钥（可选；设置后网页需登录才能看通知与接入地址）
- *      WECOM_WEBHOOK = 企业微信群机器人 Webhook 完整 URL（可选；配置后消息主动推到群）
  * 5. 保存绑定与密钥后立即生效，无需重新部署代码。
  *    访问 https://<你的worker名>.<你的子域>.workers.dev 查看通知页。
  *    若设置了 READ_TOKEN，会先看到登录页，输入它即可进入。
  *
  * ======================== 企业微信主动推送（可选） ========================
- * 效果：每次 /send 收到消息后，Worker 立即把同一条消息推到企业微信群，手机实时收到。
+ * 效果：每次 /send 收到消息后，Worker 立即把同一条消息推到已配置的渠道，手机实时收到。
  * 拿 Webhook：企业微信 App → 进入/新建一个内部群 → 群右上角「…」→ 群机器人
  *           → 添加机器人（起名如「通知助手」）→ 复制 Webhook 地址
  *           形如 https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxxxxxxx
- * 配置：把该地址原样填入 Secret WECOM_WEBHOOK（不要填到 SEND_TOKEN 里）。
+ * 配置：登录网页 →「通知渠道」→ 企业微信 → 粘贴 Webhook → 保存（写入 KV meta:channels）。
+ *      无需在 Worker 里设置任何渠道 Secret；网页保存后立即生效。
  * 验证：POST /api/test-wecom?token=<SEND_TOKEN> 会往群里发一条测试消息；
  *      或普通发送后看响应里的 wecom 字段（{configured,ok,error}）。
  * 说明：推送失败（如 URL 失效）只影响主动推送，消息仍会正常存入网页收件箱。
@@ -2035,7 +2035,7 @@ ${FAVICON_LINK}
       ['KV 存储绑定', d.kvOk, d.kvOk ? '正常，消息可存取' : (d.kvError || '未绑定，请在 Settings → Variables → KV Namespace Bindings 添加 NOTIFICATIONS')],
       ['发送密钥 SEND_TOKEN', d.sendTokenSet, d.sendTokenSet ? '已设置，方糖地址可用' : '未设置，请先添加 Secret'],
       ['查看密钥 READ_TOKEN', d.readTokenSet, d.readTokenSet ? '已设置，查看需验证' : '未设置，查看页公开'],
-      ['企业微信 WECOM_WEBHOOK', d.wecomWebhookSet, d.wecomWebhookSet ? '已配置，可主动推送' : '未配置，仅网页收件箱'],
+      ['企业微信推送渠道', d.wecomWebhookSet, d.wecomWebhookSet ? '已配置，可主动推送' : '未配置，仅网页收件箱'],
       ['人机验证 TURNSTILE', d.turnstileEnabled || !d.turnstileMisconfigured,
         d.turnstileEnabled ? '已启用，登录需完成人机验证'
           : (d.turnstileMisconfigured ? '配置不完整：TURNSTILE_SITE_KEY 与 TURNSTILE_SECRET_KEY 必须同时设置'
@@ -2044,7 +2044,7 @@ ${FAVICON_LINK}
     var html = '';
     for (var i = 0; i < rows.length; i++) {
       var label = rows[i][0], okFlag = rows[i][1], note = rows[i][2];
-      if (!okFlag && label !== '查看密钥 READ_TOKEN' && label !== '企业微信 WECOM_WEBHOOK') allOk = false;
+      if (!okFlag && label !== '查看密钥 READ_TOKEN' && label !== '企业微信推送渠道') allOk = false;
       var color = okFlag ? 'var(--ok)' : 'var(--danger)';
       html += '<div style="display:flex;gap:9px;align-items:flex-start">' +
         '<span style="color:' + color + ';font-weight:600;white-space:nowrap">' + (okFlag ? '● 正常' : '● 异常') + '</span>' +
@@ -2717,7 +2717,7 @@ ${FAVICON_LINK}
       var wecomReady = Boolean(s.wecomConfigured || (wecomCfg && wecomCfg.configured));
       $('wecomHint').textContent = wecomReady
         ? '新消息会同步推到企业微信群。'
-        : '未配置 WECOM_WEBHOOK，可在 Worker Secrets 或渠道面板中设置后开启推送。';
+        : '未配置企业微信渠道，可在「通知渠道」面板中填写 Webhook 后开启推送。';
       var wb = $('wecomBadge');
       wb.textContent = wecomReady ? '企微已开启' : '企微未配置';
       wb.className = 'tool-badge' + (wecomReady ? ' on' : '');
@@ -4587,18 +4587,18 @@ function maskWebhook(url) {
     .replace(/(day\.app\/)[A-Za-z0-9_-]{8,}/gi, '$1***');
 }
 
-function defaultChannelConfigs(env) {
+function defaultChannelConfigs() {
   return CHANNEL_IDS.map((id) => ({
     id,
     name: CHANNEL_NAMES[id],
-    webhook: id === 'wecom' ? String((env && env.WECOM_WEBHOOK) || '').trim() : '',
+    webhook: '',
     enabled: true,
   }));
 }
 
-/** 面板配置优先；未配置过时回退到环境变量（保持旧部署零改动可用） */
+/** 面板配置保存到 KV meta:channels；未配置时返回空渠道，不读取任何环境变量 */
 async function readChannelConfigs(env) {
-  const fallback = defaultChannelConfigs(env);
+  const fallback = defaultChannelConfigs();
   try {
     if (!env || !env.NOTIFICATIONS) return fallback;
     const raw = await env.NOTIFICATIONS.get(CHANNELS_KEY);
@@ -5108,12 +5108,8 @@ const ALERT_THRESHOLD = 3;          // 连续失败 N 次触发告警
 const ALERT_COOLDOWN_MS = 10 * 60 * 1000; // 告警静默窗口，防刷屏
 
 /** 错误脱敏：去掉完整 URL、query key/token、控制字符，绝不让 Webhook key 进日志或 KV */
-function sanitizePushError(err, env) {
+function sanitizePushError(err) {
   let s = err == null ? '' : (typeof err === 'string' ? err : (err.message || String(err)));
-  try {
-    const wh = String((env && env.WECOM_WEBHOOK) || '').trim();
-    if (wh) s = s.split(wh).join('[webhook]');
-  } catch (_) { /* ignore */ }
   s = s.replace(/https?:\/\/[^\s"'<>]+/gi, '[url]')
        .replace(/([?&](?:key|token|sendkey|access_token)=)[^&\s"']+/gi, '$1***')
        .replace(/[\u0000-\u001f\u007f]/g, ' ');
@@ -5178,7 +5174,7 @@ async function maybeAlertWecom(env, log, watchedItems) {
     await saveMessage(env, {
       title: '⚠️ 企业微信推送失败告警',
       content: '连续 ' + fails + ' 次推送失败。最近错误：' + lastErr +
-        '。请检查 WECOM_WEBHOOK 配置、群机器人是否有效、是否被限流（群机器人约 20 条/分钟）。' +
+        '。请检查「通知渠道」中的企业微信 Webhook、群机器人是否有效、是否被限流（群机器人约 20 条/分钟）。' +
         '本告警直接进入通知中心，不会再次触发推送。',
       type: 'text',
       source: 'system/alert',
@@ -5267,9 +5263,9 @@ async function sendChannel(channel, message, env) {
     const ok = res.ok && (id === 'feishu' ? (p.code === 0 || p.StatusCode === 0) : p.errcode === 0);
     result = ok
       ? { id, name, configured: true, ok: true }
-      : { id, name, configured: true, ok: false, error: sanitizePushError(p.errmsg || p.msg || ('HTTP ' + res.status), env) };
+      : { id, name, configured: true, ok: false, error: sanitizePushError(p.errmsg || p.msg || ('HTTP ' + res.status)) };
   } catch (err) {
-    result = { id, name, configured: true, ok: false, error: sanitizePushError(err, env) };
+    result = { id, name, configured: true, ok: false, error: sanitizePushError(err) };
   }
   return result;
 }
@@ -5353,7 +5349,7 @@ async function sendReach(target, message, env) {
   const type = target.type;
   const title = stripTagsText(message.title || '', 100) || '（无标题）';
   const body = htmlToMarkdown(message.content).slice(0, 1000);
-  const fail = (error) => ({ id, name, type, ok: false, error: sanitizePushError(error, env) });
+  const fail = (error) => ({ id, name, type, ok: false, error: sanitizePushError(error) });
   try {
     let res;
     let p = {};
@@ -6061,7 +6057,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.6.7';
+const VERSION = '3.6.8';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
@@ -6318,6 +6314,10 @@ export default {
         }
         const rotatingKey = await getCurrentSendKey(env);
         const rotatedAt = kvOk ? String((await env.NOTIFICATIONS.get(ROTATED_AT_KEY)) || '') : '';
+        const channels = (await readChannelConfigs(env)).map((c) => ({
+          id: c.id, name: c.name, enabled: c.enabled, configured: Boolean(c.webhook), webhook: maskWebhook(c.webhook),
+        }));
+        const wecomConfigured = channels.some((c) => c.id === 'wecom' && c.configured);
         return json({
           ok: true,
           service: 'cloudflare-notify',
@@ -6325,13 +6325,11 @@ export default {
           single_file: true,
           needSendToken: Boolean(env.SEND_TOKEN),
           needReadToken: Boolean(env.READ_TOKEN),
-          wecomConfigured: Boolean(env.WECOM_WEBHOOK),
+          wecomConfigured,
           rotatingKeyReady: Boolean(rotatingKey),
           rotatedAt: rotatedAt ? Number(rotatedAt) : 0,
           features: ['channels', 'test-channels', 'reach', 'team-mode', 'templates', 'quiet-hours', 'idempotency', 'rate-limit', 'inbound-signature', 'message-ttl', 'export', 'stats', 'i18n', 'api-docs', 'tenants'],
-          channels: (await readChannelConfigs(env)).map((c) => ({
-            id: c.id, name: c.name, enabled: c.enabled, configured: Boolean(c.webhook), webhook: maskWebhook(c.webhook),
-          })),
+          channels,
           reach: (await readReachTargets(env)).map(maskReachTarget),
           settings: await readSettings(env),
           templates: Object.keys(await readTemplates(env)),
@@ -6342,7 +6340,7 @@ export default {
             kvError,
             sendTokenSet: Boolean(env.SEND_TOKEN),
             readTokenSet: Boolean(env.READ_TOKEN),
-            wecomWebhookSet: Boolean(env.WECOM_WEBHOOK),
+            wecomWebhookSet: wecomConfigured,
             serverchanReady: Boolean(env.SEND_TOKEN || rotatingKey),
             rotatingKeyReady: Boolean(rotatingKey),
             turnstileEnabled: turnstileEnabled(env),

@@ -64,7 +64,7 @@ https://你的域名/api/status
 
 - **Worker 服务**：本页能打开即为正常。
 - **KV 存储绑定**：异常说明没绑定 KV。去 Settings → Variables → KV Namespace Bindings 添加，变量名必须是 `NOTIFICATIONS`，然后重新部署。
-- **发送密钥 SEND_TOKEN / 查看密钥 READ_TOKEN / 企业微信 WECOM_WEBHOOK**：显示是否已设置。密钥只在服务端判断「有没有设置」，不会在页面明文显示，安全。
+- **发送密钥 SEND_TOKEN / 查看密钥 READ_TOKEN / 企业微信推送渠道**：显示是否已设置。密钥只在服务端判断「有没有设置」，不会在页面明文显示，安全；企业微信状态由网页「通知渠道」配置派生。
 
 也可直接看 `/api/status` 的 `diagnostics` 字段，含义同上。
 
@@ -81,7 +81,7 @@ https://你的域名/api/status
 - **代码没生效**：确认在线编辑器里点了 **Save and deploy**，等待部署完成（Dashboard 显示 Success）。
 - **粘贴不完整**：确认 `worker.js` 全文粘贴，文件以 `export default { ... }` 结尾；在线编辑器右上角显示的版本号应更新。
 - **KV Namespace 没绑定**：见第二步。缺 KV 时首页可能能开，但发消息、列表接口会 500。
-- **变量名写错**：KV 绑定名必须是 `NOTIFICATIONS`；密钥名必须是 `SEND_TOKEN` / `READ_TOKEN` / `WECOM_WEBHOOK`，大小写敏感。
+- **变量名写错**：KV 绑定名必须是 `NOTIFICATIONS`；密钥名必须是 `SEND_TOKEN` / `READ_TOKEN`，大小写敏感。渠道 Webhook 在网页「通知渠道」配置，不是 Worker 变量。
 - **回滚验证**：若刚改过代码出问题，用 Dashboard 的 Deployments 回到上一个成功的版本。
 
 ### 快速自检清单
