@@ -78,7 +78,7 @@ section('1. 版本与元数据');
   ok('features 含 reach', (status.body.features || []).includes('reach'));
   ok('features 含 team-mode', (status.body.features || []).includes('team-mode'));
   ok('status 返回 reach 数组', Array.isArray(status.body.reach));
-  const spec = await call('/openapi.json', {}, env);
+  const spec = await call('/openapi.json', {}, env, reader());
   ok('OpenAPI 版本一致且合法', spec.body.info.version === status.body.version && /^\d+\.\d+\.\d+$/.test(spec.body.info.version), spec.body.info.version);
 }
 

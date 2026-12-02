@@ -193,7 +193,7 @@ console.log('\n=== 8. favicon 注入（三页面）===');
   const main = await call('/');           // 公开模式（READ_TOKEN 在但无 cookie → 登录页）
   const H = await login();
   const authed = await call('/', H);
-  const docs = await call('/docs');
+  const docs = await call('/docs', H);   // v3.6.7：文档需查看权限
   const src = fs.readFileSync('worker.js', 'utf8');
   ok('定义 FAVICON_LINK 常量', src.includes('const FAVICON_LINK ='));
   ok('favicon 为内联 SVG data URI', src.includes('data:image/svg+xml,') && src.includes('encodeURIComponent('));

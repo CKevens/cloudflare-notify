@@ -198,8 +198,8 @@ section('5. 密钥泄露面检查');
   await configureChannels(env);
   await call('/api/send?token=' + MASTER + '&title=SecretMsg&content=body', {}, env);
   const status = await call('/api/status', {}, env, reader());
-  const docs = await call('/docs', {}, env);
-  const spec = await call('/openapi.json', {}, env);
+  const docs = await call('/docs', {}, env, reader());
+  const spec = await call('/openapi.json', {}, env, reader());
   const exported = await call('/api/export?format=json', {}, env, reader());
   for (const [name, r] of [['status', status], ['docs', docs], ['openapi', spec], ['export', exported]]) {
     ok(name + ' 不含主密钥', !JSON.stringify(r.body).includes(MASTER));
@@ -277,7 +277,7 @@ section('8. 版本与接口一致性');
   const status = await call('/api/status', {}, env, reader());
   ok('服务版本 >= 2.2.0', /^\d+\.\d+\.\d+$/.test(status.body.version) && status.body.version >= '2.2.0', status.body.version);
   ok('features 含三渠道测试能力', status.body.features.includes('test-channels'));
-  const spec = await call('/openapi.json', {}, env);
+  const spec = await call('/openapi.json', {}, env, reader());
   ok('OpenAPI 版本与服务一致', spec.body.info.version === status.body.version, spec.body.info.version);
   ok('OpenAPI 覆盖新增测试端点', Boolean(spec.body.paths['/api/test-channel'] && spec.body.paths['/api/test-wecom']));
   const session = await call('/api/login', {

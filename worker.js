@@ -552,25 +552,35 @@ const UI_CSS = `
       radial-gradient(600px 420px at 50% 115%, rgba(79,140,255,.08), transparent 60%);
   }
   .login-card {
-    position: relative; width: 100%; max-width: 430px;
+    position: relative; width: 100%; max-width: 520px;
     background: var(--card); border: var(--line); border-radius: 22px;
     box-shadow: 0 1px 2px rgba(0,0,0,.05), 0 20px 60px rgba(0,0,0,.13), 0 0 0 1px rgba(79,140,255,.05);
-    padding: 40px 38px 30px; animation: loginRise .5s cubic-bezier(.2,.8,.25,1) both;
+    padding: 40px 34px 30px; animation: loginRise .5s cubic-bezier(.2,.8,.25,1) both;
   }
   @keyframes loginRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  .login-card .brand { margin-bottom: 30px; }
+  /* 品牌行：徽标贴右侧，与标题同处一行；副标题过长时省略，绝不撑破卡片 */
+  .login-card .brand { align-items: flex-start; margin-bottom: 26px; }
   .login-card .brand .logo { width: 46px; height: 46px; border-radius: 13px; }
+  .login-card .brand .brand-text { flex: 1; min-width: 0; }
   .login-card h1 { font-size: 20px; font-weight: 680; letter-spacing: .2px; }
-  .login-card .sub { font-size: 11.5px; color: var(--muted); letter-spacing: .3px; }
-  .login-badge {
-    display: inline-flex; align-items: center; gap: 6px; margin-bottom: 14px;
-    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 600;
-    color: var(--primary); background: rgba(79,140,255,.10); border: 1px solid rgba(79,140,255,.22);
+  .login-card .sub {
+    font-size: 11.5px; color: var(--muted); letter-spacing: .3px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
-  .login-badge .dot { width: 6px; height: 6px; background: var(--primary); }
+  .login-badge {
+    flex: none; margin: 2px 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 9px; border-radius: 999px; font-size: min(10px, 2.4vw); font-weight: 600;
+    color: var(--primary); background: rgba(79,140,255,.10); border: 1px solid rgba(79,140,255,.22);
+    white-space: nowrap;
+  }
+  .login-badge .dot { width: 6px; height: 6px; background: var(--primary); flex: none; }
   .login-title { font-size: 25px; font-weight: 720; line-height: 1.3; margin: 0 0 9px; letter-spacing: -.3px; }
-  .login-lead { font-size: 13px; color: var(--muted); margin: 0 0 24px; line-height: 1.75; }
-  .login-field { margin-top: 18px; }
+  /* 两句说明文字各占一行：字号随视口收敛，避免窄屏折行或溢出 */
+  .login-lead {
+    font-size: min(11px, 2vw); color: var(--muted); margin: 0 0 20px;
+    line-height: 1.55; white-space: nowrap;
+  }
+  .login-field { margin-top: 0; }
   .login-field label {
     margin: 0 0 8px; font-size: 12.5px; font-weight: 600; color: var(--text);
     display: flex; align-items: center; justify-content: space-between;
@@ -621,27 +631,21 @@ const UI_CSS = `
   }
   .login-submit.loading .spinner { display: inline-block; }
   @keyframes loginSpin { to { transform: rotate(360deg); } }
-  .login-foot {
-    margin-top: 24px; padding-top: 20px; border-top: var(--line);
-    display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
-  }
-  .login-foot a {
-    font-size: 12px; color: var(--muted); text-decoration: none; padding: 5px 9px;
-    border-radius: 8px; transition: color .15s, background .15s;
-  }
-  .login-foot a:hover { color: var(--primary); background: rgba(79,140,255,.08); }
-  .login-foot a:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
   .login-trust {
-    margin-top: 16px; display: flex; align-items: flex-start; gap: 7px;
-    font-size: 11px; color: var(--muted); line-height: 1.6;
+    margin-top: 18px; display: flex; align-items: center; justify-content: center;
+    font-size: min(11px, 2vw); color: var(--muted); line-height: 1.55; white-space: nowrap;
   }
-  .login-trust .ico { flex: none; color: var(--ok); font-weight: 700; }
   /* 登录页 Turnstile：与输入框严格同宽，上下间距对称（仅作用于登录卡片，主界面弹层不受影响） */
   .login-card .ts-widget { width: 100%; margin: 16px 0 0; }
   .login-card .ts-widget ~ .login-submit { margin-top: 16px; }
   @media (max-width: 520px) {
-    .login-scene { padding: 16px; align-items: flex-start; }
-    .login-card { margin: auto 0; padding: 30px 22px 24px; border-radius: 18px; }
+    .login-scene { padding: 12px; align-items: flex-start; }
+    .login-card { margin: auto 0; padding: 28px 18px 22px; border-radius: 18px; }
+    .login-card .brand .logo { width: 38px; height: 38px; border-radius: 11px; }
+    .login-card .brand { gap: 9px; }
+    .login-card h1 { font-size: 15px; white-space: nowrap; }
+    .login-card .sub { font-size: 10px; }
+    .login-badge { font-size: 9px; padding: 3px 6px; }
     .login-title { font-size: 22px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -3449,20 +3453,19 @@ ${FAVICON_LINK}
   <main class="login-card">
     <div class="brand">
       <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.7 5.1 4.4 8.8 9.5 9.5-5.1.7-8.8 4.4-9.5 9.5-.7-5.1-4.4-8.8-9.5-9.5C7.6 10.3 11.3 6.6 12 1.5z"/></svg></div>
-      <div>
+      <div class="brand-text">
         <h1 data-i18n="app.name">Cloudflare Notify</h1>
-        <div class="sub">Cloudflare Notify 消息推送中心 · <span id="loginVersion">v3.6.6</span></div>
+        <div class="sub">Cloudflare Notify 消息推送中心 · <span id="loginVersion">v3.6.7</span></div>
       </div>
+      <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
     </div>
-    <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
     <h2 class="login-title" data-i18n="login.title">访问验证</h2>
     <p class="login-lead" data-i18n="login.lead">该通知服务已开启查看验证。请输入查看密钥（READ_TOKEN）以查看通知与接入地址。</p>
     <!--@PUBLIC_HINT@-->
     <form id="loginForm" novalidate>
       <div class="login-field">
-        <label for="loginToken"><span data-i18n="login.token">查看密钥</span><span class="tip" data-i18n="login.token.tip">READ_TOKEN</span></label>
         <div class="login-input-wrap">
-          <input id="loginToken" type="password" data-i18n-ph="login.token.ph" placeholder="请输入查看密钥" autocomplete="current-password" spellcheck="false" aria-describedby="loginErr" />
+          <input id="loginToken" type="password" data-i18n-ph="login.token.ph" placeholder="请输入查看密钥" aria-label="查看密钥" autocomplete="current-password" spellcheck="false" aria-describedby="loginErr" />
           <button class="eye" id="btnEye" type="button" aria-label="显示密钥" title="显示密钥">显示</button>
         </div>
       </div>
@@ -3470,11 +3473,7 @@ ${FAVICON_LINK}
       <!--@TS_WIDGET@-->
       <button class="login-submit" id="btnLogin" type="submit"><span class="spinner" aria-hidden="true"></span><span class="label" data-i18n="login.enter">进入通知中心</span></button>
     </form>
-    <div class="login-trust"><span class="ico" aria-hidden="true">✓</span><span data-i18n="login.trust">验证通过后签发 HttpOnly 会话 Cookie，密钥不会保存在浏览器本地，请放心使用。</span></div>
-    <div class="login-foot">
-      <a class="auth-back" href="/">← <span data-i18n="login.home">回到首页</span></a>
-      <a class="auth-back" href="/docs">API 文档</a>
-    </div>
+    <div class="login-trust"><span data-i18n="login.trust">验证通过后签发 HttpOnly 会话 Cookie，密钥不会保存在浏览器本地，请放心使用。</span></div>
   </main>
 </div>
 
@@ -3551,7 +3550,8 @@ ${FAVICON_LINK}
       return r.json().then(function (d) { return { s: r.status, d: d }; });
     }).then(function (res) {
       if (!res.d.ok) throw new Error(res.d.error || ('HTTP ' + res.s));
-      location.replace('/');
+      // 从 /docs 被门禁送到登录页时，验证通过后回到文档，而不是首页
+      location.replace(location.pathname === '/docs' ? '/docs' : '/');
     }).catch(function (err) {
       showErr(T('login.err') + '：' + err.message);
       btn.disabled = false;
@@ -6061,7 +6061,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.6.6';
+const VERSION = '3.6.7';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
@@ -6815,10 +6815,18 @@ export default {
       }
 
       // 开放 API：机器可读的 OpenAPI 3.0 描述 + 服务端内嵌文档页
+      // v3.6.7：文档会暴露接入地址，未通过查看验证时一律不给（公开模式不受影响）
       if (path === '/openapi.json' && method === 'GET') {
+        if (!(await hasReadPermission(request, url, env))) {
+          return json({ ok: false, error: 'unauthorized' }, 401);
+        }
         return json(OPENAPI_SPEC);
       }
       if (path === '/docs' && method === 'GET') {
+        if (!(await hasReadPermission(request, url, env))) {
+          // 直接回登录页，用户验证后可继续访问 /docs（登录脚本会记住来源路径）
+          return html(applyTurnstile(LOGIN_HTML, env), 401, {}, env);
+        }
         return html(renderDocsHtml(), 200, {}, env);
       }
 

@@ -53,14 +53,22 @@ const reader = () => ({ 'X-Token': READ });
 section('1. L5 开放 API 文档');
 {
   const { env } = makeEnv();
-  const spec = await call('/openapi.json', {}, env);
+  const spec = await call('/openapi.json', {}, env, reader());
   ok('OpenAPI 版本为 3.0.3', spec.status === 200 && spec.body.openapi === '3.0.3', JSON.stringify(spec.body).slice(0, 120));
   ok('规范包含合法版本号', /^\d+\.\d+\.\d+$/.test(spec.body.info.version), spec.body.info.version);
   ok('规范覆盖导出/统计/租户端点', ['/api/export', '/api/stats', '/api/tenants'].every((p) => spec.body.paths[p]));
-  const docs = await call('/docs', {}, env);
-  ok('文档页公开可访问', docs.status === 200 && docs.ct.includes('text/html'), docs.ct);
+  const docs = await call('/docs', {}, env, reader());
+  ok('鉴权后文档页可访问', docs.status === 200 && docs.ct.includes('text/html'), docs.ct);
   ok('文档页渲染端点表', docs.body.includes('doc-table') && docs.body.includes('/api/tenants'));
   ok('文档页不泄露密钥', !docs.body.includes(MASTER) && !docs.body.includes(READ));
+  // v3.6.7：未登录禁止查看 API 文档（公开模式不受影响）
+  const gatedDocs = await call('/docs', {}, env);
+  ok('未登录访问 /docs 返回登录页', gatedDocs.status === 401 && gatedDocs.body.includes('loginForm') && !gatedDocs.body.includes('<h1>API 文档</h1>'));
+  const gatedSpec = await call('/openapi.json', {}, env);
+  ok('未登录访问 /openapi.json 返回 401', gatedSpec.status === 401 && gatedSpec.body.ok === false);
+  const { env: publicEnv } = makeEnv({ READ_TOKEN: '' });
+  const publicDocs = await call('/docs', {}, publicEnv);
+  ok('公开模式文档页仍可访问', publicDocs.status === 200 && publicDocs.body.includes('doc-table'));
 }
 
 // ================================================================
