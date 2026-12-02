@@ -1,4 +1,5 @@
-// v3.6.0 通知分页专项测试：服务端 offset 接口 + 前端分页控件与切片渲染。
+// v3.6.x 通知分页专项测试：服务端 offset 接口 + 前端分页控件与切片渲染。
+// v3.6.1：新增短路需匹配 limit、切换条数强制拉取、左右等高布局等回归断言。
 import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
@@ -61,8 +62,13 @@ const id1 = p1.body.messages[0].id, id2 = p2.body.messages[0].id;
 ok('两页消息不重叠', id1 !== id2, id1 + ' vs ' + id2);
 const p3 = await call('/api/messages?limit=10&offset=20', H);
 ok('越界 offset 返回空数组', (p3.body.messages || []).length === 0);
-const pver = await call('/api/messages?limit=10&offset=0&version=' + p1.body.version, H);
-ok('首屏 version 短路生效', pver.body.unchanged === true);
+const pver = await call('/api/messages?limit=50&offset=0&version=' + p1.body.version, H);
+ok('默认 50 条首屏 version 短路生效', pver.body.unchanged === true);
+// v3.6.1：limit≠50 时即便 version 相同也不能短路（否则切换每页条数看起来没变化）
+const pverLimit = await call('/api/messages?limit=20&offset=0&version=' + p1.body.version, H);
+ok('自定义条数不走 version 短路', pverLimit.body.unchanged !== true && (pverLimit.body.messages || []).length === 15);
+const pverTen = await call('/api/messages?limit=10&offset=0&version=' + p1.body.version, H);
+ok('10 条带 version 也返回完整数据', pverTen.body.unchanged !== true && (pverTen.body.messages || []).length === 10);
 const pver2 = await call('/api/messages?limit=10&offset=10&version=' + p1.body.version, H);
 ok('翻页忽略 version 短路', pver2.body.unchanged !== true && (pver2.body.messages || []).length === 5);
 const pall = await call('/api/messages?limit=200&offset=0', H);
@@ -84,7 +90,14 @@ ok('loadMessages 带 offset', src.includes("&offset=' + offset"));
 ok('搜索/过滤重置页码', (src.match(/state\.page = 1;/g) || []).length >= 3);
 ok('服务端返回 total/hasMore', src.includes('hasMore: offset + messages.length < total') && src.includes('total,'));
 ok('分页样式存在', src.includes('.pager {') && src.includes('.pager-nav button:disabled'));
-ok('版本号 3.6.0', src.includes("const VERSION = '3.6.0';"));
+const VERSION = (src.match(/const VERSION\s*=\s*'([^']+)'/) || [])[1] || '';
+ok('版本号与源码一致', !!VERSION && html.includes(VERSION), VERSION);
+// v3.6.1 回归：短路必须匹配 limit，切换每页条数必须清 version 强制拉取
+ok('服务端短路匹配 limit=50', src.includes('offset === 0 && limit === 50 && clientVersion'));
+ok('切换每页条数清 version', src.includes("state.version = '';") && src.includes('render();'));
+// v3.6.1 回归：左右等高布局
+ok('两列 stretch 等高', src.includes('align-items: stretch') && src.includes('display: flex; flex-direction: column; gap: 18px'));
+ok('末卡 flex 填充', /\.panel-side > \.section:last-child, \.panel-main > \.section:last-child \{ flex: 1 1 auto; \}/.test(src));
 
 console.log('\nresult: pass=' + pass + ' fail=' + fail);
 if (fail) process.exit(1);

@@ -187,10 +187,16 @@ const UI_CSS = `
 
   /* ---------- v3.4 方片卡片：每个模块独立成卡，带柔和阴影 ---------- */
   .panel { background: transparent; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
-  .panel-cols { display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); gap: 18px; align-items: start; }
-  .panel-side, .panel-main { display: grid; gap: 18px; align-content: start; min-width: 0; }
+  .panel-cols { display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); gap: 18px; align-items: stretch; }
+  /* v3.6.1：两列等高且底部严格齐平。每列用 flex 纵向排列，最后一张卡片 flex:1 吃掉剩余高度，
+     无论左列还是右列更高，都不会出现单边空白。 */
+  .panel-side, .panel-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .panel-side > .section:last-child, .panel-main > .section:last-child { flex: 1 1 auto; }
+  .panel-side > .section, .panel-main > .section { flex-shrink: 0; }
+  .panel-side > .section:last-child, .panel-main > .section:last-child { flex-shrink: 1; }
   @media (max-width: 980px) {
-    .panel-cols { grid-template-columns: 1fr; }
+    .panel-cols { grid-template-columns: 1fr; align-items: start; }
+    .panel-side > .section:last-child, .panel-main > .section:last-child { flex: 0 0 auto; }
   }
 
   .section {
@@ -687,6 +693,9 @@ const UI_CSS = `
     border:var(--line); border-radius:999px; padding:5px 10px; background:transparent;
   }
   .tips-foot a:hover { color:var(--primary); border-color:var(--primary); }
+  /* v3.6.1：贴士卡片作为右列等高填充卡，拉伸时内容均匀铺开、页脚沉底，避免大片空白 */
+  #sec-tips { display:flex; flex-direction:column; }
+  #sec-tips .tips-list { flex:1 1 auto; align-content:space-evenly; }
 
   /* ---------- v2.0：渠道配置卡片 ---------- */
   .channel-card { border:var(--line); border-radius:10px; padding:11px; background:var(--bg); margin-bottom:9px; }
@@ -1448,49 +1457,6 @@ const UI_HTML = `<!DOCTYPE html>
           <div class="hint" id="rotateHint"></div>
         </section>
 
-        <section class="section" id="sec-send">
-          <div class="tool-head">
-            <h2 data-i18n="sec.send">发送测试通知</h2>
-            <span class="tool-badge" id="wecomBadge">企微 —</span>
-            <span class="tool-badge" id="sendChannelsBadge">渠道 —</span>
-          </div>
-          <p class="tool-note" data-i18n="note.send">先填标题或内容，点「发送通知」验证链路；密钥可留空以使用浏览器保存值。</p>
-          <label for="fTitle">标题</label>
-          <input id="fTitle" placeholder="例如：构建完成" autocomplete="off" />
-          <label for="fContent">内容</label>
-          <textarea id="fContent" placeholder="支持 {date} 等变量模板，留空亦可发送"></textarea>
-          <label for="fSendToken">发送密钥（SEND_TOKEN 或轮换密钥）</label>
-          <input id="fSendToken" type="password" placeholder="留空则使用已保存的密钥" autocomplete="off" />
-          <div class="hint" id="sendHint"></div>
-          <div class="row">
-            <button class="primary" id="btnSend">发送通知</button>
-            <button class="ghost" id="btnCopyCurl">复制 curl</button>
-            <button class="ghost" id="btnTestWecom" data-i18n="btn.testWecom">测试企微</button>
-            <button class="ghost" id="btnTestDingtalk" data-i18n="btn.testDingtalk">测试钉钉</button>
-            <button class="ghost" id="btnTestFeishu" data-i18n="btn.testFeishu">测试飞书</button>
-          </div>
-          <div class="inline-status" id="sendFeedback" role="status"></div>
-          <div class="hint" id="wecomHint"></div>
-          <div class="hint box" id="curlBox" style="display:none"></div>
-        </section>
-
-        <section class="section" id="sec-tips">
-          <div class="tool-head">
-            <h2 data-i18n="tips.title">使用小贴士</h2>
-            <span class="tool-badge" data-i18n="tips.badge">快速上手</span>
-          </div>
-          <div class="tips-list">
-            <div class="tips-item"><span class="tips-ico">1</span><span class="tips-txt" data-i18n="tips.1">软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，不要填进任何客户端或软件。</span></div>
-            <div class="tips-item"><span class="tips-ico">2</span><span class="tips-txt" data-i18n="tips.2">密钥泄露后在「密钥与轮换」一键生成新密钥，旧密钥立即作废，无需改动其它配置。</span></div>
-            <div class="tips-item"><span class="tips-ico">3</span><span class="tips-txt" data-i18n="tips.3">企业微信 / 钉钉 / 飞书可同时启用；消息默认存入通知中心，静默时段只暂停外部推送。</span></div>
-            <div class="tips-item"><span class="tips-ico">4</span><span class="tips-txt" data-i18n="tips.4">把「通知中心」地址收藏到手机桌面，或复制上方 curl 接入现有脚本，几秒即可完成迁移。</span></div>
-          </div>
-          <div class="tips-foot">
-            <a href="/docs" data-i18n="nav.docs">API 文档</a>
-            <a href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <span data-i18n="tips.selfhost">单文件 · 自托管</span>
-          </div>
-        </section>
       </div>
 
       <div class="panel-main">
@@ -1571,6 +1537,51 @@ const UI_HTML = `<!DOCTYPE html>
             </div>
           </div>
         </section>
+
+        <section class="section" id="sec-send">
+          <div class="tool-head">
+            <h2 data-i18n="sec.send">发送测试通知</h2>
+            <span class="tool-badge" id="wecomBadge">企微 —</span>
+            <span class="tool-badge" id="sendChannelsBadge">渠道 —</span>
+          </div>
+          <p class="tool-note" data-i18n="note.send">先填标题或内容，点「发送通知」验证链路；密钥可留空以使用浏览器保存值。</p>
+          <label for="fTitle">标题</label>
+          <input id="fTitle" placeholder="例如：构建完成" autocomplete="off" />
+          <label for="fContent">内容</label>
+          <textarea id="fContent" placeholder="支持 {date} 等变量模板，留空亦可发送"></textarea>
+          <label for="fSendToken">发送密钥（SEND_TOKEN 或轮换密钥）</label>
+          <input id="fSendToken" type="password" placeholder="留空则使用已保存的密钥" autocomplete="off" />
+          <div class="hint" id="sendHint"></div>
+          <div class="row">
+            <button class="primary" id="btnSend">发送通知</button>
+            <button class="ghost" id="btnCopyCurl">复制 curl</button>
+            <button class="ghost" id="btnTestWecom" data-i18n="btn.testWecom">测试企微</button>
+            <button class="ghost" id="btnTestDingtalk" data-i18n="btn.testDingtalk">测试钉钉</button>
+            <button class="ghost" id="btnTestFeishu" data-i18n="btn.testFeishu">测试飞书</button>
+          </div>
+          <div class="inline-status" id="sendFeedback" role="status"></div>
+          <div class="hint" id="wecomHint"></div>
+          <div class="hint box" id="curlBox" style="display:none"></div>
+        </section>
+
+        <section class="section" id="sec-tips">
+          <div class="tool-head">
+            <h2 data-i18n="tips.title">使用小贴士</h2>
+            <span class="tool-badge" data-i18n="tips.badge">快速上手</span>
+          </div>
+          <div class="tips-list">
+            <div class="tips-item"><span class="tips-ico">1</span><span class="tips-txt" data-i18n="tips.1">软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，不要填进任何客户端或软件。</span></div>
+            <div class="tips-item"><span class="tips-ico">2</span><span class="tips-txt" data-i18n="tips.2">密钥泄露后在「密钥与轮换」一键生成新密钥，旧密钥立即作废，无需改动其它配置。</span></div>
+            <div class="tips-item"><span class="tips-ico">3</span><span class="tips-txt" data-i18n="tips.3">企业微信 / 钉钉 / 飞书可同时启用；消息默认存入通知中心，静默时段只暂停外部推送。</span></div>
+            <div class="tips-item"><span class="tips-ico">4</span><span class="tips-txt" data-i18n="tips.4">把「通知中心」地址收藏到手机桌面，或复制上方 curl 接入现有脚本，几秒即可完成迁移。</span></div>
+          </div>
+          <div class="tips-foot">
+            <a href="/docs" data-i18n="nav.docs">API 文档</a>
+            <a href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <span data-i18n="tips.selfhost">单文件 · 自托管</span>
+          </div>
+        </section>
+
       </div>
     </div>
   </div>
@@ -2833,7 +2844,10 @@ const UI_HTML = `<!DOCTYPE html>
   if ($('pageSize')) $('pageSize').addEventListener('change', function () {
     state.pageSize = Number(this.value) || 0;
     state.page = 1;
+    // v3.6.1：切换每页条数必须清掉 version 强制拉取，否则服务端「无变化」短路会让列表看起来没反应。
+    state.version = '';
     loadMessages();
+    render();
   });
   if ($('pagePrev')) $('pagePrev').addEventListener('click', function () {
     if (state.page <= 1) return;
@@ -3412,7 +3426,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.6.0</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.6.1</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5874,7 +5888,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.6.0';
+const VERSION = '3.6.1';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
@@ -6214,7 +6228,8 @@ export default {
         // 增量 version 短路只在第一页生效，避免翻页时误判为"无变化"返回空数据。
         const limit = Math.max(1, Math.min(isFinite(rawLimit) ? rawLimit : 50, 200));
         const offset = Math.max(0, Math.floor(isFinite(rawOffset) ? rawOffset : 0));
-        if (offset === 0 && clientVersion && clientVersion === version) {
+        // v3.6.1：短路必须同时匹配 limit，否则从 10 条切到 20 条时会被误判为「无变化」而拿不到新页数据。
+        if (offset === 0 && limit === 50 && clientVersion && clientVersion === version) {
           return json({ ok: true, unchanged: true, version });
         }
         const total = await countMessages(env);
