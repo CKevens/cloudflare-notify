@@ -22,7 +22,8 @@ console.log('=== 源码静态检查 ===');
 ok('页脚模板存在', !!footer);
 ok('Power By P4x1s', footer.includes('Power By') && footer.includes('<span>P4x1s</span>'));
 ok('作者链接指向 GitHub 主页', footer.includes('href="https://github.com/P4x1s"'));
-ok('不再把 Cloudflare Notify 当作者署名', !footer.includes('<span>Cloudflare Notify</span>'));
+ok('项目仓库链接存在', footer.includes('href="https://github.com/P4x1s/cloudflare-notify"')
+  && footer.includes('<span>Cloudflare Notify</span>'));
 ok('商用授权入口存在', footer.includes('>商用授权</a>'));
 ok('个人搭建入口存在', footer.includes('>个人搭建</a>'));
 ok('两个入口均指向 COMMERCIAL_LICENSE.md',
@@ -36,8 +37,8 @@ ok('卡片水平居中', src.includes('display: flex; align-items: center; justi
 ok('作者与入口不换行', src.includes('.site-foot .foot-main { flex-wrap: nowrap; white-space: nowrap; }'));
 ok('卡片内各组也居中', src.includes('.site-foot .foot-group { display: inline-flex; align-items: center; justify-content: center;'));
 ok('移动断点改为纵向两行', src.includes('.site-foot .foot-card { flex-direction: column; align-items: center; gap: 6px;'));
-ok('小屏字号自适应', src.includes('font-size: clamp(9.5px, 2.9vw, 10.5px)'));
-ok('移动端入口收紧', src.includes('.site-foot .foot-pill { padding: 2px 7px; }'));
+ok('小屏字号自适应', src.includes('font-size: clamp(8.8px, 2.85vw, 10.5px)'));
+ok('移动端入口收紧', src.includes('.site-foot .foot-pill { padding: 2px 5px; }'));
 
 console.log('\n=== 服务端渲染与 DOM ===');
 const mod = await import('./worker.js');

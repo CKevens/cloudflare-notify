@@ -130,9 +130,10 @@ const FAVICON_LINK = '<link rel="icon" type="image/svg+xml" href="data:image/svg
     '</svg>'
   ) + '" />';
 
-// v3.7.2 站点页脚：与顶部快捷导航同款圆角卡片，横向胶囊排布，登录页与内页共用。
-// 包含 Power By P4x1s（作者 GitHub 主页 + 内联图标）、商用授权与个人搭建两个入口
-// （统一指向 COMMERCIAL_LICENSE.md），以及对 Cloudflare / GitHub 的感谢。
+// v3.7.3 站点页脚：与顶部快捷导航同款圆角卡片，横向胶囊排布，登录页与内页共用。
+// 包含 Power By P4x1s（作者 GitHub 主页 + 内联图标）、Cloudflare Notify 项目仓库
+// （同款 GitHub 图标 + 项目链接）、商用授权与个人搭建两个入口（统一指向
+// COMMERCIAL_LICENSE.md），以及对 Cloudflare / GitHub 的感谢。
 // 全部走 self 链接或内联 SVG，符合 CSP。
 const SITE_FOOTER_HTML = `
 <footer class="site-foot">
@@ -142,6 +143,11 @@ const SITE_FOOTER_HTML = `
       <a class="foot-brand" href="https://github.com/P4x1s" target="_blank" rel="noopener noreferrer" title="P4x1s 的 GitHub 主页">
         <svg class="foot-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
         <span>P4x1s</span>
+      </a>
+      <span class="foot-sep" aria-hidden="true">·</span>
+      <a class="foot-brand foot-project" href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer" title="Cloudflare Notify 项目仓库">
+        <svg class="foot-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
+        <span>Cloudflare Notify</span>
       </a>
       <a class="foot-pill" href="https://github.com/P4x1s/cloudflare-notify/blob/main/COMMERCIAL_LICENSE.md" target="_blank" rel="noopener noreferrer" title="商用授权说明">商用授权</a>
       <a class="foot-pill" href="https://github.com/P4x1s/cloudflare-notify/blob/main/COMMERCIAL_LICENSE.md" target="_blank" rel="noopener noreferrer" title="个人搭建服务说明">个人搭建</a>
@@ -154,7 +160,7 @@ const SITE_FOOTER_HTML = `
 </footer>`;
 
 const UI_CSS = `
-  /* ---------- v3.7.2 站点页脚：圆角卡片、整行居中，小屏固定两行，登录页与内页共用 ---------- */
+  /* ---------- v3.7.3 站点页脚：圆角卡片、整行居中，小屏固定两行，登录页与内页共用 ---------- */
   .site-foot {
     margin: 14px auto 0; padding: 0 20px calc(14px + env(safe-area-inset-bottom));
     width: 100%; max-width: 1220px; box-sizing: border-box;
@@ -169,6 +175,7 @@ const UI_CSS = `
   .site-foot .foot-group { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
   .site-foot .foot-main { flex-wrap: nowrap; white-space: nowrap; }
   .site-foot .foot-label { color: var(--muted); opacity:.85; white-space: nowrap; }
+  .site-foot .foot-sep { color: var(--border); opacity:.9; }
   .site-foot .foot-brand { display:inline-flex; align-items:center; gap:5px; font-weight:600; color:var(--text); text-decoration:none; }
   .site-foot .foot-gh { width:13px; height:13px; flex:none; fill:currentColor; vertical-align:-2px; }
   .site-foot .foot-pill {
@@ -181,10 +188,12 @@ const UI_CSS = `
   .site-foot .foot-thanks { color: var(--muted); white-space: nowrap; }
   .site-foot .foot-dot { width:7px; height:7px; flex:none; border-radius:50%; background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.13); }
   @media (max-width: 600px) {
-    .site-foot { padding: 0 12px calc(10px + env(safe-area-inset-bottom)); }
-    .site-foot .foot-card { flex-direction: column; align-items: center; gap: 6px; padding: 9px 10px; font-size: clamp(9.5px, 2.9vw, 10.5px); }
-    .site-foot .foot-main { gap: 4px 6px; }
-    .site-foot .foot-pill { padding: 2px 7px; }
+    .site-foot { padding: 0 8px calc(10px + env(safe-area-inset-bottom)); }
+    .site-foot .foot-card { flex-direction: column; align-items: center; gap: 6px; padding: 9px 8px; font-size: clamp(8.8px, 2.85vw, 10.5px); }
+    .site-foot .foot-main { gap: 3px 4px; }
+    .site-foot .foot-brand { gap: 3px; }
+    .site-foot .foot-gh { width: 11px; height: 11px; }
+    .site-foot .foot-pill { padding: 2px 5px; }
     .site-foot .foot-thanks { flex: 0 0 auto; justify-content: center; }
   }
   :root {
@@ -6222,7 +6231,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.7.2';
+const VERSION = '3.7.3';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

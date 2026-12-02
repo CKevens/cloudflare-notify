@@ -140,6 +140,7 @@ section('6. 页脚：Power By / 图标 / 授权 / 感谢 + 两页复用');
 ok('SITE_FOOTER_HTML 常量存在', src.includes('const SITE_FOOTER_HTML'));
 ok('页脚含 Power By', src.includes('Power By'));
 ok('页脚含作者 GitHub 链接', src.includes('href="https://github.com/P4x1s"'));
+ok('页脚含项目仓库链接', src.includes('href="https://github.com/P4x1s/cloudflare-notify"'));
 ok('页脚含 GitHub 图标 svg', src.includes('class="foot-gh"'));
 ok('页脚含授权链接', src.includes('blob/main/COMMERCIAL_LICENSE.md'));
 ok('页脚感谢 Cloudflare', src.includes('>Cloudflare</a>'));
@@ -156,13 +157,13 @@ ok('登录场景 min-height 归零', src.includes('.login-scene {\n    min-heigh
 ok('CSP 未放行外部图片（用内联 SVG）', src.includes("img-src 'self' data:"));
 
 section('7. 响应式与版本号');
-ok('版本号 3.7.2', src.includes("const VERSION = '3.7.2';"));
+ok('版本号 3.7.3', src.includes("const VERSION = '3.7.3';"));
 ok('页脚含 max-width 1220', src.includes('max-width: 1220px'));
 ok('页脚 flex-wrap 居中', src.includes('flex-wrap: wrap; gap: 8px 18px'));
 ok('页脚有移动断点', /@media \(max-width: 600px\)[\s\S]{0,600}\.site-foot/.test(src));
 ok('chip-group flex', src.includes('.chip-group { display:inline-flex'));
 ok('_worker.js 与 worker.js 一致', fs.readFileSync('_worker.js', 'utf8') === src);
-ok('package.json 版本 3.7.2', JSON.parse(fs.readFileSync('package.json', 'utf8')).version === '3.7.2');
+ok('package.json 版本 3.7.3', JSON.parse(fs.readFileSync('package.json', 'utf8')).version === '3.7.3');
 
 console.log('\n通过 ' + pass + ' / 失败 ' + fail);
 process.exit(fail ? 1 : 0);
