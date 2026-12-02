@@ -187,16 +187,22 @@ const UI_CSS = `
 
   /* ---------- v3.4 方片卡片：每个模块独立成卡，带柔和阴影 ---------- */
   .panel { background: transparent; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
-  .panel-cols { display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); gap: 18px; align-items: stretch; }
-  /* v3.6.1：两列等高且底部严格齐平。每列用 flex 纵向排列，最后一张卡片 flex:1 吃掉剩余高度，
-     无论左列还是右列更高，都不会出现单边空白。 */
-  .panel-side, .panel-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
-  .panel-side > .section:last-child, .panel-main > .section:last-child { flex: 1 1 auto; }
-  .panel-side > .section, .panel-main > .section { flex-shrink: 0; }
-  .panel-side > .section:last-child, .panel-main > .section:last-child { flex-shrink: 1; }
+  /* v3.6.2：两列严格等高，各自在列内滚动。卡片铺满视口高度，
+     任何一列都不会出现「卡片结束后大片空白」，多余通知下拉查看。 */
+  .panel-cols {
+    display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+    gap: 18px; align-items: stretch;
+    height: calc(100vh - 240px); min-height: 620px; max-height: 1200px;
+  }
+  .panel-side, .panel-main {
+    display: flex; flex-direction: column; gap: 18px;
+    min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    padding-right: 4px;
+  }
+  .panel-side > .section, .panel-main > .section { flex: 0 0 auto; }
   @media (max-width: 980px) {
-    .panel-cols { grid-template-columns: 1fr; align-items: start; }
-    .panel-side > .section:last-child, .panel-main > .section:last-child { flex: 0 0 auto; }
+    .panel-cols { grid-template-columns: 1fr; align-items: start; height: auto; min-height: 0; max-height: none; }
+    .panel-side, .panel-main { overflow-y: visible; padding-right: 0; }
   }
 
   .section {
@@ -468,9 +474,9 @@ const UI_CSS = `
   .pager-size, .pager-info, .pager-nav { display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted); }
   .pager select {
     font:inherit; font-size:11.5px; padding:4px 7px; border:var(--line); border-radius:7px;
-    background:var(--card); color:var(--text); cursor:pointer;
+    background:var(--card); color:var(--text); cursor:pointer; min-height:32px;
   }
-  .pager-nav button { font-size:11.5px; padding:4px 9px; min-height:28px; }
+  .pager-nav button { font-size:11.5px; padding:4px 9px; min-height:32px; }
   .pager-nav button:disabled { opacity:.4; cursor:not-allowed; }
   .pager-page { font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--muted-strong); white-space:nowrap; }
 
@@ -1457,6 +1463,51 @@ const UI_HTML = `<!DOCTYPE html>
           <div class="hint" id="rotateHint"></div>
         </section>
 
+
+        <section class="section" id="sec-send">
+          <div class="tool-head">
+            <h2 data-i18n="sec.send">发送测试通知</h2>
+            <span class="tool-badge" id="wecomBadge">企微 —</span>
+            <span class="tool-badge" id="sendChannelsBadge">渠道 —</span>
+          </div>
+          <p class="tool-note" data-i18n="note.send">先填标题或内容，点「发送通知」验证链路；密钥可留空以使用浏览器保存值。</p>
+          <label for="fTitle">标题</label>
+          <input id="fTitle" placeholder="例如：构建完成" autocomplete="off" />
+          <label for="fContent">内容</label>
+          <textarea id="fContent" placeholder="支持 {date} 等变量模板，留空亦可发送"></textarea>
+          <label for="fSendToken">发送密钥（SEND_TOKEN 或轮换密钥）</label>
+          <input id="fSendToken" type="password" placeholder="留空则使用已保存的密钥" autocomplete="off" />
+          <div class="hint" id="sendHint"></div>
+          <div class="row">
+            <button class="primary" id="btnSend">发送通知</button>
+            <button class="ghost" id="btnCopyCurl">复制 curl</button>
+            <button class="ghost" id="btnTestWecom" data-i18n="btn.testWecom">测试企微</button>
+            <button class="ghost" id="btnTestDingtalk" data-i18n="btn.testDingtalk">测试钉钉</button>
+            <button class="ghost" id="btnTestFeishu" data-i18n="btn.testFeishu">测试飞书</button>
+          </div>
+          <div class="inline-status" id="sendFeedback" role="status"></div>
+          <div class="hint" id="wecomHint"></div>
+          <div class="hint box" id="curlBox" style="display:none"></div>
+        </section>
+
+        <section class="section" id="sec-tips">
+          <div class="tool-head">
+            <h2 data-i18n="tips.title">使用小贴士</h2>
+            <span class="tool-badge" data-i18n="tips.badge">快速上手</span>
+          </div>
+          <div class="tips-list">
+            <div class="tips-item"><span class="tips-ico">1</span><span class="tips-txt" data-i18n="tips.1">软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，不要填进任何客户端或软件。</span></div>
+            <div class="tips-item"><span class="tips-ico">2</span><span class="tips-txt" data-i18n="tips.2">密钥泄露后在「密钥与轮换」一键生成新密钥，旧密钥立即作废，无需改动其它配置。</span></div>
+            <div class="tips-item"><span class="tips-ico">3</span><span class="tips-txt" data-i18n="tips.3">企业微信 / 钉钉 / 飞书可同时启用；消息默认存入通知中心，静默时段只暂停外部推送。</span></div>
+            <div class="tips-item"><span class="tips-ico">4</span><span class="tips-txt" data-i18n="tips.4">把「通知中心」地址收藏到手机桌面，或复制上方 curl 接入现有脚本，几秒即可完成迁移。</span></div>
+          </div>
+          <div class="tips-foot">
+            <a href="/docs" data-i18n="nav.docs">API 文档</a>
+            <a href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <span data-i18n="tips.selfhost">单文件 · 自托管</span>
+          </div>
+        </section>
+
       </div>
 
       <div class="panel-main">
@@ -1517,7 +1568,7 @@ const UI_HTML = `<!DOCTYPE html>
             <label class="pager-size">每页
               <select id="pageSize" aria-label="每页显示条数">
                 <option value="10">10 条</option>
-                <option value="20">20 条</option>
+                <option value="20" selected>20 条</option>
                 <option value="50">50 条</option>
                 <option value="0">全部</option>
               </select>
@@ -1535,50 +1586,6 @@ const UI_HTML = `<!DOCTYPE html>
               <div class="sk-line wide"></div><div class="sk-line" style="margin-top:12px;width:88%"></div>
               <div class="sk-line" style="margin-top:20px;width:64%"></div><div class="sk-line" style="margin-top:12px;width:80%"></div>
             </div>
-          </div>
-        </section>
-
-        <section class="section" id="sec-send">
-          <div class="tool-head">
-            <h2 data-i18n="sec.send">发送测试通知</h2>
-            <span class="tool-badge" id="wecomBadge">企微 —</span>
-            <span class="tool-badge" id="sendChannelsBadge">渠道 —</span>
-          </div>
-          <p class="tool-note" data-i18n="note.send">先填标题或内容，点「发送通知」验证链路；密钥可留空以使用浏览器保存值。</p>
-          <label for="fTitle">标题</label>
-          <input id="fTitle" placeholder="例如：构建完成" autocomplete="off" />
-          <label for="fContent">内容</label>
-          <textarea id="fContent" placeholder="支持 {date} 等变量模板，留空亦可发送"></textarea>
-          <label for="fSendToken">发送密钥（SEND_TOKEN 或轮换密钥）</label>
-          <input id="fSendToken" type="password" placeholder="留空则使用已保存的密钥" autocomplete="off" />
-          <div class="hint" id="sendHint"></div>
-          <div class="row">
-            <button class="primary" id="btnSend">发送通知</button>
-            <button class="ghost" id="btnCopyCurl">复制 curl</button>
-            <button class="ghost" id="btnTestWecom" data-i18n="btn.testWecom">测试企微</button>
-            <button class="ghost" id="btnTestDingtalk" data-i18n="btn.testDingtalk">测试钉钉</button>
-            <button class="ghost" id="btnTestFeishu" data-i18n="btn.testFeishu">测试飞书</button>
-          </div>
-          <div class="inline-status" id="sendFeedback" role="status"></div>
-          <div class="hint" id="wecomHint"></div>
-          <div class="hint box" id="curlBox" style="display:none"></div>
-        </section>
-
-        <section class="section" id="sec-tips">
-          <div class="tool-head">
-            <h2 data-i18n="tips.title">使用小贴士</h2>
-            <span class="tool-badge" data-i18n="tips.badge">快速上手</span>
-          </div>
-          <div class="tips-list">
-            <div class="tips-item"><span class="tips-ico">1</span><span class="tips-txt" data-i18n="tips.1">软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，不要填进任何客户端或软件。</span></div>
-            <div class="tips-item"><span class="tips-ico">2</span><span class="tips-txt" data-i18n="tips.2">密钥泄露后在「密钥与轮换」一键生成新密钥，旧密钥立即作废，无需改动其它配置。</span></div>
-            <div class="tips-item"><span class="tips-ico">3</span><span class="tips-txt" data-i18n="tips.3">企业微信 / 钉钉 / 飞书可同时启用；消息默认存入通知中心，静默时段只暂停外部推送。</span></div>
-            <div class="tips-item"><span class="tips-ico">4</span><span class="tips-txt" data-i18n="tips.4">把「通知中心」地址收藏到手机桌面，或复制上方 curl 接入现有脚本，几秒即可完成迁移。</span></div>
-          </div>
-          <div class="tips-foot">
-            <a href="/docs" data-i18n="nav.docs">API 文档</a>
-            <a href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <span data-i18n="tips.selfhost">单文件 · 自托管</span>
           </div>
         </section>
 
@@ -1640,8 +1647,8 @@ const UI_HTML = `<!DOCTYPE html>
     messages: [],
     expanded: {},
     allExpanded: false,
-    // v3.6 通知分页：默认每页 10 条，0 表示显示全部；total 为服务端总数
-    pageSize: 10,
+    // v3.6.2 通知分页：默认每页 20 条，0 表示显示全部；total 为服务端总数
+    pageSize: 20,
     page: 1,
     total: 0,
     version: '',
@@ -2150,7 +2157,7 @@ const UI_HTML = `<!DOCTYPE html>
     return html + '</div>';
   }
 
-  // v3.6：分页信息渲染。服务端 total 为真实总数；已加载不足时提示继续翻页加载。
+  // v3.6.2：分页信息渲染。无过滤时用服务端 total 作为真实总数，翻页按钮据此启用/禁用。
   function renderPager(filteredCount, totalPages, shown) {
     var info = $('pagerInfo');
     var now = $('pageNow');
@@ -2158,16 +2165,12 @@ const UI_HTML = `<!DOCTYPE html>
     var next = $('pageNext');
     var sizeSel = $('pageSize');
     if (sizeSel && Number(sizeSel.value) !== state.pageSize) sizeSel.value = String(state.pageSize);
-    var start = filteredCount ? (state.page - 1) * state.pageSize + 1 : 0;
-    var end = filteredCount ? Math.min(start + shown - 1, filteredCount) : 0;
-    if (info) {
-      var scope = state.total > state.messages.length
-        ? '（服务端共 ' + state.total + ' 条，已加载 ' + state.messages.length + ' 条）'
-        : '';
-      info.textContent = filteredCount
-        ? '显示 ' + start + '–' + end + ' 条 / 共 ' + filteredCount + ' 条' + scope
-        : '共 0 条' + scope;
-    }
+    // 搜索/来源过滤只作用于已加载的当前页，此时用本地条数；否则用服务端真实总数。
+    var filtering = !!(state.search || (state.sourceFilter && state.sourceFilter !== 'all'));
+    var total = filtering ? filteredCount : (state.total || filteredCount);
+    var start = total ? (state.page - 1) * state.pageSize + 1 : 0;
+    var end = total ? Math.min(start + shown - 1, total) : 0;
+    if (info) info.textContent = total ? ('显示 ' + start + '–' + end + ' 条 / 共 ' + total + ' 条') : '共 0 条';
     if (now) now.textContent = state.page + ' / ' + totalPages;
     if (prev) prev.disabled = state.page <= 1;
     if (next) next.disabled = state.page >= totalPages;
@@ -2176,13 +2179,14 @@ const UI_HTML = `<!DOCTYPE html>
   function render() {
     var box = $('list');
     var filtered = visibleMessages();
-    // v3.6：分页只影响展示，搜索/过滤/导出仍基于已加载的全量消息
-    var totalPages = state.pageSize > 0 ? Math.max(1, Math.ceil(filtered.length / state.pageSize)) : 1;
+    // v3.6.2：服务端已按 page/offset 返回当前页，这里不再做本地切片（曾导致第 2 页空白）。
+    // 总页数必须用服务端 total 计算；用当前页条数会永远得到 1 页，下一页按钮被禁用。
+    var filtering = !!(state.search || (state.sourceFilter && state.sourceFilter !== 'all'));
+    var pageCount = filtering ? filtered.length : (state.total || filtered.length);
+    var totalPages = state.pageSize > 0 ? Math.max(1, Math.ceil(pageCount / state.pageSize)) : 1;
     if (state.page > totalPages) state.page = totalPages;
     if (state.page < 1) state.page = 1;
-    var list = state.pageSize > 0
-      ? filtered.slice((state.page - 1) * state.pageSize, state.page * state.pageSize)
-      : filtered;
+    var list = filtered;
     renderPager(filtered.length, totalPages, list.length);
     $('count').textContent = filtered.length + (filtered.length === state.messages.length ? '' : ' / ' + state.messages.length) + ' 条';
     sourceChips();
@@ -3426,7 +3430,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.6.1</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.6.2</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5888,7 +5892,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.6.1';
+const VERSION = '3.6.2';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

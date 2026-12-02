@@ -58,7 +58,7 @@ ok('恢复 v2.7 双列面板', !!d.querySelector('.panel-cols .panel-side') && !
 ok('保留顶部快捷导航', !!d.querySelector('#quickNav .nav-status'));
 ok('快捷导航 9 个锚点', d.querySelectorAll('#quickNav a[data-nav]').length === 9, String(d.querySelectorAll('#quickNav a[data-nav]').length));
 ok('面板外层不再是整体大卡片', css.includes('.panel { background: transparent; border: 0; box-shadow: none'));
-ok('两列之间使用间距而非发丝线', css.includes('.panel-cols { display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); gap: 18px'));
+ok('两列之间使用间距而非发丝线', /\.panel-cols\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(320px, 380px\) minmax\(0, 1fr\);[^}]*gap: 18px/.test(css));
 
 // 2. 全部模块仍是独立卡片
 const sections = Array.from(d.querySelectorAll('.section'));

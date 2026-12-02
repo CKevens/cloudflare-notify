@@ -76,6 +76,22 @@ ok('全部模式返回 15 条', (pall.body.messages || []).length === 15, String
 const pbad = await call('/api/messages?limit=abc&offset=-5', H);
 ok('非法 limit/offset 被归一', pbad.status === 200 && pbad.body.offset === 0 && (pbad.body.messages || []).length === 15);
 
+// v3.6.2：默认每页 20 条的多页回归（补足到 45 条）
+for (let i = 16; i <= 45; i++) {
+  await call('/api/send', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ token: 'master-secret-123', title: '分页测试-' + i, content: '内容 ' + i }) }, '10.3.1.' + i);
+}
+const d1 = await call('/api/messages?limit=20&offset=0', H);
+const d2 = await call('/api/messages?limit=20&offset=20', H);
+const d3 = await call('/api/messages?limit=20&offset=40', H);
+ok('默认 20 条：第一页 20 条', d1.body.messages.length === 20, String(d1.body.messages.length));
+ok('默认 20 条：第二页 20 条', d2.body.messages.length === 20, String(d2.body.messages.length));
+ok('默认 20 条：第三页 5 条', d3.body.messages.length === 5, String(d3.body.messages.length));
+ok('默认 20 条：total=45', d1.body.total === 45, String(d1.body.total));
+ok('默认 20 条：前两页 hasMore=true', d1.body.hasMore === true && d2.body.hasMore === true);
+ok('默认 20 条：末页 hasMore=false', d3.body.hasMore === false);
+ok('默认 20 条：三页无重叠', new Set([...d1.body.messages, ...d2.body.messages, ...d3.body.messages].map(m => m.id)).size === 45);
+
 // ---------- 前端分页 UI ----------
 const home = await call('/', H); // 需带登录 Cookie，否则返回登录页，主界面 DOM 不存在
 const html = home.body;
@@ -83,8 +99,13 @@ const src = fs.readFileSync('worker.js', 'utf8');
 ok('分页控件 DOM 存在', html.includes('id="pager"') && html.includes('id="pageSize"') &&
   html.includes('id="pagePrev"') && html.includes('id="pageNext"') && html.includes('id="pageNow"'));
 ok('每页条数选项齐全', ['value="10"', 'value="20"', 'value="50"', 'value="0"'].every(v => html.includes(v)));
-ok('默认每页 10 条', src.includes('pageSize: 10') && src.includes('page: 1'));
-ok('render 按页切片', src.includes('filtered.slice((state.page - 1) * state.pageSize, state.page * state.pageSize)'));
+ok('默认每页 20 条', src.includes('pageSize: 20') && src.includes('page: 1'));
+ok('下拉默认选中 20 条', html.includes('<option value="20" selected>20 条</option>'));
+ok('render 不重复本地切片', src.includes('var list = filtered;') && !src.includes('filtered.slice((state.page - 1) * state.pageSize'));
+ok('总页数用服务端 total 计算', src.includes('var pageCount = filtering ? filtered.length : (state.total || filtered.length);') &&
+  src.includes('Math.ceil(pageCount / state.pageSize)'));
+ok('翻页按钮按总页数启用', src.includes('if (next) next.disabled = state.page >= totalPages;') &&
+  src.includes('if (prev) prev.disabled = state.page <= 1;'));
 ok('renderPager 函数存在', src.includes('function renderPager('));
 ok('loadMessages 带 offset', src.includes("&offset=' + offset"));
 ok('搜索/过滤重置页码', (src.match(/state\.page = 1;/g) || []).length >= 3);
@@ -95,9 +116,11 @@ ok('版本号与源码一致', !!VERSION && html.includes(VERSION), VERSION);
 // v3.6.1 回归：短路必须匹配 limit，切换每页条数必须清 version 强制拉取
 ok('服务端短路匹配 limit=50', src.includes('offset === 0 && limit === 50 && clientVersion'));
 ok('切换每页条数清 version', src.includes("state.version = '';") && src.includes('render();'));
-// v3.6.1 回归：左右等高布局
-ok('两列 stretch 等高', src.includes('align-items: stretch') && src.includes('display: flex; flex-direction: column; gap: 18px'));
-ok('末卡 flex 填充', /\.panel-side > \.section:last-child, \.panel-main > \.section:last-child \{ flex: 1 1 auto; \}/.test(src));
+// v3.6.2 回归：左右严格等高 + 各自列内滚动
+ok('两列 stretch 等高', src.includes('align-items: stretch') && src.includes('height: calc(100vh - 240px)'));
+ok('两列各自内部滚动', src.includes('min-height: 0; overflow-y: auto; overscroll-behavior: contain;'));
+ok('发送测试与使用贴士在左列', /id="sec-send"[\s\S]{0,4000}id="sec-tips"[\s\S]{0,2000}class="panel-main"/.test(html));
+ok('窄屏回退单列', src.includes('.panel-cols { grid-template-columns: 1fr; align-items: start; height: auto;'));
 
 console.log('\nresult: pass=' + pass + ' fail=' + fail);
 if (fail) process.exit(1);
