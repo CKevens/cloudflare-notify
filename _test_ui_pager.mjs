@@ -116,11 +116,13 @@ ok('版本号与源码一致', !!VERSION && html.includes(VERSION), VERSION);
 // v3.6.1 回归：短路必须匹配 limit，切换每页条数必须清 version 强制拉取
 ok('服务端短路匹配 limit=50', src.includes('offset === 0 && limit === 50 && clientVersion'));
 ok('切换每页条数清 version', src.includes("state.version = '';") && src.includes('render();'));
-// v3.6.2 回归：左右严格等高 + 各自列内滚动
-ok('两列 stretch 等高', src.includes('align-items: stretch') && src.includes('height: calc(100vh - 240px)'));
-ok('两列各自内部滚动', src.includes('min-height: 0; overflow-y: auto; overscroll-behavior: contain;'));
+// v3.6.3 回归：页面自然滚动、两列等高、无内部滚动条、末卡填充、消息均匀铺开
+ok('两列 grid 等高', src.includes('align-items: stretch') && !src.includes('height: calc(100vh - 240px)'));
+ok('去除两列内部滚动条', !/\.panel-side, \.panel-main \{[\s\S]{0,160}overflow-y: auto/.test(src));
+ok('末卡 flex 填充两列齐平', src.includes('.panel-side > .section:last-child, .panel-main > .section:last-child { flex: 1 1 auto; }'));
+ok('消息在卡片内均匀铺满', src.includes('#list { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; }'));
 ok('发送测试与使用贴士在左列', /id="sec-send"[\s\S]{0,4000}id="sec-tips"[\s\S]{0,2000}class="panel-main"/.test(html));
-ok('窄屏回退单列', src.includes('.panel-cols { grid-template-columns: 1fr; align-items: start; height: auto;'));
+ok('窄屏回退单列', src.includes('.panel-cols { grid-template-columns: 1fr; align-items: start; }'));
 
 console.log('\nresult: pass=' + pass + ' fail=' + fail);
 if (fail) process.exit(1);

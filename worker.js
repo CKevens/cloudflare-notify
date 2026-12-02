@@ -187,22 +187,26 @@ const UI_CSS = `
 
   /* ---------- v3.4 方片卡片：每个模块独立成卡，带柔和阴影 ---------- */
   .panel { background: transparent; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
-  /* v3.6.2：两列严格等高，各自在列内滚动。卡片铺满视口高度，
-     任何一列都不会出现「卡片结束后大片空白」，多余通知下拉查看。 */
+  /* v3.6.3：页面自然滚动，取消两列内部滚动条。两列由内容决定等高（grid stretch），
+     较短列的末卡 flex 拉伸填满；通知消息在卡片内均匀铺开，多余通知靠翻页查看。 */
   .panel-cols {
     display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
     gap: 18px; align-items: stretch;
-    height: calc(100vh - 240px); min-height: 620px; max-height: 1200px;
   }
   .panel-side, .panel-main {
     display: flex; flex-direction: column; gap: 18px;
-    min-width: 0; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
-    padding-right: 4px;
+    min-width: 0;
   }
   .panel-side > .section, .panel-main > .section { flex: 0 0 auto; }
+  /* 末卡拉伸：谁短谁补，两列底部严格齐平，不出现单边空白 */
+  .panel-side > .section:last-child, .panel-main > .section:last-child { flex: 1 1 auto; }
+  /* 通知卡片铺满列高；消息列表用 flex 均匀分布填满卡片，不留大片空白、无内部滚动条 */
+  #sec-list { display: flex; flex-direction: column; min-height: 0; }
+  #list { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-evenly; }
   @media (max-width: 980px) {
-    .panel-cols { grid-template-columns: 1fr; align-items: start; height: auto; min-height: 0; max-height: none; }
-    .panel-side, .panel-main { overflow-y: visible; padding-right: 0; }
+    .panel-cols { grid-template-columns: 1fr; align-items: start; }
+    .panel-side > .section:last-child, .panel-main > .section:last-child { flex: 0 0 auto; }
+    #list { display: block; }
   }
 
   .section {
@@ -3430,7 +3434,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.6.2</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.6.3</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5892,7 +5896,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.6.2';
+const VERSION = '3.6.3';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
