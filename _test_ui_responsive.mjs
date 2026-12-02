@@ -1,4 +1,5 @@
 // v3.5.0 响应式专项测试：断点、弹性规则、触控/键盘、安全区与溢出防护。
+import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 const mod = await import('./worker.js');
@@ -55,7 +56,8 @@ ok('横屏压缩纵向间距', css.includes('.section { padding:14px 16px; }'));
 ok('微屏收紧间距', css.includes('.section { padding:16px 12px; }'));
 
 // 6. 版本与兼容
-ok('版本号 3.5.0', html.includes('3.5.0'));
+const VERSION = (fs.readFileSync('worker.js', 'utf8').match(/const VERSION\s*=\s*'([^']+)'/) || [])[1] || '';
+ok('版本号与源码一致', !!VERSION && html.includes(VERSION), VERSION);
 ok('保留 v2.7 双列骨架', css.includes('.panel-cols { display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); gap: 18px'));
 ok('保留方片卡片阴影', css.includes('border-radius: 16px; box-shadow: var(--card-shadow)'));
 

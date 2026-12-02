@@ -38,7 +38,7 @@ Cloudflare Notify 是一个部署在 Cloudflare Workers 上的通知收集中转
 
 ![全部功能卡片总览](docs/screenshot-cards-full.png)
 
-> 图 2：全部功能卡片总览。左侧为配置类模块，右侧为统计看板与最近通知；卡片之间留白清晰，窄屏自动改为单列。
+> 图 2：全部功能卡片总览。左侧为配置类模块，右侧为统计看板与最近通知；两列卡片顶部对齐，通知列表按页展示，可切换每页条数并翻页查看，窄屏自动改为单列。
 
 ![多设备自适应](docs/screenshot-responsive.png)
 

@@ -454,6 +454,20 @@ const UI_CSS = `
   .msg .m-meta { margin-top: 8px; font-size: 11px; color: var(--muted); }
   .toggle-all { font-size: 12px; padding: 5px 10px; }
 
+  /* ---------- v3.6：通知分页控件 ---------- */
+  .pager {
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+    margin:0 0 12px; padding:9px 11px; border:var(--line); border-radius:10px; background:var(--bg);
+  }
+  .pager-size, .pager-info, .pager-nav { display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted); }
+  .pager select {
+    font:inherit; font-size:11.5px; padding:4px 7px; border:var(--line); border-radius:7px;
+    background:var(--card); color:var(--text); cursor:pointer;
+  }
+  .pager-nav button { font-size:11.5px; padding:4px 9px; min-height:28px; }
+  .pager-nav button:disabled { opacity:.4; cursor:not-allowed; }
+  .pager-page { font-variant-numeric:tabular-nums; font-size:11.5px; color:var(--muted-strong); white-space:nowrap; }
+
   .empty { text-align: center; padding: 44px 12px; color: var(--muted); }
   .empty .icon { font-size: 34px; opacity: .5; }
   .empty p { margin: 8px 0 0; font-size: 13px; }
@@ -1532,6 +1546,23 @@ const UI_HTML = `<!DOCTYPE html>
             <div class="search-box"><input id="fSearch" type="search" data-i18n-ph="label.search" placeholder="搜索标题、内容或来源…" autocomplete="off" /></div>
           </div>
           <div class="chips" id="sourceChips"></div>
+          <!-- v3.6 通知分页：每页条数 + 上一页/下一页 + 页码；"全部"一次最多 200 条 -->
+          <div class="pager" id="pager">
+            <label class="pager-size">每页
+              <select id="pageSize" aria-label="每页显示条数">
+                <option value="10">10 条</option>
+                <option value="20">20 条</option>
+                <option value="50">50 条</option>
+                <option value="0">全部</option>
+              </select>
+            </label>
+            <span class="pager-info" id="pagerInfo">—</span>
+            <span class="pager-nav">
+              <button type="button" class="ghost" id="pagePrev" aria-label="上一页">上一页</button>
+              <span class="pager-page" id="pageNow">1 / 1</span>
+              <button type="button" class="ghost" id="pageNext" aria-label="下一页">下一页</button>
+            </span>
+          </div>
           <div class="hint" style="margin:0 0 12px" data-i18n="note.list">折叠时显示标题与内容摘要，点击标题行展开全文；支持按来源过滤与按时间分组。</div>
           <div id="list">
             <div class="sk" aria-busy="true" aria-label="通知加载中" style="padding:14px 16px">
@@ -1598,6 +1629,10 @@ const UI_HTML = `<!DOCTYPE html>
     messages: [],
     expanded: {},
     allExpanded: false,
+    // v3.6 通知分页：默认每页 10 条，0 表示显示全部；total 为服务端总数
+    pageSize: 10,
+    page: 1,
+    total: 0,
     version: '',
     timer: null,
     idlePolls: 0,
@@ -2104,10 +2139,41 @@ const UI_HTML = `<!DOCTYPE html>
     return html + '</div>';
   }
 
+  // v3.6：分页信息渲染。服务端 total 为真实总数；已加载不足时提示继续翻页加载。
+  function renderPager(filteredCount, totalPages, shown) {
+    var info = $('pagerInfo');
+    var now = $('pageNow');
+    var prev = $('pagePrev');
+    var next = $('pageNext');
+    var sizeSel = $('pageSize');
+    if (sizeSel && Number(sizeSel.value) !== state.pageSize) sizeSel.value = String(state.pageSize);
+    var start = filteredCount ? (state.page - 1) * state.pageSize + 1 : 0;
+    var end = filteredCount ? Math.min(start + shown - 1, filteredCount) : 0;
+    if (info) {
+      var scope = state.total > state.messages.length
+        ? '（服务端共 ' + state.total + ' 条，已加载 ' + state.messages.length + ' 条）'
+        : '';
+      info.textContent = filteredCount
+        ? '显示 ' + start + '–' + end + ' 条 / 共 ' + filteredCount + ' 条' + scope
+        : '共 0 条' + scope;
+    }
+    if (now) now.textContent = state.page + ' / ' + totalPages;
+    if (prev) prev.disabled = state.page <= 1;
+    if (next) next.disabled = state.page >= totalPages;
+  }
+
   function render() {
     var box = $('list');
-    var list = visibleMessages();
-    $('count').textContent = list.length + (list.length === state.messages.length ? '' : ' / ' + state.messages.length) + ' 条';
+    var filtered = visibleMessages();
+    // v3.6：分页只影响展示，搜索/过滤/导出仍基于已加载的全量消息
+    var totalPages = state.pageSize > 0 ? Math.max(1, Math.ceil(filtered.length / state.pageSize)) : 1;
+    if (state.page > totalPages) state.page = totalPages;
+    if (state.page < 1) state.page = 1;
+    var list = state.pageSize > 0
+      ? filtered.slice((state.page - 1) * state.pageSize, state.page * state.pageSize)
+      : filtered;
+    renderPager(filtered.length, totalPages, list.length);
+    $('count').textContent = filtered.length + (filtered.length === state.messages.length ? '' : ' / ' + state.messages.length) + ' 条';
     sourceChips();
 
     if (!list.length) {
@@ -2173,10 +2239,14 @@ const UI_HTML = `<!DOCTYPE html>
   }
 
   function loadMessages() {
-    var url = '/api/messages?limit=50' +
-      (state.version ? '&version=' + encodeURIComponent(state.version) : '');
+    // v3.6：每页请求对应 offset，首屏带 version 做增量短路；"全部"取上限 200 条。
+    var size = state.pageSize > 0 ? state.pageSize : 200;
+    var offset = state.pageSize > 0 ? (state.page - 1) * size : 0;
+    var url = '/api/messages?limit=' + size + '&offset=' + offset +
+      (offset === 0 && state.version ? '&version=' + encodeURIComponent(state.version) : '');
     return api(url).then(function (data) {
       state.version = data.version || state.version;
+      if (typeof data.total === 'number') state.total = data.total;
       if (!data.unchanged) {
         state.messages = data.messages || [];
         if (data.deliveries) state.deliveries = data.deliveries;
@@ -2238,6 +2308,7 @@ const UI_HTML = `<!DOCTYPE html>
   }
 
   function exportMessages(format) {
+    // v3.6：导出基于当前搜索/过滤后的可见数据（分页只影响展示，不影响过滤集合）
     var list = visibleMessages();
     var NL = String.fromCharCode(10);
     var stamp = new Date().toISOString().slice(0, 10);
@@ -2747,13 +2818,31 @@ const UI_HTML = `<!DOCTYPE html>
 
   $('fSearch').addEventListener('input', function () {
     state.search = this.value;
+    state.page = 1;
     render();
   });
   $('sourceChips').addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('.chip');
     if (!b) return;
     state.sourceFilter = b.getAttribute('data-source') || 'all';
+    state.page = 1;
     render();
+  });
+
+  // v3.6：分页交互。切换每页条数/翻页都重新按页拉取服务端数据。
+  if ($('pageSize')) $('pageSize').addEventListener('change', function () {
+    state.pageSize = Number(this.value) || 0;
+    state.page = 1;
+    loadMessages();
+  });
+  if ($('pagePrev')) $('pagePrev').addEventListener('click', function () {
+    if (state.page <= 1) return;
+    state.page--;
+    loadMessages();
+  });
+  if ($('pageNext')) $('pageNext').addEventListener('click', function () {
+    state.page++;
+    loadMessages();
   });
 
   $('list').addEventListener('click', function (e) {
@@ -3323,7 +3412,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.5.0</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.6.0</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -4651,11 +4740,14 @@ async function deleteMessage(env, id) {
   return true;
 }
 
-async function listMessages(env, limit = 50) {
+async function listMessages(env, limit = 50, offset = 0) {
   const safeLimit = Math.max(1, Math.min(Number(limit) || 50, 200));
-  const result = await env.NOTIFICATIONS.list({ prefix: PREFIX, limit: safeLimit });
+  const safeOffset = Math.max(0, Math.min(Number(offset) || 0, 1000));
+  // v3.6：支持 offset 翻页。KV list 单次上限 1000，offset+limit 远低于该值。
+  const result = await env.NOTIFICATIONS.list({ prefix: PREFIX, limit: safeLimit + safeOffset });
+  const keys = (result.keys || []).slice(safeOffset, safeOffset + safeLimit);
   const messages = await Promise.all(
-    result.keys.map(async (key) => {
+    keys.map(async (key) => {
       try {
         const raw = await env.NOTIFICATIONS.get(key.name);
         return raw ? JSON.parse(raw) : null;
@@ -5782,7 +5874,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.5.0';
+const VERSION = '3.6.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
@@ -6116,10 +6208,17 @@ export default {
         }
         const version = await getVersion(env);
         const clientVersion = url.searchParams.get('version');
-        if (clientVersion && clientVersion === version) {
+        const rawLimit = Number(url.searchParams.get('limit') || 50);
+        const rawOffset = Number(url.searchParams.get('offset') || 0);
+        // v3.6：limit 上限 200（与 listMessages 一致），offset 仅在显式翻页时生效；
+        // 增量 version 短路只在第一页生效，避免翻页时误判为"无变化"返回空数据。
+        const limit = Math.max(1, Math.min(isFinite(rawLimit) ? rawLimit : 50, 200));
+        const offset = Math.max(0, Math.floor(isFinite(rawOffset) ? rawOffset : 0));
+        if (offset === 0 && clientVersion && clientVersion === version) {
           return json({ ok: true, unchanged: true, version });
         }
-        const messages = (await listMessages(env, url.searchParams.get('limit') || 50)).map(decorateMessage);
+        const total = await countMessages(env);
+        const messages = (await listMessages(env, limit, offset)).map(decorateMessage);
         // 投递明细按消息 ID 归组，供面板展示每个渠道的送达状态（C6）
         const deliveries = {};
         try {
@@ -6141,6 +6240,10 @@ export default {
           unchanged: false,
           version,
           count: messages.length,
+          total,
+          limit,
+          offset,
+          hasMore: offset + messages.length < total,
           messages,
           deliveries,
         });

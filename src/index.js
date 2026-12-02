@@ -46,7 +46,7 @@ import {
   decorateMessage,
 } from './messages.js';
 
-const VERSION = '3.5.0';
+const VERSION = '3.6.0';
 
 // 登录失败限速：按 IP 计数（单 isolate 内尽力而为，生产环境建议再加 WAF 规则）
 const loginAttempts = new Map();
@@ -193,15 +193,24 @@ export default {
         // 增量检查：客户端版本号一致时只返回标记，不读取全量列表，显著节省 KV 读取额度
         const version = await getVersion(env);
         const clientVersion = url.searchParams.get('version');
-        if (clientVersion && clientVersion === version) {
+        const rawLimit = Number(url.searchParams.get('limit') || 50);
+        const rawOffset = Number(url.searchParams.get('offset') || 0);
+        const limit = Math.max(1, Math.min(isFinite(rawLimit) ? rawLimit : 50, 200));
+        const offset = Math.max(0, Math.floor(isFinite(rawOffset) ? rawOffset : 0));
+        if (offset === 0 && clientVersion && clientVersion === version) {
           return json({ ok: true, unchanged: true, version });
         }
-        const messages = (await listMessages(env, url.searchParams.get('limit') || 50)).map(decorateMessage);
+        const total = await countMessages(env);
+        const messages = (await listMessages(env, limit, offset)).map(decorateMessage);
         return json({
           ok: true,
           unchanged: false,
           version,
           count: messages.length,
+          total,
+          limit,
+          offset,
+          hasMore: offset + messages.length < total,
           messages,
         });
       }

@@ -136,13 +136,15 @@ export async function saveMessage(env, input) {
 }
 
 /** 读取最近 limit 条通知（最新在前） */
-export async function listMessages(env, limit = 50) {
+export async function listMessages(env, limit = 50, offset = 0) {
   const safeLimit = Math.max(1, Math.min(Number(limit) || 50, 200));
-  const result = await env.NOTIFICATIONS.list({ prefix: PREFIX, limit: safeLimit });
+  const safeOffset = Math.max(0, Math.min(Number(offset) || 0, 1000));
+  const result = await env.NOTIFICATIONS.list({ prefix: PREFIX, limit: safeLimit + safeOffset });
+  const keys = (result.keys || []).slice(safeOffset, safeOffset + safeLimit);
 
   // KV list 只返回 key 和 metadata，正文需要逐个 get
   const messages = await Promise.all(
-    result.keys.map(async (key) => {
+    keys.map(async (key) => {
       try {
         const raw = await env.NOTIFICATIONS.get(key.name);
         return raw ? JSON.parse(raw) : null;
