@@ -886,6 +886,127 @@ const UI_CSS = `
   .remember-master input { width:auto; margin:0; accent-color:var(--primary); }
   #masterSaveHint { min-height:16px; }
   #forgetMasterRow { margin-top:6px; }
+
+  /* ============================================================
+     v3.5 全设备响应式适配
+     断点：1600 / 1180 / 980 / 760 / 600 / 380 / 横屏矮屏
+     兼顾鼠标、键盘与触控；优先保证无横向溢出、无重叠、功能可用。
+     ============================================================ */
+  :root { --space-page: clamp(14px, 2.2vw, 28px); }
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+  img, svg, video, canvas { max-width: 100%; }
+  img { height: auto; }
+  /* 弹性栅格：所有可能承载长文本的容器都允许收缩 */
+  .wrap { width:100%; max-width: min(1440px, 100%); }
+  .tool-head, .msg-row, .channel-top, .reach-card .reach-top, .member-row, .list-head { min-width: 0; }
+  .tool-head h2, .channel-name, .intg-name, .tips-item .tips-txt { min-width: 0; overflow-wrap: anywhere; }
+  /* 表格与代码块在容器内滚动，不把页面撑宽 */
+  .doc-table { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .doc-table table { width:100%; min-width: 520px; }
+  .intg-code, .m-body.rich pre { -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  /* 统一键盘焦点可见性 */
+  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible,
+  select:focus-visible, [tabindex]:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+  /* 通用最小点击高度与最小可读字号（桌面同样受益） */
+  .intg-copy, .code-copy, .channel-card .ghost, .chip, .msg-actions button, .toggle-all,
+  .login-input-wrap .eye { min-height:32px; }
+  .channel-enabled, #fQuietEnabled, #chkRememberMaster { width:16px; height:16px; }
+  .tool-badge, .channel-card .channel-state, .reach-card .reach-tag, .msg .m-source { font-size:11px; }
+
+  /* 触控设备：放大点击目标与字号，去掉依赖悬停的提示 */
+  @media (pointer: coarse) {
+    .quick-nav a, .chip, .intg-tab, .reach-type-btn, .msg-actions button,
+    .toggle-all, .code-copy, .intg-copy, .tips-foot a, .tips-foot span,
+    .auth-back, .code-more { min-height:36px; display:inline-flex; align-items:center; justify-content:center; }
+    .login-input-wrap .eye { min-height:40px; display:inline-flex; align-items:center; justify-content:center; }
+    .switch, .remember-master, .channel-enabled { min-height:32px; }
+    input[type="checkbox"], input[type="radio"] { width:20px; height:20px; accent-color:var(--primary); }
+    .tool-badge, .channel-card .channel-state, .reach-card .reach-tag, .msg .m-source { font-size:12px; }
+    .m-hint { opacity:.7; }
+  }
+  @media (hover: none) { .m-hint { opacity:.6; } }
+
+  /* 超宽屏：解除 1200px 限宽，放大关键内容 */
+  @media (min-width: 1600px) {
+    .wrap { max-width:1440px; }
+    .section { padding:24px 28px 26px; }
+    .tool-head h2 { font-size:16px; }
+    .tool-note, .hint, .tips-item .tips-txt { font-size:13px; }
+    .stat-card .v { font-size:26px; }
+  }
+  /* 笔记本 / 小桌面：收窄左列，保住右侧内容宽度 */
+  @media (max-width: 1180px) {
+    .wrap { padding-left:18px; padding-right:18px; }
+    .panel-cols { grid-template-columns:minmax(300px,340px) minmax(0,1fr); gap:14px; }
+    .section { padding:18px 20px; }
+    .stats-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+  }
+  /* 平板：两列改单列，统计与服务状态自适应铺满 */
+  @media (max-width: 980px) {
+    .panel-cols { grid-template-columns:1fr; }
+    .stats-grid { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
+    .stat-card { padding:12px; }
+    .health-grid { grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); }
+  }
+  /* 小平板 / 大手机：长标题换行，头部与详情留白收紧 */
+  @media (max-width: 760px) {
+    .wrap { padding:14px 12px 72px; }
+    .intg-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .reach-type-grid { grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); }
+    .tool-head { flex-wrap:wrap; }
+    .tool-head .tool-badge { margin-left:auto; }
+    .msg-row { flex-wrap:wrap; }
+    .msg .m-source { max-width:90px; }
+    .member-row { flex-wrap:wrap; }
+    .health-inner, .diag-inner { padding-left:14px; padding-right:14px; }
+    .login-scene { padding:16px; }
+    .login-card { padding:32px 24px 24px; }
+  }
+  /* 手机：长文本换行，操作条与提示避让底部导航 */
+  @media (max-width: 600px) {
+    :root { --space-page:12px; }
+    .wrap { padding:12px 12px calc(78px + env(safe-area-inset-bottom)); }
+    .intg-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .intg-tab { font-size:10.5px; }
+    .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .stat-card .v { font-size:20px; }
+    .msg .m-title { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+    .msg .m-time { order:2; }
+    .msg .m-source { order:3; max-width:100px; }
+    .doc-table table { min-width:480px; }
+    .toast { bottom:calc(78px + env(safe-area-inset-bottom)); max-width:calc(100% - 24px); text-align:center; }
+    .bottom-bar { padding-left:max(8px, env(safe-area-inset-left)); padding-right:max(8px, env(safe-area-inset-right)); }
+    .login-scene { padding:12px; min-height:100dvh; }
+    .login-card { padding:26px 20px 20px; }
+    .login-title { font-size:clamp(20px, 6vw, 23px); }
+  }
+  /* 超小屏：更紧的间距与字号，仍保留两列统计 */
+  @media (max-width: 380px) {
+    .wrap { padding-left:10px; padding-right:10px; }
+    .section { padding:16px 12px; }
+    .intg-tab { font-size:10px; padding:8px 2px; }
+    .stat-card .v { font-size:18px; }
+    .stat-row .n { max-width:48%; }
+    .bottom-bar button { font-size:11px; }
+    .login-card { padding:22px 16px 18px; border-radius:14px; }
+  }
+  /* 横屏矮屏（手机横屏 / 平板分屏）：压缩纵向间距，登录卡片可滚动 */
+  @media (max-height: 560px) and (orientation: landscape) {
+    .wrap { padding-top:10px; padding-bottom:20px; }
+    header.top { margin-bottom:8px; }
+    .quick-nav { margin-bottom:10px; padding-top:6px; padding-bottom:6px; }
+    .section { padding:14px 16px; }
+    .tool-head { padding-bottom:8px; margin-bottom:10px; }
+    .tool-note { margin:4px 0 10px; }
+    .row { margin-top:10px; }
+    .bottom-bar { padding-top:5px; padding-bottom:calc(5px + env(safe-area-inset-bottom)); }
+    .login-scene { align-items:flex-start; padding:12px; min-height:100dvh; }
+    .login-card { margin:auto 0; padding:20px 22px 18px; }
+    .login-card .brand { margin-bottom:14px; }
+    .login-title { font-size:20px; }
+    .login-lead { margin-bottom:12px; }
+    .login-field { margin-top:10px; }
+  }
 `;
 
 // L3：中英文字典随页面下发，不依赖外部资源；模板注入点由 applyTurnstile 统一处理。
@@ -3202,7 +3323,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.4.0</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.5.0</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5661,7 +5782,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.4.0';
+const VERSION = '3.5.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

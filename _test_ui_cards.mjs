@@ -1,4 +1,5 @@
 // v3.4.0 UI 专项测试：回归 v2.7 双列面板 + 方片卡片 + 柔和阴影。
+import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
 const require = createRequire('file:///C:/Users/Administrator/.workbuddy/binaries/node/workspace/');
@@ -90,7 +91,8 @@ ok('无 rail-mode 遗留', !css.includes('rail-mode'));
 // 6. 表单与关键字段保留
 ok('发送表单字段保留', !!d.querySelector('#fTitle') && !!d.querySelector('#fContent'));
 ok('团队版开关保留', !!d.querySelector('#chkTeamMode'));
-ok('版本号为 3.4.0', html.includes('3.4.0'));
+const VERSION = (fs.readFileSync('worker.js', 'utf8').match(/const VERSION\s*=\s*'([^']+)'/) || [])[1] || '';
+ok('版本号与源码一致', !!VERSION && html.includes(VERSION), VERSION);
 ok('移动端面板单列', css.includes('.panel-cols { grid-template-columns:1fr; }'));
 ok('无 JS 运行时错误', errors.length === 0, errors.join(' | '));
 
