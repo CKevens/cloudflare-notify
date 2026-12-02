@@ -1,4 +1,4 @@
-// v3.7.4 专项：最近通知从卡片顶部开始，且服务端仍按最新在前返回。
+// v3.7.5 专项：最近通知从卡片顶部开始，且服务端仍按最新在前返回。
 import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
@@ -11,7 +11,7 @@ function ok(name, cond, extra = '') {
 }
 
 console.log('=== 静态检查 ===');
-ok('版本号 3.7.4', src.includes("const VERSION = '3.7.4';"));
+ok('版本号 3.7.5', src.includes("const VERSION = '3.7.5';"));
 ok('消息列表顶部对齐', src.includes(
   '#list { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; }'));
 ok('移除垂直均匀分布', !src.includes('justify-content: space-evenly'));

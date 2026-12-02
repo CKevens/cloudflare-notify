@@ -24,13 +24,14 @@ ok('Power By P4x1s', footer.includes('Power By') && footer.includes('<span>P4x1s
 ok('作者链接指向 GitHub 主页', footer.includes('href="https://github.com/P4x1s"'));
 ok('项目仓库链接存在', footer.includes('href="https://github.com/P4x1s/cloudflare-notify"')
   && footer.includes('<span>Cloudflare Notify</span>'));
+ok('项目说明文案存在', footer.includes('<span class="foot-based">本项目基于</span>')
+  && footer.includes('<span class="foot-based">搭建</span>'));
 ok('两个 GitHub 图标', (footer.match(/class="foot-gh"/g) || []).length === 2);
 ok('项目链接使用 foot-project 类', footer.includes('class="foot-brand foot-project"'));
-ok('版本为 3.7.4', src.includes("const VERSION = '3.7.4';"));
-ok('商用授权入口存在', footer.includes('>商用授权</a>'));
-ok('个人搭建入口存在', footer.includes('>个人搭建</a>'));
-ok('两个入口均指向 COMMERCIAL_LICENSE.md',
-  (footer.match(new RegExp(licenseUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length === 2);
+ok('授权入口文案保留', footer.includes('商用授权') && footer.includes('个人搭建'));
+ok('授权入口合并为单个按钮', (footer.match(/class="foot-pill"/g) || []).length === 1);
+ok('授权入口指向 COMMERCIAL_LICENSE.md',
+  (footer.match(new RegExp(licenseUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length === 1);
 ok('不再指向旧 LICENSE 页脚链接', !footer.includes('blob/main/LICENSE"'));
 ok('内联 GitHub 图标保留', footer.includes('class="foot-gh"'));
 ok('感谢文案保留', footer.includes('>Cloudflare</a>') && footer.includes('>GitHub</a>'));
@@ -39,7 +40,8 @@ console.log('\n=== 响应式 CSS ===');
 ok('卡片水平居中', src.includes('display: flex; align-items: center; justify-content: center;'));
 ok('作者与入口不换行', src.includes('.site-foot .foot-main { flex-wrap: nowrap; white-space: nowrap; }'));
 ok('卡片内各组也居中', src.includes('.site-foot .foot-group { display: inline-flex; align-items: center; justify-content: center;'));
-ok('移动断点改为纵向两行', src.includes('.site-foot .foot-card { flex-direction: column; align-items: center; gap: 6px;'));
+ok('移动断点两行自适应', src.includes('@media (max-width: 600px)')
+  && src.includes('.site-foot .foot-main { flex: 1 1 100%;'));
 ok('小屏字号自适应', src.includes('font-size: clamp(8.8px, 2.85vw, 10.5px)'));
 ok('移动端入口收紧', src.includes('.site-foot .foot-pill { padding: 2px 5px; }'));
 
@@ -55,7 +57,7 @@ const resp = await mod.default.fetch(new Request('https://example.com/'), env);
 const html = await resp.text();
 ok('登录页渲染新页脚', html.includes('Power By') && html.includes('P4x1s')
   && html.includes('Cloudflare Notify') && html.includes('商用授权') && html.includes('个人搭建'));
-ok('登录页含两个授权链接', (html.match(new RegExp(licenseUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length === 2);
+ok('登录页含单个授权链接', (html.match(new RegExp(licenseUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length === 1);
 
 const doc = new JSDOM(html, { url: 'https://example.com/' }).window.document;
 const brand = doc.querySelector('.site-foot .foot-brand');
@@ -66,8 +68,8 @@ ok('DOM 品牌文本为 P4x1s', brand?.textContent.trim() === 'P4x1s');
 ok('DOM 项目仓库链接', project?.getAttribute('href') === 'https://github.com/P4x1s/cloudflare-notify');
 ok('DOM 项目文本为 Cloudflare Notify', project?.textContent.trim() === 'Cloudflare Notify');
 ok('DOM 两个 GitHub 图标', doc.querySelectorAll('.site-foot .foot-gh').length === 2);
-ok('DOM 两个入口顺序正确', pills.map(p => p.textContent.trim()).join('|') === '商用授权|个人搭建');
-ok('DOM 两个入口链接正确', pills.length === 2 && pills.every(p => p.getAttribute('href') === licenseUrl));
+ok('DOM 授权入口文案完整', pills.length === 1 && pills[0].textContent.trim() === '商用授权 / 个人搭建');
+ok('DOM 授权入口链接正确', pills.length === 1 && pills[0].getAttribute('href') === licenseUrl);
 ok('DOM 页脚卡片存在', !!doc.querySelector('.site-foot .foot-card'));
 
 console.log(`\nresult: pass=${pass} fail=${fail}`);
