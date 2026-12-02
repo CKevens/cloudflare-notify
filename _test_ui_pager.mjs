@@ -64,11 +64,11 @@ const p3 = await call('/api/messages?limit=10&offset=20', H);
 ok('越界 offset 返回空数组', (p3.body.messages || []).length === 0);
 const pver = await call('/api/messages?limit=50&offset=0&version=' + p1.body.version, H);
 ok('默认 50 条首屏 version 短路生效', pver.body.unchanged === true);
-// v3.6.1：limit≠50 时即便 version 相同也不能短路（否则切换每页条数看起来没变化）
+// v3.6.4：短路不再写死 limit=50，任意条数首屏同版本都只回 unchanged（前端切条数会清 version）
 const pverLimit = await call('/api/messages?limit=20&offset=0&version=' + p1.body.version, H);
-ok('自定义条数不走 version 短路', pverLimit.body.unchanged !== true && (pverLimit.body.messages || []).length === 15);
+ok('20 条首屏同版本也短路', pverLimit.body.unchanged === true);
 const pverTen = await call('/api/messages?limit=10&offset=0&version=' + p1.body.version, H);
-ok('10 条带 version 也返回完整数据', pverTen.body.unchanged !== true && (pverTen.body.messages || []).length === 10);
+ok('10 条首屏同版本也短路', pverTen.body.unchanged === true);
 const pver2 = await call('/api/messages?limit=10&offset=10&version=' + p1.body.version, H);
 ok('翻页忽略 version 短路', pver2.body.unchanged !== true && (pver2.body.messages || []).length === 5);
 const pall = await call('/api/messages?limit=200&offset=0', H);
@@ -113,8 +113,9 @@ ok('服务端返回 total/hasMore', src.includes('hasMore: offset + messages.len
 ok('分页样式存在', src.includes('.pager {') && src.includes('.pager-nav button:disabled'));
 const VERSION = (src.match(/const VERSION\s*=\s*'([^']+)'/) || [])[1] || '';
 ok('版本号与源码一致', !!VERSION && html.includes(VERSION), VERSION);
-// v3.6.1 回归：短路必须匹配 limit，切换每页条数必须清 version 强制拉取
-ok('服务端短路匹配 limit=50', src.includes('offset === 0 && limit === 50 && clientVersion'));
+// v3.6.4 回归：短路不再写死 limit=50，切换每页条数仍清 version 强制拉取
+ok('服务端短路不依赖 limit', src.includes('offset === 0 && clientVersion && clientVersion === version')
+  && !src.includes('offset === 0 && limit === 50'));
 ok('切换每页条数清 version', src.includes("state.version = '';") && src.includes('render();'));
 // v3.6.3 回归：页面自然滚动、两列等高、无内部滚动条、末卡填充、消息均匀铺开
 ok('两列 grid 等高', src.includes('align-items: stretch') && !src.includes('height: calc(100vh - 240px)'));

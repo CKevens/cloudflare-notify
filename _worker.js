@@ -3434,7 +3434,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.6.3</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.6.4</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -5896,7 +5896,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.6.3';
+const VERSION = '3.6.4';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
@@ -6236,8 +6236,10 @@ export default {
         // 增量 version 短路只在第一页生效，避免翻页时误判为"无变化"返回空数据。
         const limit = Math.max(1, Math.min(isFinite(rawLimit) ? rawLimit : 50, 200));
         const offset = Math.max(0, Math.floor(isFinite(rawOffset) ? rawOffset : 0));
-        // v3.6.1：短路必须同时匹配 limit，否则从 10 条切到 20 条时会被误判为「无变化」而拿不到新页数据。
-        if (offset === 0 && limit === 50 && clientVersion && clientVersion === version) {
+        // v3.6.4：version 短路只看第一页，不再写死 limit=50。
+        // 前端切换每页条数时会清空 state.version 强制刷新，因此可以安全地按 version 短路，
+        // 避免面板轮询时每次都全量 list + N 次 get 把 KV 额度烧光。
+        if (offset === 0 && clientVersion && clientVersion === version) {
           return json({ ok: true, unchanged: true, version });
         }
         const total = await countMessages(env);
