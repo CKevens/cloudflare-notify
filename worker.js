@@ -130,19 +130,21 @@ const FAVICON_LINK = '<link rel="icon" type="image/svg+xml" href="data:image/svg
     '</svg>'
   ) + '" />';
 
-// v3.7.1 站点页脚：与顶部快捷导航同款圆角卡片，横向胶囊排布，登录页与内页共用。
-// 包含 Power By Cloudflare Notify（项目链接 + GitHub 图标）、授权链接、
-// 以及对 Cloudflare / GitHub 的感谢。全部走 self 链接或内联 SVG，符合 CSP。
+// v3.7.2 站点页脚：与顶部快捷导航同款圆角卡片，横向胶囊排布，登录页与内页共用。
+// 包含 Power By P4x1s（作者 GitHub 主页 + 内联图标）、商用授权与个人搭建两个入口
+// （统一指向 COMMERCIAL_LICENSE.md），以及对 Cloudflare / GitHub 的感谢。
+// 全部走 self 链接或内联 SVG，符合 CSP。
 const SITE_FOOTER_HTML = `
 <footer class="site-foot">
   <div class="foot-card">
-    <div class="foot-group">
+    <div class="foot-group foot-main">
       <span class="foot-label">Power By</span>
-      <a class="foot-brand" href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer" title="Cloudflare Notify 项目主页">
+      <a class="foot-brand" href="https://github.com/P4x1s" target="_blank" rel="noopener noreferrer" title="P4x1s 的 GitHub 主页">
         <svg class="foot-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
-        <span>Cloudflare Notify</span>
+        <span>P4x1s</span>
       </a>
-      <a class="foot-pill" href="https://github.com/P4x1s/cloudflare-notify/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" title="开源许可与商用授权说明">授权</a>
+      <a class="foot-pill" href="https://github.com/P4x1s/cloudflare-notify/blob/main/COMMERCIAL_LICENSE.md" target="_blank" rel="noopener noreferrer" title="商用授权说明">商用授权</a>
+      <a class="foot-pill" href="https://github.com/P4x1s/cloudflare-notify/blob/main/COMMERCIAL_LICENSE.md" target="_blank" rel="noopener noreferrer" title="个人搭建服务说明">个人搭建</a>
     </div>
     <div class="foot-group foot-thanks">
       <span class="foot-dot" aria-hidden="true"></span>
@@ -152,19 +154,20 @@ const SITE_FOOTER_HTML = `
 </footer>`;
 
 const UI_CSS = `
-  /* ---------- v3.7.1 站点页脚：与顶部导航同款圆角卡片，横向胶囊，登录页与内页共用 ---------- */
+  /* ---------- v3.7.2 站点页脚：圆角卡片、整行居中，小屏固定两行，登录页与内页共用 ---------- */
   .site-foot {
     margin: 14px auto 0; padding: 0 20px calc(14px + env(safe-area-inset-bottom));
     width: 100%; max-width: 1220px; box-sizing: border-box;
   }
   .site-foot .foot-card {
-    display: flex; align-items: center; justify-content: space-between;
-    flex-wrap: wrap; gap: 8px 16px;
+    display: flex; align-items: center; justify-content: center;
+    flex-wrap: wrap; gap: 8px 18px;
     padding: 9px 14px; background: var(--card); border: var(--line);
     border-radius: 14px; box-shadow: var(--card-shadow);
-    font-size: 11.5px; line-height: 1.7; color: var(--muted);
+    font-size: 11.5px; line-height: 1.7; color: var(--muted); text-align: center;
   }
-  .site-foot .foot-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
+  .site-foot .foot-group { display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
+  .site-foot .foot-main { flex-wrap: nowrap; white-space: nowrap; }
   .site-foot .foot-label { color: var(--muted); opacity:.85; white-space: nowrap; }
   .site-foot .foot-brand { display:inline-flex; align-items:center; gap:5px; font-weight:600; color:var(--text); text-decoration:none; }
   .site-foot .foot-gh { width:13px; height:13px; flex:none; fill:currentColor; vertical-align:-2px; }
@@ -175,12 +178,14 @@ const UI_CSS = `
   .site-foot a { color:var(--primary); text-decoration:none; border-bottom:1px solid transparent; }
   .site-foot a:hover, .site-foot a:focus-visible { border-bottom-color:var(--primary); }
   .site-foot .foot-pill:hover, .site-foot .foot-pill:focus-visible { border-color: var(--primary); border-bottom-color: var(--primary); }
-  .site-foot .foot-thanks { color: var(--muted); }
+  .site-foot .foot-thanks { color: var(--muted); white-space: nowrap; }
   .site-foot .foot-dot { width:7px; height:7px; flex:none; border-radius:50%; background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.13); }
   @media (max-width: 600px) {
     .site-foot { padding: 0 12px calc(10px + env(safe-area-inset-bottom)); }
-    .site-foot .foot-card { justify-content: center; gap: 6px 12px; padding: 9px 12px; font-size: 10.5px; }
-    .site-foot .foot-thanks { flex: 1 1 100%; justify-content: center; }
+    .site-foot .foot-card { flex-direction: column; align-items: center; gap: 6px; padding: 9px 10px; font-size: clamp(9.5px, 2.9vw, 10.5px); }
+    .site-foot .foot-main { gap: 4px 6px; }
+    .site-foot .foot-pill { padding: 2px 7px; }
+    .site-foot .foot-thanks { flex: 0 0 auto; justify-content: center; }
   }
   :root {
     --bg: #f4f6fa;
@@ -6217,7 +6222,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.7.1';
+const VERSION = '3.7.2';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

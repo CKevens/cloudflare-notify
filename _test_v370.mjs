@@ -139,9 +139,9 @@ ok('英文 i18n 有 chip.clearSource', src.includes("'chip.clearSource': 'Clear 
 section('6. 页脚：Power By / 图标 / 授权 / 感谢 + 两页复用');
 ok('SITE_FOOTER_HTML 常量存在', src.includes('const SITE_FOOTER_HTML'));
 ok('页脚含 Power By', src.includes('Power By'));
-ok('页脚含站点链接', src.includes('href="https://github.com/P4x1s/cloudflare-notify"'));
+ok('页脚含作者 GitHub 链接', src.includes('href="https://github.com/P4x1s"'));
 ok('页脚含 GitHub 图标 svg', src.includes('class="foot-gh"'));
-ok('页脚含授权链接', src.includes('blob/main/LICENSE'));
+ok('页脚含授权链接', src.includes('blob/main/COMMERCIAL_LICENSE.md'));
 ok('页脚感谢 Cloudflare', src.includes('>Cloudflare</a>'));
 ok('页脚感谢 GitHub', src.includes('>GitHub</a>'));
 ok('内页引用页脚', /<\/div>\s*\$\{SITE_FOOTER_HTML\}\s*<div class="overlay hidden" id="loginOverlay"/.test(src));
@@ -149,20 +149,20 @@ ok('登录页引用页脚', loginHtml.includes('${SITE_FOOTER_HTML}'));
 ok('页脚 CSS 存在', src.includes('.site-foot {'));
 ok('页脚为圆角卡片 foot-card', src.includes('class="foot-card"') && src.includes('.site-foot .foot-card {'));
 ok('页脚卡片有阴影', src.includes('box-shadow: var(--card-shadow)'));
-ok('页脚授权胶囊 foot-pill', src.includes('class="foot-pill"'));
+ok('页脚授权胶囊 foot-pill', (src.match(/class="foot-pill"/g) || []).length >= 2);
 ok('页脚绿点 foot-dot', src.includes('class="foot-dot"'));
 ok('登录页 body flex 贴底', src.includes('body.login-body { display: flex; flex-direction: column'));
 ok('登录场景 min-height 归零', src.includes('.login-scene {\n    min-height: 0;'));
 ok('CSP 未放行外部图片（用内联 SVG）', src.includes("img-src 'self' data:"));
 
 section('7. 响应式与版本号');
-ok('版本号 3.7.1', src.includes("const VERSION = '3.7.1';"));
+ok('版本号 3.7.2', src.includes("const VERSION = '3.7.2';"));
 ok('页脚含 max-width 1220', src.includes('max-width: 1220px'));
-ok('页脚 flex-wrap', src.includes('flex-wrap: wrap; gap: 8px 16px'));
+ok('页脚 flex-wrap 居中', src.includes('flex-wrap: wrap; gap: 8px 18px'));
 ok('页脚有移动断点', /@media \(max-width: 600px\)[\s\S]{0,600}\.site-foot/.test(src));
 ok('chip-group flex', src.includes('.chip-group { display:inline-flex'));
 ok('_worker.js 与 worker.js 一致', fs.readFileSync('_worker.js', 'utf8') === src);
-ok('package.json 版本 3.7.1', JSON.parse(fs.readFileSync('package.json', 'utf8')).version === '3.7.1');
+ok('package.json 版本 3.7.2', JSON.parse(fs.readFileSync('package.json', 'utf8')).version === '3.7.2');
 
 console.log('\n通过 ' + pass + ' / 失败 ' + fail);
 process.exit(fail ? 1 : 0);

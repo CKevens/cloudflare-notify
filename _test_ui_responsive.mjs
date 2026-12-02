@@ -51,7 +51,7 @@ ok('文本字号不被系统缩放', css.includes('-webkit-text-size-adjust: 100
 // 5. 安全区与横屏
 ok('底部安全区', css.includes('env(safe-area-inset-bottom)'));
 ok('左右安全区', css.includes('env(safe-area-inset-left)') && css.includes('env(safe-area-inset-right)'));
-ok('登录页 flex 贴底首屏可见（v3.7.1）', css.includes('body.login-body { display: flex; flex-direction: column; min-height: 100vh; }'));
+ok('登录页 flex 贴底首屏可见', css.includes('body.login-body { display: flex; flex-direction: column; min-height: 100vh; }'));
 ok('横屏压缩纵向间距', css.includes('.section { padding:14px 16px; }'));
 ok('微屏收紧间距', css.includes('.section { padding:16px 12px; }'));
 
