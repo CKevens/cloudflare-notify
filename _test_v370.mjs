@@ -147,16 +147,22 @@ ok('页脚感谢 GitHub', src.includes('>GitHub</a>'));
 ok('内页引用页脚', /<\/div>\s*\$\{SITE_FOOTER_HTML\}\s*<div class="overlay hidden" id="loginOverlay"/.test(src));
 ok('登录页引用页脚', loginHtml.includes('${SITE_FOOTER_HTML}'));
 ok('页脚 CSS 存在', src.includes('.site-foot {'));
+ok('页脚为圆角卡片 foot-card', src.includes('class="foot-card"') && src.includes('.site-foot .foot-card {'));
+ok('页脚卡片有阴影', src.includes('box-shadow: var(--card-shadow)'));
+ok('页脚授权胶囊 foot-pill', src.includes('class="foot-pill"'));
+ok('页脚绿点 foot-dot', src.includes('class="foot-dot"'));
+ok('登录页 body flex 贴底', src.includes('body.login-body { display: flex; flex-direction: column'));
+ok('登录场景 min-height 归零', src.includes('.login-scene {\n    min-height: 0;'));
 ok('CSP 未放行外部图片（用内联 SVG）', src.includes("img-src 'self' data:"));
 
 section('7. 响应式与版本号');
-ok('版本号 3.7.0', src.includes("const VERSION = '3.7.0';"));
-ok('页脚含 max-width', src.includes('max-width: 1200px'));
-ok('页脚 flex-wrap', src.includes('.site-foot .foot-row { display:flex; flex-wrap:wrap'));
+ok('版本号 3.7.1', src.includes("const VERSION = '3.7.1';"));
+ok('页脚含 max-width 1220', src.includes('max-width: 1220px'));
+ok('页脚 flex-wrap', src.includes('flex-wrap: wrap; gap: 8px 16px'));
 ok('页脚有移动断点', /@media \(max-width: 600px\)[\s\S]{0,600}\.site-foot/.test(src));
 ok('chip-group flex', src.includes('.chip-group { display:inline-flex'));
 ok('_worker.js 与 worker.js 一致', fs.readFileSync('_worker.js', 'utf8') === src);
-ok('package.json 版本 3.7.0', JSON.parse(fs.readFileSync('package.json', 'utf8')).version === '3.7.0');
+ok('package.json 版本 3.7.1', JSON.parse(fs.readFileSync('package.json', 'utf8')).version === '3.7.1');
 
 console.log('\n通过 ' + pass + ' / 失败 ' + fail);
 process.exit(fail ? 1 : 0);

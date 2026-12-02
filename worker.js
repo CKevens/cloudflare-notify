@@ -130,42 +130,57 @@ const FAVICON_LINK = '<link rel="icon" type="image/svg+xml" href="data:image/svg
     '</svg>'
   ) + '" />';
 
-// v3.7.0 站点页脚：一行 HTML 富文本，登录页与内页共用。
+// v3.7.1 站点页脚：与顶部快捷导航同款圆角卡片，横向胶囊排布，登录页与内页共用。
 // 包含 Power By Cloudflare Notify（项目链接 + GitHub 图标）、授权链接、
 // 以及对 Cloudflare / GitHub 的感谢。全部走 self 链接或内联 SVG，符合 CSP。
 const SITE_FOOTER_HTML = `
 <footer class="site-foot">
-  <div class="foot-row">
-    <span>Power By&nbsp;</span>
-    <a class="foot-brand" href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer" title="Cloudflare Notify 项目主页">
-      <svg class="foot-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
-      <span>Cloudflare Notify</span>
-    </a>
-    <span class="foot-sep">·</span>
-    <a href="https://github.com/P4x1s/cloudflare-notify/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" title="开源许可与商用授权说明">授权</a>
-    <span class="foot-sep">·</span>
-    <span class="foot-thanks">感谢&nbsp;<a href="https://www.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare</a>&nbsp;与&nbsp;<a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>&nbsp;提供的免费服务</span>
+  <div class="foot-card">
+    <div class="foot-group">
+      <span class="foot-label">Power By</span>
+      <a class="foot-brand" href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer" title="Cloudflare Notify 项目主页">
+        <svg class="foot-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
+        <span>Cloudflare Notify</span>
+      </a>
+      <a class="foot-pill" href="https://github.com/P4x1s/cloudflare-notify/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" title="开源许可与商用授权说明">授权</a>
+    </div>
+    <div class="foot-group foot-thanks">
+      <span class="foot-dot" aria-hidden="true"></span>
+      <span>感谢&nbsp;<a href="https://www.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare</a>&nbsp;与&nbsp;<a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>&nbsp;提供的免费服务</span>
+    </div>
   </div>
 </footer>`;
 
 const UI_CSS = `
-  /* ---------- v3.7.0 站点页脚：登录页与内页共用，支持 HTML 片段与自适应 ---------- */
+  /* ---------- v3.7.1 站点页脚：与顶部导航同款圆角卡片，横向胶囊，登录页与内页共用 ---------- */
   .site-foot {
-    margin: 22px auto 0; padding: 14px 12px calc(6px + env(safe-area-inset-bottom));
-    max-width: 1200px; text-align: center;
-    font-size: 11.5px; line-height: 1.9; color: var(--muted);
-    border-top: 1px solid var(--line);
+    margin: 14px auto 0; padding: 0 20px calc(14px + env(safe-area-inset-bottom));
+    width: 100%; max-width: 1220px; box-sizing: border-box;
   }
-  .site-foot .foot-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 10px; }
-  .site-foot .foot-brand { display:inline-flex; align-items:center; gap:5px; font-weight:600; color:var(--text); }
+  .site-foot .foot-card {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 8px 16px;
+    padding: 9px 14px; background: var(--card); border: var(--line);
+    border-radius: 14px; box-shadow: var(--card-shadow);
+    font-size: 11.5px; line-height: 1.7; color: var(--muted);
+  }
+  .site-foot .foot-group { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; min-width: 0; }
+  .site-foot .foot-label { color: var(--muted); opacity:.85; white-space: nowrap; }
+  .site-foot .foot-brand { display:inline-flex; align-items:center; gap:5px; font-weight:600; color:var(--text); text-decoration:none; }
   .site-foot .foot-gh { width:13px; height:13px; flex:none; fill:currentColor; vertical-align:-2px; }
+  .site-foot .foot-pill {
+    padding: 2px 9px; border-radius: 999px; background: var(--bg);
+    border: 1px solid var(--border); color: var(--primary); text-decoration: none; white-space: nowrap;
+  }
   .site-foot a { color:var(--primary); text-decoration:none; border-bottom:1px solid transparent; }
   .site-foot a:hover, .site-foot a:focus-visible { border-bottom-color:var(--primary); }
-  .site-foot .foot-sep { color:var(--muted); opacity:.55; }
-  .site-foot .foot-thanks { color:var(--muted); }
+  .site-foot .foot-pill:hover, .site-foot .foot-pill:focus-visible { border-color: var(--primary); border-bottom-color: var(--primary); }
+  .site-foot .foot-thanks { color: var(--muted); }
+  .site-foot .foot-dot { width:7px; height:7px; flex:none; border-radius:50%; background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.13); }
   @media (max-width: 600px) {
-    .site-foot { font-size:10.5px; padding:12px 8px calc(6px + env(safe-area-inset-bottom)); }
-    .site-foot .foot-row { gap:4px 7px; }
+    .site-foot { padding: 0 12px calc(10px + env(safe-area-inset-bottom)); }
+    .site-foot .foot-card { justify-content: center; gap: 6px 12px; padding: 9px 12px; font-size: 10.5px; }
+    .site-foot .foot-thanks { flex: 1 1 100%; justify-content: center; }
   }
   :root {
     --bg: #f4f6fa;
@@ -576,8 +591,12 @@ const UI_CSS = `
   .auth-err.show { display: block; }
 
   /* ---------- 独立登录页：商业级视觉（仅作用于 .login-*，不影响主界面） ---------- */
+  /* v3.7.1：body 纵向 flex，登录场景吃掉剩余高度，页脚自然贴底、首屏可见，不再多一行需下拉 */
+  body.login-body { display: flex; flex-direction: column; min-height: 100vh; }
+  body.login-body .login-scene { flex: 1 1 auto; }
+  body.login-body .site-foot { margin-top: 0; }
   .login-scene {
-    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    min-height: 0; display: flex; align-items: center; justify-content: center;
     padding: 24px; position: relative; overflow: hidden;
   }
   .login-scene::before {
@@ -1073,7 +1092,7 @@ const UI_CSS = `
     .doc-table table { min-width:480px; }
     .toast { bottom:calc(78px + env(safe-area-inset-bottom)); max-width:calc(100% - 24px); text-align:center; }
     .bottom-bar { padding-left:max(8px, env(safe-area-inset-left)); padding-right:max(8px, env(safe-area-inset-right)); }
-    .login-scene { padding:12px; min-height:100dvh; }
+    .login-scene { padding:12px; min-height:0; }
     .login-card { padding:26px 20px 20px; }
     .login-title { font-size:clamp(20px, 6vw, 23px); }
   }
@@ -1097,7 +1116,7 @@ const UI_CSS = `
     .tool-note { margin:4px 0 10px; }
     .row { margin-top:10px; }
     .bottom-bar { padding-top:5px; padding-bottom:calc(5px + env(safe-area-inset-bottom)); }
-    .login-scene { align-items:flex-start; padding:12px; min-height:100dvh; }
+    .login-scene { align-items:flex-start; padding:12px; min-height:0; }
     .login-card { margin:auto 0; padding:20px 22px 18px; }
     .login-card .brand { margin-bottom:14px; }
     .login-title { font-size:20px; }
@@ -3524,14 +3543,14 @@ ${FAVICON_LINK}
 <!--@HIGHLIGHT_JS@-->
 <style>${UI_CSS}</style>
 </head>
-<body>
+<body class="login-body">
 <div class="login-scene">
   <main class="login-card">
     <div class="brand">
       <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.7 5.1 4.4 8.8 9.5 9.5-5.1.7-8.8 4.4-9.5 9.5-.7-5.1-4.4-8.8-9.5-9.5C7.6 10.3 11.3 6.6 12 1.5z"/></svg></div>
       <div class="brand-text">
         <h1 data-i18n="app.name">Cloudflare Notify</h1>
-        <div class="sub">Cloudflare Notify 消息推送中心 · <span id="loginVersion">v3.7.0</span></div>
+        <div class="sub">Cloudflare Notify 消息推送中心 · <span id="loginVersion">v3.7.1</span></div>
       </div>
       <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
     </div>
@@ -3765,16 +3784,6 @@ function normalizeIp(ip) {
   return '';
 }
 
-/** 由任意字符串派生稳定 UUID（幂等键：同一 token 重试时复用同一 key，不会被判成 token 重放） */
-async function uuidFromText(text) {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('cfn-turnstile:' + text));
-  const b = new Uint8Array(digest).slice(0, 16);
-  b[6] = (b[6] & 0x0f) | 0x40; // version 4
-  b[8] = (b[8] & 0x3f) | 0x80; // variant 10xx
-  const hex = Array.from(b).map((x) => x.toString(16).padStart(2, '0')).join('');
-  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
-}
-
 /**
  * 服务端校验 Turnstile token（Siteverify）。
  * 返回 { ok, code, hostname }；code 只写进服务端日志，不返回给客户端（避免泄露内部细节）。
@@ -3796,8 +3805,10 @@ async function verifyTurnstileToken(env, token, ip, requestHost) {
   const payload = { secret, response };
   const remoteip = normalizeIp(ip);
   if (remoteip) payload.remoteip = remoteip;
-  // 幂等键：同一 token 的网络重试视为同一次校验，不会被误判成"token 重放"
-  payload.idempotency_key = await uuidFromText(response);
+  // v3.7.1 安全加固：幂等键每次校验随机生成，仅在本次网络重试间复用。
+  // 不能用 token 派生——否则同一 token 每次都得到相同幂等键，会被 Cloudflare 当作
+  // 「故意重试」而豁免 timeout-or-duplicate，令一次性 token 可被无限重放。
+  payload.idempotency_key = crypto.randomUUID();
 
   for (let attempt = 0; attempt < 2; attempt++) {
     let data = null;
@@ -4518,7 +4529,8 @@ async function sha256Hex(text) {
  */
 async function bumpVersion(env, countDelta, countAbsolute) {
   try {
-    if (env && env.NOTIFICATIONS) await env.NOTIFICATIONS.put(VERSION_KEY, String(Date.now()));
+    // v3.7.1：加随机后缀，避免同一毫秒内两次变更得到相同版本号、导致前端轮询短路漏刷新
+    if (env && env.NOTIFICATIONS) await env.NOTIFICATIONS.put(VERSION_KEY, Date.now() + '-' + Math.random().toString(36).slice(2, 8));
   } catch (e) {
     console.warn('[notify] bump version failed:', e && e.message ? e.message : e);
   }
@@ -4636,6 +4648,50 @@ function normalizeTemplates(input) {
 }
 
 /** Webhook 安全校验：只允许公网 HTTPS，阻止内网地址（SSRF 防护） */
+/** v3.7.1 安全加固：判断主机名是否指向内网/环回/保留地址（覆盖 IPv6 与 DNS 尾点绕过） */
+function isPrivateHost(rawHost) {
+  let h = String(rawHost || '').toLowerCase().trim();
+  if (h.startsWith('[') && h.endsWith(']')) h = h.slice(1, -1); // WHATWG URL 的 IPv6 hostname 带方括号
+  while (h.endsWith('.')) h = h.slice(0, -1);                    // DNS 根点：localhost. 等价于 localhost
+  if (!h) return true;
+  if (h === 'localhost' || h.endsWith('.localhost') || h.endsWith('.local')) return true;
+
+  // IPv4-mapped IPv6：::ffff:127.0.0.1 / ::ffff:7f00:1 都要展开成 IPv4 再判断
+  const mappedV4 = h.match(/^::ffff:(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/);
+  if (mappedV4) h = mappedV4[1];
+  else {
+    const m = h.match(/^::ffff:([0-9a-f]{1,4}):([0-9a-f]{1,4})$/);
+    if (m) {
+      const hi = parseInt(m[1], 16), lo = parseInt(m[2], 16);
+      h = ((hi >>> 8) & 255) + '.' + (hi & 255) + '.' + ((lo >>> 8) & 255) + '.' + (lo & 255);
+    }
+  }
+
+  // 纯 IPv6 字面量（::1、fc00::/7、fe80::/10、::ffff:* 等）：Webhook 场景无需，一律拒绝
+  if (h.indexOf(':') >= 0) return true;
+
+  const parts = h.split('.');
+  if (parts.length !== 4 || parts.some((p) => !/^\d{1,3}$/.test(p) || Number(p) > 255)) return false; // 域名，放行
+  const ip = parts.reduce((n, p) => (n * 256 + Number(p)) >>> 0, 0);
+  const blocks = [
+    [0x00000000, 0xff000000], // 0.0.0.0/8
+    [0x0a000000, 0xff000000], // 10.0.0.0/8
+    [0x7f000000, 0xff000000], // 127.0.0.0/8
+    [0xa9fe0000, 0xffff0000], // 169.254.0.0/16（云元数据）
+    [0xc0a80000, 0xffff0000], // 192.168.0.0/16
+    [0xac100000, 0xfff00000], // 172.16.0.0/12
+    [0x64400000, 0xffc00000], // 100.64.0.0/10
+    [0xc0000000, 0xffffff00], // 192.0.0.0/24
+    [0xc0000200, 0xffffff00], // 192.0.2.0/24
+    [0xc6120000, 0xfffe0000], // 198.18.0.0/15
+    [0xc6336400, 0xffffff00], // 198.51.100.0/24
+    [0xcb007100, 0xffffff00], // 203.0.113.0/24
+    [0xe0000000, 0xf0000000], // 224.0.0.0/4 组播
+    [0xffffffff, 0xffffffff], // 255.255.255.255
+  ];
+  return blocks.some(([net, mask]) => ((ip & mask) >>> 0) === (net >>> 0));
+}
+
 function normalizeWebhook(value) {
   const s = String(value || '').trim();
   if (!s) return '';
@@ -4643,12 +4699,7 @@ function normalizeWebhook(value) {
   let u;
   try { u = new URL(s); } catch (_) { throw new Error('Webhook 必须是合法 URL'); }
   if (u.protocol !== 'https:') throw new Error('Webhook 必须使用 HTTPS');
-  const h = u.hostname.toLowerCase();
-  if (h === 'localhost' || h === '::1' || h.endsWith('.local') ||
-      /^127\./.test(h) || /^10\./.test(h) || /^192\.168\./.test(h) ||
-      /^172\.(1[6-9]|2\d|3[01])\./.test(h) || /^169\.254\./.test(h)) {
-    throw new Error('Webhook 不允许指向内网或保留地址');
-  }
+  if (isPrivateHost(u.hostname)) throw new Error('Webhook 不允许指向内网或保留地址');
   return s;
 }
 
@@ -5365,7 +5416,7 @@ async function sendChannel(channel, message, env) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(8000), redirect: 'manual',
     });
     let p = {};
     try { p = await res.json(); } catch (_) { /* 部分机器人异常时返回非 JSON */ }
@@ -5467,7 +5518,7 @@ async function sendReach(target, message, env) {
       res = await fetch(target.url, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title, body: body || title, group: 'cloudflare-notify' }),
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(8000), redirect: 'manual',
       });
       try { p = await res.json(); } catch (_) { /* 部分实现返回非 JSON */ }
     } else if (type === 'pushdeer') {
@@ -5475,7 +5526,7 @@ async function sendReach(target, message, env) {
       res = await fetch(target.url, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ pushkey: target.token, text: title, desp: body || title }),
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(8000), redirect: 'manual',
       });
       try { p = await res.json(); } catch (_) { /* ignore */ }
     } else if (type === 'telegram') {
@@ -5484,7 +5535,7 @@ async function sendReach(target, message, env) {
       res = await fetch(url, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chat_id: target.target, text: title + (body ? '\n' + body : ''), disable_web_page_preview: true }),
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(8000), redirect: 'manual',
       });
       try { p = await res.json(); } catch (_) { /* ignore */ }
     } else if (type === 'wecomapp') {
@@ -5505,7 +5556,7 @@ async function sendReach(target, message, env) {
           agentid: Number(target.agentId) || 0,
           text: { content: title + (body ? '\n' + body : '') },
         }),
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(8000), redirect: 'manual',
       });
       try { p = await res.json(); } catch (_) { /* ignore */ }
     } else if (type === 'custom') {
@@ -5513,7 +5564,7 @@ async function sendReach(target, message, env) {
       res = await fetch(target.url, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title, content: body, desp: body, source: String(message.source || 'api'), timestamp: message.timestamp || Date.now() }),
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(8000), redirect: 'manual',
       });
       try { p = await res.json(); } catch (_) { /* ignore */ }
     } else {
@@ -6166,7 +6217,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.7.0';
+const VERSION = '3.7.1';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
@@ -7022,7 +7073,9 @@ export default {
         if (limited) return limited;
         const sig = await verifyInboundSignature(request, env);
         if (!sig.ok) return json({ ok: false, code: 1, errno: 1, error: sig.error }, 403);
-        const key = decodeURIComponent(sendMatch[1]);
+        let key;
+        try { key = decodeURIComponent(sendMatch[1]); }
+        catch (_) { return json({ ok: false, code: 1, errno: 1, error: 'invalid key encoding' }, 400); }
         const data = method === 'GET'
           ? Object.assign(Object.fromEntries(url.searchParams.entries()), {
               source: url.searchParams.get('source') || 'serverchan',
