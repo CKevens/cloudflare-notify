@@ -274,7 +274,7 @@ section('5. UI 折叠可读性 + 布局整合（回归断言）');
   ok('已移除旧的 .card 卡片类', !page.body.includes('class="card'));
   ok('改为统一 .panel 外框', page.body.includes('class="panel"'));
   ok('内部用 .section + 发丝线分区', page.body.includes('class="section"'));
-  ok('分区样式用 border-top 而非独立卡片', page.body.includes('.section + .section'));
+  ok('分区改为独立方片卡片并带阴影', page.body.includes('--card-shadow') && page.body.includes('.section:hover'));
   ok('登录遮罩不再承担安全职责（改由服务端鉴权）', !page.body.includes('id="loginOverlay"') || page.body.includes('会话已失效'));
 }
 

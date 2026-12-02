@@ -130,6 +130,8 @@ const UI_CSS = `
     --danger: #dc2626;
     --ok: #16a34a;
     --shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.04);
+    --card-shadow: 0 10px 30px rgba(15,23,42,.075), 0 2px 6px rgba(15,23,42,.045);
+    --card-shadow-hover: 0 16px 40px rgba(15,23,42,.12), 0 3px 10px rgba(15,23,42,.06);
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -144,6 +146,8 @@ const UI_CSS = `
       --danger: #f87171;
       --ok: #4ade80;
       --shadow: 0 1px 3px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.2);
+      --card-shadow: 0 10px 30px rgba(0,0,0,.34), 0 2px 6px rgba(0,0,0,.22);
+      --card-shadow-hover: 0 16px 40px rgba(0,0,0,.46), 0 3px 10px rgba(0,0,0,.3);
     }
   }
   * { box-sizing: border-box; }
@@ -181,163 +185,44 @@ const UI_CSS = `
   .dot.live { background: var(--ok); box-shadow: 0 0 0 3px rgba(22,163,74,.15); }
   .dot.error { background: var(--danger); }
 
-  /* ---------- 统一面板：整页一个外框，内部只用发丝线分区 ---------- */
-  .panel {
-    background: var(--card); border: var(--line);
-    border-radius: 16px; box-shadow: var(--shadow); overflow: hidden;
-  }
-  .panel-cols { display: grid; grid-template-columns: 344px minmax(0, 1fr); }
-  .panel-side { border-right: var(--line); min-width: 0; }
-  .panel-main { min-width: 0; }
+  /* ---------- v3.4 方片卡片：每个模块独立成卡，带柔和阴影 ---------- */
+  .panel { background: transparent; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
+  .panel-cols { display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr); gap: 18px; align-items: start; }
+  .panel-side, .panel-main { display: grid; gap: 18px; align-content: start; min-width: 0; }
   @media (max-width: 980px) {
     .panel-cols { grid-template-columns: 1fr; }
-    .panel-side { border-right: none; border-bottom: var(--line); }
   }
 
-  .section { padding: 22px 24px; }
-  .section + .section { border-top: var(--line); }
-  .section h2 { margin: 0 0 4px; font-size: 14px; font-weight: 650; letter-spacing: .2px; }
+  .section {
+    position: relative; overflow: hidden;
+    padding: 20px 22px 22px;
+    background: var(--card); border: var(--line);
+    border-radius: 16px; box-shadow: var(--card-shadow);
+    transition: box-shadow .2s ease;
+  }
+  .section:hover { box-shadow: var(--card-shadow-hover); }
+  .section::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: linear-gradient(90deg, var(--accent, var(--primary)), transparent 78%);
+  }
+  .section h2 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: .2px; display: flex; align-items: center; gap: 9px; }
+  .section h2::before {
+    content: ''; width: 10px; height: 10px; flex: none; border-radius: 3px;
+    background: var(--accent, var(--primary));
+  }
   .sec-desc { font-size: 12px; color: var(--muted); margin: 0 0 14px; line-height: 1.65; }
-  /* P1：左侧分组与统一模块头 */
-  .panel-side .section { padding: 20px; }
-  .side-group + .side-group { border-top: var(--line); }
-  .group-head { display:flex; align-items:center; gap:10px; padding:14px 20px 0; font-size:11.5px; color:var(--muted); letter-spacing:.6px; }
-  .group-head::after { content:''; flex:1; height:1px; background:var(--line); }
-  .sec-title { display:flex; align-items:center; gap:12px; min-width:0; }
-  .sec-ico { width:28px; height:28px; flex:none; display:flex; align-items:center; justify-content:center; border-radius:8px; background:rgba(79,140,255,.1); color:var(--primary); }
-  .sec-ico svg { width:16px; height:16px; display:block; }
-  .section.in-view { box-shadow: inset 2px 0 0 var(--primary); }
-
-  /* ---------- v3.3 顶部主标签 + 单工作区 ---------- */
-  .app-shell { display:block; }
-  .tabbar { position:sticky; top:0; z-index:30; background:var(--card); border:var(--line); border-radius:16px; box-shadow:var(--shadow); padding:12px 16px; margin-bottom:16px; }
-  .tabbar-row { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-  .tabbar-brand { display:flex; align-items:center; gap:9px; font-size:14px; font-weight:650; flex:none; }
-  .tabbar-brand .mini-logo { width:30px; height:30px; border-radius:9px; flex:none; background:linear-gradient(135deg,var(--primary),#7c3aed); color:#fff; display:flex; align-items:center; justify-content:center; font-size:15px; }
-  .tabbar-links { display:flex; gap:4px; flex:1 1 auto; overflow-x:auto; scrollbar-width:thin; }
-  .top-tab { display:flex; align-items:center; gap:6px; flex:none; padding:9px 15px; border-radius:10px; border:0; background:transparent; color:var(--muted); font-size:13px; cursor:pointer; white-space:nowrap; transition:background .15s,color .15s; }
-  .top-tab:hover { background:rgba(79,140,255,.07); color:var(--text); }
-  .top-tab.active { background:rgba(79,140,255,.13); color:var(--primary); font-weight:650; }
-  .top-tab .t-ico { width:16px; height:16px; display:flex; flex:none; }
-  .top-tab .t-ico svg { width:16px; height:16px; }
-  .top-tab.team-only { display:none; }
-  body.team-mode .top-tab.team-only { display:flex; }
-  .tabbar-meta { display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted); flex:none; }
-  .tabbar-search { flex:none; width:160px; font-size:12px; }
-  .subtabbar { display:flex; gap:7px; margin-top:12px; padding-top:12px; border-top:var(--line); overflow-x:auto; scrollbar-width:thin; }
-  .subtabbar:empty { display:none; }
-  .sub-tab { flex:none; padding:7px 13px; font-size:12.5px; border-radius:9px; border:var(--line); background:transparent; color:var(--muted); cursor:pointer; white-space:nowrap; }
-  .sub-tab:hover { color:var(--primary); border-color:var(--primary); }
-  .sub-tab.active { background:var(--primary); color:#fff; border-color:var(--primary); font-weight:600; }
-  .sub-tab.filtered-out { display:none; }
-  .sub-tab.team-only { display:none; }
-  body.team-mode .sub-tab.team-only { display:inline-block; }
-  @media (max-width:720px) {
-    .tabbar { padding:10px 12px; }
-    .tabbar-brand b { display:none; }
-    .tabbar-search { width:100%; order:5; }
-    .tabbar-links { order:3; width:100%; flex:1 1 100%; }
-    .tabbar-meta { order:2; margin-left:auto; }
-  }
-
-  .workbench { min-width:0; }
-  .view-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px; padding:0 2px; flex-wrap:wrap; }
-  .view-crumb { font-size:12px; color:var(--muted); }
-  .view-crumb b { color:var(--text); font-weight:600; }
-  .view-meta { display:flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted); }
-  .view-meta .dot { width:7px; height:7px; }
-  body.rail-mode .view-head .view-meta { display:none; } /* v3.3 状态只在主标签栏显示一次 */
-
-  /* 单工作区：一次只显示一个 section，其余隐藏；DOM 全部保留供脚本与测试使用 */
-  body.rail-mode .panel-cols { display:block; }
-  body.rail-mode .panel-side, body.rail-mode .panel-main { border:0; }
-  body.rail-mode .side-tools, body.rail-mode .side-group > .group-head { display:none; }
-  body.rail-mode .section { display:none; padding:28px 30px; border:0; }
-  body.rail-mode .section.active-view { display:block; }
-  body.rail-mode .section.active-view .tool-head { cursor:default; }
-  body.rail-mode .section.active-view .sec-caret { display:none; }
-  body.rail-mode .section.active-view .sec-body { display:block; }
-  body.rail-mode .section.active-view .sec-body > .sec-inner { overflow:visible; visibility:visible; }
-  body.rail-mode .section.active-view.collapsed .sec-body { grid-template-rows:1fr; }
-  body.rail-mode .quick-nav { display:none; }
-  body.rail-mode .panel-side .section:first-of-type { border-top:0; }
-
-  /* v3.3 顶部主标签 + 二级标签 + 全宽内容；旧图标栏 DOM 保留仅供脚本兼容，视觉上由顶部主标签取代 */
-  #rail { display:none !important; }
-  body.rail-mode .section#sec-home.active-view { display:block; }
-  .home-grid { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:14px; align-items:start; }
-  body.rail-mode .home-grid .section { display:block; padding:18px 20px; border:var(--line); border-radius:14px; background:var(--card); }
-  body.rail-mode .home-grid .section .sec-body { display:block; }
-  .home-grid .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .home-grid .stat-block { margin-top:12px; }
-  .home-actions { margin-top:16px; padding:16px 18px; border:var(--line); border-radius:14px; background:var(--card); }
-  .home-actions-title { font-size:12px; color:var(--muted); letter-spacing:.6px; margin-bottom:10px; }
-  .home-actions-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; }
-  .home-action { display:flex; flex-direction:column; gap:4px; align-items:flex-start; text-align:left; padding:12px 14px; border:var(--line); border-radius:10px; background:transparent; color:var(--text); cursor:pointer; }
-  .home-action:hover { border-color:var(--primary); color:var(--primary); }
-  .home-action b { font-size:13px; font-weight:600; }
-  .home-action span { font-size:11px; color:var(--muted); }
-  .home-action.team-only { display:none; }
-  body.team-mode .home-action.team-only { display:flex; }
-  .home-action.primary-action { border-color:var(--primary); background:rgba(42,124,255,.07); }
-  .home-action.primary-action b { color:var(--primary); }
-  .modal-overlay { position:fixed; inset:0; z-index:90; background:rgba(10,16,28,.48); display:flex; justify-content:flex-end; }
-  .modal-overlay.hidden { display:none; }
-  .modal-drawer { width:min(720px,100%); height:100%; overflow-y:auto; background:var(--card); border-left:var(--line); padding:20px 24px 32px; box-shadow:-12px 0 32px rgba(10,16,28,.18); }
-  .modal-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:12px; margin-bottom:16px; border-bottom:var(--line); }
-  .modal-head b { font-size:15px; font-weight:600; }
-  .modal-close { width:32px; height:32px; border-radius:8px; border:var(--line); background:transparent; color:var(--muted); cursor:pointer; font-size:18px; line-height:1; }
-  .modal-close:hover { color:var(--primary); border-color:var(--primary); }
-  body.modal-open { overflow:hidden; }
-  body.rail-mode .modal-body .section { display:block; padding:0; border:0; }
-  body.rail-mode .modal-body .section.team-only { display:block !important; }
-  /* v3.2 设置中心：单一抽屉 + 内部分标签，收纳全部配置类模块 */
-  .settings-tabs { display:flex; gap:6px; overflow-x:auto; flex:none; padding-bottom:12px; margin-bottom:14px; border-bottom:var(--line); scrollbar-width:thin; }
-  .settings-tab { flex:none; padding:7px 12px; font-size:12px; border-radius:8px; border:var(--line); background:transparent; color:var(--muted); cursor:pointer; white-space:nowrap; }
-  .settings-tab:hover { color:var(--primary); border-color:var(--primary); }
-  .settings-tab.active { background:var(--primary); color:#fff; border-color:var(--primary); }
-  .settings-tab.team-only { display:none; }
-  body.team-mode .settings-tab.team-only { display:inline-block; }
-  body.rail-mode .settings-body .section { display:none; padding:0; border:0; }
-  body.rail-mode .settings-body .section.active-setting { display:block; }
-  body.rail-mode .settings-body .section.active-setting .sec-body { display:block; }
-  body.rail-mode .settings-body .section.active-setting .sec-body > .sec-inner { overflow:visible; visibility:visible; }
-  body.rail-mode .settings-body .section.active-setting.collapsed .sec-body { grid-template-rows:1fr; }
-  body.rail-mode .settings-body .section.team-only { display:none !important; }
-  body.team-mode .settings-body .section.team-only.active-setting { display:block !important; }
-  @media (max-width:860px) {
-    .home-grid { grid-template-columns:1fr; }
-  }
-  @media (max-width:720px) {
-    .modal-drawer { width:100%; border-left:0; padding:16px 16px 28px; }
-  }
-
-  /* P2：模块搜索 / 折叠展开 / 组折叠 */
-  .side-tools { display:flex; align-items:center; gap:8px; padding:14px 20px 2px; }
-  .side-tools .search-box { flex:1 1 auto; min-width:0; }
-  .side-tools .side-actions { display:flex; gap:6px; flex:none; }
-  .side-tools .side-actions button {
-    font-size:11px; padding:6px 9px; border-radius:8px; border:var(--line);
-    background:transparent; color:var(--muted); cursor:pointer; white-space:nowrap;
-  }
-  .side-tools .side-actions button:hover { color:var(--primary); border-color:var(--primary); }
-  .group-head[role="button"] { cursor:pointer; user-select:none; }
-  .grp-no { flex:none; font-size:10px; color:var(--muted); opacity:.7; font-variant-numeric:tabular-nums; }
-  .group-head.current { color:var(--primary); }
-  .group-head.current .grp-no { color:var(--primary); opacity:1; }
-  .grp-caret { flex:none; font-size:9px; color:var(--muted); transition:transform .18s ease; }
-  .side-group.collapsed .grp-caret { transform:rotate(-90deg); }
-  .side-group.collapsed .section { display:none; }
-  .section-toggle { cursor:pointer; user-select:none; }
-  .sec-caret { margin-left:auto; flex:none; font-size:9px; color:var(--muted); transition:transform .18s ease; }
-  .section.collapsed .sec-caret { transform:rotate(-90deg); }
-  .sec-body { display:grid; grid-template-rows:1fr; transition:grid-template-rows .18s ease; }
-  .sec-body > .sec-inner { min-height:0; overflow:hidden; }
-  .section.collapsed .sec-body { grid-template-rows:0fr; }
-  .section.collapsed .sec-body > .sec-inner { visibility:hidden; }
-  .section.search-hit { box-shadow: inset 2px 0 0 var(--primary); background:rgba(79,140,255,.05); }
-  .section.search-hit .tool-head h2 { color:var(--primary); }
-  .section.filtered-out { display:none !important; }
+  .section .tool-head { padding-bottom: 12px; margin-bottom: 14px; border-bottom: var(--line); }
+  /* 每个功能卡片的强调色，便于一眼区分 */
+  #sec-integration { --accent: #4f8cff; }
+  #sec-channels { --accent: #8b5cf6; }
+  #sec-reach { --accent: #06b6d4; }
+  #sec-rules { --accent: #f59e0b; }
+  #sec-key { --accent: #ef4444; }
+  #sec-send { --accent: #22c55e; }
+  #sec-tips { --accent: #64748b; }
+  #sec-team { --accent: #6366f1; }
+  #sec-stats { --accent: #3b82f6; }
+  #sec-list { --accent: #14b8a6; }
 
   /* ---------- 表单 ---------- */
   label { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 5px; }
@@ -366,15 +251,12 @@ const UI_CSS = `
 
   /* ---------- 工具模块：统一头部 / 状态 / 卡片 ---------- */
   .tool-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .tool-head h2 { margin: 0; line-height: 20px; }
+  .tool-head h2 { margin: 0; }
   .tool-badge {
     flex: none; font-size: 10.5px; color: var(--muted); line-height: 1.5;
     border: var(--line); border-radius: 999px; padding: 1px 8px;
   }
-  .tool-badge.on { color: var(--ok); border-color: var(--ok); background: rgba(22,163,74,.08); }
-  .tool-badge.idle { color: var(--muted); border-color: var(--border); }
-  .tool-badge.loading { color: var(--primary); border-color: var(--primary); background: rgba(79,140,255,.08); }
-  .tool-badge.optional { border-style: dashed; color: var(--muted-strong); }
+  .tool-badge.on { color: var(--ok); border-color: var(--ok); }
   .tool-note { font-size: 12px; color: var(--muted); margin: 7px 0 14px; line-height: 1.65; }
   .tool-note b { color: var(--text); font-weight: 600; }
   .inline-status {
@@ -389,7 +271,7 @@ const UI_CSS = `
   .inline-status.info { color: var(--muted); }
 
   /* ---------- 推送接入方式切换 ---------- */
-  .intg-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; margin: 2px 0 12px; }
+  .intg-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 2px 0 12px; }
   .intg-tab {
     font-size: 11px; padding: 6px 4px; border-radius: 8px;
     border: var(--line); background: transparent; color: var(--muted); cursor: pointer;
@@ -464,9 +346,7 @@ const UI_CSS = `
   .status .edition-toggle:hover .et-name { color: var(--primary); }
   button.danger { color: var(--danger); }
   button:disabled { opacity: .5; cursor: not-allowed; }
-  .row { display: flex; gap: 8px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
-  .row.tight { margin-top: 8px; }
-  .panel-side button { min-height: 32px; padding: 7px 12px; font-size: 12.5px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
 
   /* ---------- 自检条 ---------- */
   .diag-strip { border-bottom: var(--line); background: rgba(79,140,255,.05); }
@@ -745,33 +625,21 @@ const UI_CSS = `
     --border:#2b303b; --primary:#4f8cff; --primary-hover:#3b74e0; --danger:#f87171; --ok:#4ade80;
   }
 
-  /* ---------- v2.0：快捷导航 ---------- */
-  .quick-nav { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 14px; }
+  /* ---------- v3.4：快捷导航做成独立卡片 ---------- */
+  .quick-nav {
+    display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 18px;
+    padding:10px 12px; background:var(--card); border:var(--line);
+    border-radius:14px; box-shadow:var(--card-shadow);
+  }
   .quick-nav a {
-    font-size:11.5px; color:var(--muted); text-decoration:none; border:var(--line);
-    border-radius:999px; padding:4px 11px; background:transparent;
+    font-size:11.5px; color:var(--muted); text-decoration:none; border:1px solid transparent;
+    border-radius:999px; padding:6px 12px; background:var(--bg);
+    transition:background .15s, color .15s, border-color .15s;
   }
-  .quick-nav a:hover, .quick-nav a.active { color:var(--primary); border-color:var(--primary); }
-  .quick-nav a.active { background:rgba(79,140,255,.1); position:relative; }
-  .quick-nav a.active::after { content:''; position:absolute; left:11px; right:11px; bottom:-3px; height:2px; border-radius:2px; background:var(--primary); }
-  /* v2.9：导航按组分层，组标签即一级层级标识 */
-  .quick-nav .nav-group { display:inline-flex; align-items:center; margin-left:8px; flex:none; }
-  .quick-nav .nav-group:first-child { margin-left:0; }
-  .quick-nav .nav-group::before { content:''; width:1px; height:12px; background:var(--border); margin-right:8px; }
-  .quick-nav .nav-group:first-child::before { display:none; }
-  .quick-nav .nav-group i {
-    font-style:normal; font-size:10px; letter-spacing:.4px; color:var(--muted);
-    opacity:.85; white-space:nowrap;
-  }
-  .quick-nav .nav-group.current i { color:var(--primary); opacity:1; font-weight:600; }
+  .quick-nav a:hover, .quick-nav a.active { color:var(--primary); border-color:var(--primary); background:var(--card); }
   /* 连接状态移到导航行最右侧；窄屏独占一行，避免挤压导航项 */
   .quick-nav .nav-status { display:inline-flex; align-items:center; gap:7px; margin-left:auto; font-size:11.5px; color:var(--muted); white-space:nowrap; }
-  @media (max-width: 600px) {
-    .quick-nav .nav-status { flex:1 1 100%; margin-left:0; padding-left:2px; }
-    .quick-nav .nav-group { margin-left:4px; }
-    .quick-nav .nav-group::before { display:none; }
-    .quick-nav .nav-group i { font-size:9.5px; }
-  }
+  @media (max-width: 600px) { .quick-nav .nav-status { flex:1 1 100%; margin-left:0; padding-left:2px; } }
 
   /* ---------- 服务状态横条：与配置自检同款，顶部按钮点击显示 ---------- */
   .health-strip { border-bottom: var(--line); background: rgba(34,197,94,.06); }
@@ -837,9 +705,6 @@ const UI_CSS = `
   body.team-mode .team-only { display:flex !important; }
   body.team-mode .team-only.section { display:block !important; }
   body.team-mode .personal-only { display:none !important; }
-  /* 单工作区下：团队区块仅在激活时显示，覆盖 team-mode 的 display:block */
-  body.rail-mode .section.team-only { display:none !important; }
-  body.rail-mode .section.team-only.active-view { display:block !important; }
   .reach-type-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); gap:6px; margin:8px 0 12px; }
   .reach-type-btn {
     font-size:11px; padding:8px 4px; border:var(--line); border-radius:9px;
@@ -900,16 +765,6 @@ const UI_CSS = `
   /* ---------- v2.0：<600px 移动端深度适配 ---------- */
   @media (max-width: 600px) {
     .wrap { padding:16px 12px 78px; }
-    /* 单工作区：图标栏横向滚动吸顶，工作区占满宽度 */
-    .app-shell { display:block; }
-    .rail { position:sticky; top:0; z-index:20; flex-direction:row; gap:4px; overflow-x:auto; overflow-y:hidden; max-height:none; padding:8px; border-radius:12px; margin-bottom:12px; scrollbar-width:none; }
-    .rail::-webkit-scrollbar { display:none; }
-    .rail-brand, .rail-group-label, .rail-foot, .rail-search { display:none; }
-    .rail-item { flex:0 0 auto; width:auto; padding:8px 11px; gap:6px; border-radius:8px; }
-    .rail-item .r-label { flex:none; }
-    .rail-item .r-dot { display:none; }
-    .view-head { padding:0 4px; }
-    body.rail-mode .section { padding:18px 16px; }
     header.top { align-items:flex-start; }
     /* 顶部栏：状态/版本一行，操作按钮整行换行且左右对齐 */
     .status { width:100%; justify-content:flex-start; gap:8px 8px; }
@@ -918,11 +773,7 @@ const UI_CSS = `
     .status .ghost, .status .icon-link { height:34px; padding:0 9px; font-size:12px; }
     .status .icon-link { width:34px; padding:0; }
     .brand h1 { font-size:17px; }
-    .section { padding:16px 14px; }
-    .panel-side .section { padding:16px 14px; }
-    .group-head { padding:12px 14px 0; }
-    .side-tools { padding:12px 14px 2px; }
-    .side-tools .side-actions button { padding:6px 7px; font-size:10.5px; }
+    .section { padding:18px 16px; }
     .panel-cols { grid-template-columns:1fr; }
     .intg-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .intg-code { max-height:200px; font-size:12px; }
@@ -1034,7 +885,7 @@ const UI_CSS = `
   .remember-master { margin:8px 0 2px; font-size:12px; color:var(--muted); }
   .remember-master input { width:auto; margin:0; accent-color:var(--primary); }
   #masterSaveHint { min-height:16px; }
-  #forgetMasterRow { margin-top:8px; }
+  #forgetMasterRow { margin-top:6px; }
 `;
 
 // L3：中英文字典随页面下发，不依赖外部资源；模板注入点由 applyTurnstile 统一处理。
@@ -1046,9 +897,7 @@ const I18N_JS = `
       'app.name': '通知中心',
       'app.sub': '免费、免服务器的消息通知',
       'nav.integration': '接入', 'nav.channels': '渠道', 'nav.rules': '规则', 'nav.keys': '密钥',
-      'nav.send': '发送', 'nav.list': '通知', 'nav.stats': '统计', 'nav.docs': 'API 文档', 'nav.tips': '贴士',
-      'group.start': '快速开始', 'group.channels': '通道配置', 'group.ops': '安全与运维', 'group.workspace': '工作区',
-      'label.moduleSearch': '搜索模块或字段…', 'btn.expandModules': '展开全部模块', 'btn.collapseModules': '折叠全部模块',
+      'nav.send': '发送', 'nav.list': '通知', 'nav.stats': '统计', 'nav.docs': 'API 文档',
       'header.theme': '主题', 'header.diag': '配置自检', 'header.health': '服务状态', 'header.logout': '退出', 'header.lang': 'EN', 'header.more': '更多',
       'header.github': 'GitHub 项目主页', 'header.backTop': '回到顶部',
       'tips.title': '使用小贴士', 'tips.badge': '快速上手', 'tips.selfhost': '单文件 · 自托管',
@@ -1058,7 +907,7 @@ const I18N_JS = `
       'tips.4': '把「通知中心」地址收藏到手机桌面，或复制上方 curl 接入现有脚本，几秒即可完成迁移。',
       'status.connecting': '正在连接…', 'status.live': '已连接', 'status.error': '连接失败',
       'sec.integration': '推送接入', 'sec.channels': '通知渠道', 'sec.rules': '规则与模板',
-      'sec.keys': '密钥与轮换', 'sec.send': '发送测试', 'sec.list': '最近通知', 'sec.stats': '统计看板',
+      'sec.keys': '密钥与轮换', 'sec.send': '发送测试通知', 'sec.list': '最近通知', 'sec.stats': '统计看板',
       'badge.ways': '9 种方式', 'badge.optional': '可选',
       'note.integration': '点标签查看示例，复制后把示例里的密钥换成下方生成的轮换推送密钥即可。',
       'note.channels': '企业微信 / 钉钉 / 飞书可同时启用。Webhook 只保存在你自己的 KV，面板展示时自动脱敏。',
@@ -1108,9 +957,7 @@ const I18N_JS = `
       'app.name': 'Notification Center',
       'app.sub': 'Free, serverless message notifications',
       'nav.integration': 'Integrations', 'nav.channels': 'Channels', 'nav.rules': 'Rules', 'nav.keys': 'Keys',
-      'nav.send': 'Send', 'nav.list': 'Messages', 'nav.stats': 'Stats', 'nav.docs': 'API Docs', 'nav.tips': 'Tips',
-      'group.start': 'Quick start', 'group.channels': 'Delivery setup', 'group.ops': 'Security & ops', 'group.workspace': 'Workspace',
-      'label.moduleSearch': 'Search modules or fields…', 'btn.expandModules': 'Expand modules', 'btn.collapseModules': 'Collapse modules',
+      'nav.send': 'Send', 'nav.list': 'Messages', 'nav.stats': 'Stats', 'nav.docs': 'API Docs',
       'header.theme': 'Theme', 'header.diag': 'Diagnostics', 'header.health': 'Service status', 'header.logout': 'Sign out', 'header.lang': '中文', 'header.more': 'More',
       'header.github': 'GitHub repository', 'header.backTop': 'Back to top',
       'tips.title': 'Quick tips', 'tips.badge': 'Getting started', 'tips.selfhost': 'Single file · Self-hosted',
@@ -1294,101 +1141,38 @@ const UI_HTML = `<!DOCTYPE html>
   </header>
 
   <nav class="quick-nav" id="quickNav">
-    <span class="nav-group" data-group="start"><i data-i18n="group.start">快速开始</i></span>
-    <a href="#sec-integration" data-nav="sec-integration" data-group="start" data-i18n="nav.integration">接入</a>
-    <a href="#sec-send" data-nav="sec-send" data-group="start" data-i18n="nav.send">发送</a>
-    <span class="nav-group" data-group="channels"><i data-i18n="group.channels">通道配置</i></span>
-    <a href="#sec-channels" data-nav="sec-channels" data-group="channels" data-i18n="nav.channels">渠道</a>
-    <a href="#sec-reach" data-nav="sec-reach" data-group="channels" data-i18n="nav.reach">直达</a>
-    <a href="#sec-rules" data-nav="sec-rules" data-group="channels" data-i18n="nav.rules">规则</a>
-    <span class="nav-group" data-group="ops"><i data-i18n="group.ops">安全与运维</i></span>
-    <a href="#sec-key" data-nav="sec-key" data-group="ops" data-i18n="nav.keys">密钥</a>
-    <a href="#sec-tips" data-nav="sec-tips" data-group="ops" data-i18n="nav.tips">贴士</a>
-    <span class="nav-group" data-group="workspace"><i data-i18n="group.workspace">工作区</i></span>
-    <a href="#sec-team" data-nav="sec-team" data-group="workspace" data-i18n="nav.team" class="team-only">团队</a>
-    <a href="#sec-stats" data-nav="sec-stats" data-group="workspace" data-i18n="nav.stats">统计</a>
-    <a href="#sec-list" data-nav="sec-list" data-group="workspace" data-i18n="nav.list">通知</a>
+    <a href="#sec-integration" data-nav="sec-integration" data-i18n="nav.integration">接入</a>
+    <a href="#sec-channels" data-nav="sec-channels" data-i18n="nav.channels">渠道</a>
+    <a href="#sec-reach" data-nav="sec-reach" data-i18n="nav.reach">直达</a>
+    <a href="#sec-rules" data-nav="sec-rules" data-i18n="nav.rules">规则</a>
+    <a href="#sec-key" data-nav="sec-key" data-i18n="nav.keys">密钥</a>
+    <a href="#sec-send" data-nav="sec-send" data-i18n="nav.send">发送</a>
+    <a href="#sec-team" data-nav="sec-team" data-i18n="nav.team" class="team-only">团队</a>
+    <a href="#sec-list" data-nav="sec-list" data-i18n="nav.list">通知</a>
+    <a href="#sec-stats" data-nav="sec-stats" data-i18n="nav.stats">统计</a>
     <span class="nav-status" role="status">
       <span class="dot" id="dot"></span>
       <span id="statusText">正在连接…</span>
     </span>
   </nav>
 
-  <div class="app-shell">
-  <aside class="rail" id="rail" aria-label="模块导航">
-    <div class="rail-brand"><div class="mini-logo">✦</div><b data-i18n="app.name">通知中心</b></div>
-    <button type="button" class="rail-item active" data-view="sec-home" aria-current="page"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l6-5 6 5v7H2V7zM6 14V9h4v5"/></svg></span><span class="r-label">首页</span><span class="r-dot on"></span></button>
-    <div class="rail-group-label" data-i18n="group.start">快速开始</div>
-    <button type="button" class="rail-item" data-view="sec-send" data-modal="sec-send"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L2 7l5 2 2 5 5-12zM7 9l7-7"/></svg></span><span class="r-label" data-i18n="nav.send">发送</span><span class="r-dot" data-dot="sec-send"></span></button>
-    <button type="button" class="rail-item" data-view="sec-settings" data-settings="1"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.4"/><path d="M8 1.5v2.2M8 12.3v2.2M1.5 8h2.2M12.3 8h2.2M3.4 3.4l1.6 1.6M11 11l1.6 1.6M12.6 3.4L11 5M5 11l-1.6 1.6"/></svg></span><span class="r-label">设置</span><span class="r-dot on"></span></button>
-    <div class="rail-group-label" data-i18n="group.workspace">工作区</div>
-    <button type="button" class="rail-item" data-view="sec-stats"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V9M6 14V5M10 14v-3M14 14V3"/></svg></span><span class="r-label" data-i18n="nav.stats">统计</span><span class="r-dot load" data-dot="sec-stats"></span></button>
-    <button type="button" class="rail-item" data-view="sec-list"><span class="r-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></span><span class="r-label" data-i18n="nav.list">通知</span><span class="r-dot" data-dot="sec-list"></span></button>
-    <div class="rail-foot"><span class="dot live" id="railDot"></span><span id="railStatus" data-i18n="status.connecting">正在连接…</span></div>
-  </aside>
-
-  <div class="workbench">
-    <div class="tabbar" id="tabbar">
-      <div class="tabbar-row">
-        <div class="tabbar-links" id="mainTabs" role="tablist">
-          <button type="button" class="top-tab active" data-group="overview" data-views="sec-home" role="tab" aria-selected="true"><span class="t-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l6-5 6 5v7H2V7zM6 14V9h4v5"/></svg></span>概览</button>
-          <button type="button" class="top-tab" data-group="send" data-views="sec-send" role="tab"><span class="t-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L2 7l5 2 2 5 5-12zM7 9l7-7"/></svg></span>发送</button>
-          <button type="button" class="top-tab" data-group="config" data-views="sec-integration,sec-channels,sec-reach,sec-rules,sec-api" role="tab"><span class="t-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="2.4"/><path d="M8 1.5v2.2M8 12.3v2.2M1.5 8h2.2M12.3 8h2.2M3.4 3.4l1.6 1.6M11 11l1.6 1.6M12.6 3.4L11 5M5 11l-1.6 1.6"/></svg></span>配置</button>
-          <button type="button" class="top-tab" data-group="system" data-views="sec-key,sec-tips,sec-team" role="tab"><span class="t-ico"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="6" cy="4" r="1.6" fill="currentColor" stroke="none"/><circle cx="11" cy="8" r="1.6" fill="currentColor" stroke="none"/></svg></span>系统</button>
-        </div>
-        <div class="tabbar-meta"><span class="dot live" id="tabDot"></span><span id="tabStatus" data-i18n="status.connecting">正在连接…</span></div>
-        <input id="railSearch" type="search" class="tabbar-search" data-i18n-ph="label.moduleSearch" placeholder="搜索功能…" autocomplete="off" aria-label="搜索功能" />
-      </div>
-      <div class="subtabbar" id="subTabs" role="tablist"></div>
-    </div>
-    <div class="view-head">
-      <div class="view-crumb"><span data-i18n="app.name">通知中心</span> / <b id="viewTitle">控制台首页</b></div>
-      <div class="view-meta"><span class="dot" id="viewDot"></span><span id="viewStatus" data-i18n="status.connecting">正在连接…</span></div>
-    </div>
-    <section class="section" id="sec-home">
-      <div class="tool-head">
-        <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7l6-5 6 5v7H2V7zM6 14V9h4v5"/></svg></span><h2>控制台首页</h2></div>
-        <span class="tool-badge on">概览</span>
-      </div>
-      <p class="tool-note">打开即可查看统计看板与最近通知；其他功能点顶部标签切换，一步到位。</p>
-      <div class="home-grid" id="homeGrid"></div>
-      <div class="home-actions">
-        <div class="home-actions-title">功能入口</div>
-        <div class="home-actions-grid">
-          <button type="button" class="home-action" data-goto="sec-send"><b>发送消息</b><span>测试企微 / 钉钉 / 飞书</span></button>
-          <button type="button" class="home-action" data-goto="sec-rules"><b>模板</b><span>通知模板与静默时段</span></button>
-          <button type="button" class="home-action" data-goto="sec-key"><b>密钥</b><span>轮换与安全设置</span></button>
-          <button type="button" class="home-action team-only" data-goto="sec-team"><b>团队</b><span>成员与配额管理</span></button>
-          <button type="button" class="home-action primary-action" data-goto="sec-integration"><b>全部配置 →</b><span>接入 / 渠道 / API / 贴士</span></button>
-        </div>
-      </div>
-    </section>
-    <div class="panel">
+  <div class="panel">
     <div class="diag-strip" id="diagStrip" hidden>
       <div class="diag-inner" id="diagBody"></div>
     </div>
     <div class="health-strip" id="healthStrip" hidden>
       <div class="health-inner">
-        <div class="health-head"><b data-i18n="header.health">服务状态</b><span class="tool-badge idle" id="healthBadge">检查中</span></div>
+        <div class="health-head"><b data-i18n="header.health">服务状态</b><span class="tool-badge" id="healthBadge">检查中</span></div>
         <div class="health-grid" id="healthGrid"></div>
       </div>
     </div>
 
     <div class="panel-cols">
       <div class="panel-side">
-        <div class="side-tools">
-          <div class="search-box"><input id="fModuleSearch" type="search" data-i18n-ph="label.moduleSearch" placeholder="搜索模块或字段…" autocomplete="off" aria-label="搜索模块" /></div>
-          <div class="side-actions">
-            <button type="button" id="btnExpandAll" data-i18n="btn.expandModules">展开全部模块</button>
-            <button type="button" id="btnCollapseAll" data-i18n="btn.collapseModules">折叠全部模块</button>
-          </div>
-        </div>
-        <div class="side-group" data-group="start">
-          <div class="group-head" data-i18n="group.start">快速开始</div>
         <section class="section" id="sec-integration">
           <div class="tool-head">
-            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v3M10 2v3M3.5 6h9v2a4.5 4.5 0 0 1-9 0V6zM8 12.5V14"/></svg></span><h2 data-i18n="sec.integration">推送接入</h2></div>
-            <span class="tool-badge idle" data-i18n="badge.ways">9 种方式</span>
+            <h2 data-i18n="sec.integration">推送接入</h2>
+            <span class="tool-badge" data-i18n="badge.ways">9 种方式</span>
           </div>
           <p class="tool-note" data-i18n="note.integration">点标签查看示例，复制后把示例里的密钥换成下方生成的轮换推送密钥即可。</p>
           <div class="intg-tabs" id="intgTabs"></div>
@@ -1420,39 +1204,10 @@ const UI_HTML = `<!DOCTYPE html>
           </div>
         </section>
 
-        <section class="section" id="sec-send">
-          <div class="tool-head">
-            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L2 7l5 2 2 5 5-12zM7 9l7-7"/></svg></span><h2 data-i18n="sec.send">发送测试</h2></div>
-            <span class="tool-badge idle" id="wecomBadge">企微 —</span>
-            <span class="tool-badge idle" id="sendChannelsBadge">渠道 —</span>
-          </div>
-          <p class="tool-note" data-i18n="note.send">先填标题或内容，点「发送通知」验证链路；密钥可留空以使用浏览器保存值。</p>
-          <label for="fTitle">标题</label>
-          <input id="fTitle" placeholder="例如：构建完成" autocomplete="off" />
-          <label for="fContent">内容</label>
-          <textarea id="fContent" placeholder="支持 {date} 等变量模板，留空亦可发送"></textarea>
-          <label for="fSendToken">发送密钥（SEND_TOKEN 或轮换密钥）</label>
-          <input id="fSendToken" type="password" placeholder="留空则使用已保存的密钥" autocomplete="off" />
-          <div class="hint" id="sendHint"></div>
-          <div class="row">
-            <button class="primary" id="btnSend">发送通知</button>
-            <button class="ghost" id="btnCopyCurl">复制 curl</button>
-            <button class="ghost" id="btnTestWecom" data-i18n="btn.testWecom">测试企微</button>
-            <button class="ghost" id="btnTestDingtalk" data-i18n="btn.testDingtalk">测试钉钉</button>
-            <button class="ghost" id="btnTestFeishu" data-i18n="btn.testFeishu">测试飞书</button>
-          </div>
-          <div class="inline-status" id="sendFeedback" role="status"></div>
-          <div class="hint" id="wecomHint"></div>
-          <div class="hint box" id="curlBox" style="display:none"></div>
-        </section>
-        </div>
-
-        <div class="side-group" data-group="channels">
-          <div class="group-head" data-i18n="group.channels">通道配置</div>
         <section class="section" id="sec-channels">
           <div class="tool-head">
-            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11V7a4 4 0 0 1 8 0v4l1.5 2h-11L4 11zM6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg></span><h2 data-i18n="sec.channels">通知渠道</h2></div>
-            <span class="tool-badge loading" id="channelBadge">读取中</span>
+            <h2 data-i18n="sec.channels">通知渠道</h2>
+            <span class="tool-badge" id="channelBadge">读取中</span>
           </div>
           <p class="tool-note" data-i18n="note.channels">企业微信 / 钉钉 / 飞书可同时启用。Webhook 只保存在你自己的 KV，面板展示时自动脱敏。</p>
           <div id="channelList"></div>
@@ -1465,8 +1220,8 @@ const UI_HTML = `<!DOCTYPE html>
 
         <section class="section" id="sec-reach">
           <div class="tool-head">
-            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="1.5" width="8" height="13" rx="2"/><path d="M7 12.2h2"/></svg></span><h2 data-i18n="sec.reach">手机直达</h2></div>
-            <span class="tool-badge loading" id="reachBadge" data-i18n="badge.reach">读取中</span>
+            <h2 data-i18n="sec.reach">手机直达</h2>
+            <span class="tool-badge" id="reachBadge" data-i18n="badge.reach">读取中</span>
           </div>
           <p class="tool-note" data-i18n="note.reach">把通知直接推到你的手机：Bark / PushDeer / Telegram / 企业微信应用。密钥只存你自己的 KV，面板自动脱敏。</p>
           <div class="hint" data-i18n="label.reachType">推送方式</div>
@@ -1503,12 +1258,12 @@ const UI_HTML = `<!DOCTYPE html>
           </div>
           <label data-i18n="label.reachName">备注名称</label>
           <input type="text" id="fReachName" placeholder="例如：我的 iPhone" autocomplete="off" />
-          <div class="row tight">
+          <div class="row" style="margin-top:10px">
             <button class="primary" id="btnAddReach" data-i18n="btn.addReach">添加直达</button>
           </div>
           <div id="reachList" style="margin-top:12px"></div>
           <div class="inline-status" id="reachStatus" role="status"></div>
-          <div class="row tight">
+          <div class="row" style="margin-top:10px">
             <button class="primary" id="btnSaveReach" data-i18n="btn.saveReach">保存直达配置</button>
           </div>
           <div class="hint" id="reachHint">保存需要管理主密钥 SEND_TOKEN。</div>
@@ -1516,12 +1271,12 @@ const UI_HTML = `<!DOCTYPE html>
 
         <section class="section" id="sec-rules">
           <div class="tool-head">
-            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12M2 8h12M2 12h12"/><circle cx="6" cy="4" r="1.6" fill="currentColor" stroke="none"/><circle cx="11" cy="8" r="1.6" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span><h2 data-i18n="sec.rules">规则与模板</h2></div>
-            <span class="tool-badge optional" id="ruleBadge" data-i18n="badge.optional">可选</span>
+            <h2 data-i18n="sec.rules">规则与模板</h2>
+            <span class="tool-badge" id="ruleBadge" data-i18n="badge.optional">可选</span>
           </div>
           <p class="tool-note" data-i18n="note.rules">静默时段内的消息仍会存入通知中心，只是不推送到外部渠道。</p>
           <label><input type="checkbox" id="fQuietEnabled" style="width:auto;margin-right:6px" />启用静默时段</label>
-          <div class="row tight">
+          <div class="row" style="margin-top:8px">
             <input type="time" id="fQuietStart" value="23:00" style="flex:1" />
             <input type="time" id="fQuietEnd" value="07:00" style="flex:1" />
           </div>
@@ -1534,14 +1289,11 @@ const UI_HTML = `<!DOCTYPE html>
           <div class="inline-status" id="ruleStatus" role="status"></div>
           <div class="hint box" id="varPreview" style="display:none"></div>
         </section>
-        </div>
 
-        <div class="side-group" data-group="ops">
-          <div class="group-head" data-i18n="group.ops">安全与运维</div>
         <section class="section" id="sec-key">
           <div class="tool-head">
-            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="3"/><path d="M7.2 8.2L14 15M11.5 12.5l1.5-1.5"/></svg></span><h2 data-i18n="sec.keys">密钥与轮换</h2></div>
-            <span class="tool-badge loading" id="keyBadge">读取中</span>
+            <h2 data-i18n="sec.keys">密钥与轮换</h2>
+            <span class="tool-badge" id="keyBadge">读取中</span>
           </div>
           <p class="tool-note" data-i18n="note.keys">软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，仅用于下方操作，不要填进软件。</p>
           <label for="fMasterToken">管理主密钥 SEND_TOKEN</label>
@@ -1561,10 +1313,36 @@ const UI_HTML = `<!DOCTYPE html>
           <div class="hint" id="rotateHint"></div>
         </section>
 
+        <section class="section" id="sec-send">
+          <div class="tool-head">
+            <h2 data-i18n="sec.send">发送测试通知</h2>
+            <span class="tool-badge" id="wecomBadge">企微 —</span>
+            <span class="tool-badge" id="sendChannelsBadge">渠道 —</span>
+          </div>
+          <p class="tool-note" data-i18n="note.send">先填标题或内容，点「发送通知」验证链路；密钥可留空以使用浏览器保存值。</p>
+          <label for="fTitle">标题</label>
+          <input id="fTitle" placeholder="例如：构建完成" autocomplete="off" />
+          <label for="fContent">内容</label>
+          <textarea id="fContent" placeholder="支持 {date} 等变量模板，留空亦可发送"></textarea>
+          <label for="fSendToken">发送密钥（SEND_TOKEN 或轮换密钥）</label>
+          <input id="fSendToken" type="password" placeholder="留空则使用已保存的密钥" autocomplete="off" />
+          <div class="hint" id="sendHint"></div>
+          <div class="row">
+            <button class="primary" id="btnSend">发送通知</button>
+            <button class="ghost" id="btnCopyCurl">复制 curl</button>
+            <button class="ghost" id="btnTestWecom" data-i18n="btn.testWecom">测试企微</button>
+            <button class="ghost" id="btnTestDingtalk" data-i18n="btn.testDingtalk">测试钉钉</button>
+            <button class="ghost" id="btnTestFeishu" data-i18n="btn.testFeishu">测试飞书</button>
+          </div>
+          <div class="inline-status" id="sendFeedback" role="status"></div>
+          <div class="hint" id="wecomHint"></div>
+          <div class="hint box" id="curlBox" style="display:none"></div>
+        </section>
+
         <section class="section" id="sec-tips">
           <div class="tool-head">
-            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a3 3 0 1 1 6 0c0 1.5-1 2-1.5 3h-3C6 12 5 11.5 5 10zM6.5 15h3"/></svg></span><h2 data-i18n="tips.title">使用小贴士</h2></div>
-            <span class="tool-badge optional" data-i18n="tips.badge">快速上手</span>
+            <h2 data-i18n="tips.title">使用小贴士</h2>
+            <span class="tool-badge" data-i18n="tips.badge">快速上手</span>
           </div>
           <div class="tips-list">
             <div class="tips-item"><span class="tips-ico">1</span><span class="tips-txt" data-i18n="tips.1">软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，不要填进任何客户端或软件。</span></div>
@@ -1578,26 +1356,13 @@ const UI_HTML = `<!DOCTYPE html>
             <span data-i18n="tips.selfhost">单文件 · 自托管</span>
           </div>
         </section>
-
-        <section class="section" id="sec-api">
-          <div class="tool-head">
-            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3L2 8l4 5M10 3l4 5-4 5"/></svg></span><h2>API 文档</h2></div>
-            <span class="tool-badge idle">OpenAPI</span>
-          </div>
-          <p class="tool-note">推送地址与参数说明都在这里；完整字段定义可打开在线文档。</p>
-          <div class="hint box" id="apiEndpoint">POST /api/send · GET /api/messages · GET /api/stats</div>
-          <div class="row"><button class="ghost" id="btnOpenApiDocs" type="button">打开完整 API 文档</button></div>
-        </section>
-        </div>
       </div>
 
       <div class="panel-main">
-        <div class="side-group" data-group="workspace">
-          <div class="group-head" data-i18n="group.workspace">工作区</div>
         <section class="section team-only" id="sec-team">
           <div class="tool-head">
-            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="5" r="2.5"/><path d="M1.5 14c0-2.5 2-4.5 4.5-4.5s4.5 2 4.5 4.5M10.5 3a2.5 2.5 0 0 1 0 5M11 9.5c2 .5 3.5 2.3 3.5 4.5"/></svg></span><h2 data-i18n="sec.team">团队成员</h2></div>
-            <span class="tool-badge idle" id="teamBadge" data-i18n="badge.team">成员 0</span>
+            <h2 data-i18n="sec.team">团队成员</h2>
+            <span class="tool-badge" id="teamBadge" data-i18n="badge.team">成员 0</span>
           </div>
           <p class="tool-note" data-i18n="note.team">团队版可添加成员、分配独立密钥与每日配额。成员数据与个人版隔离；关闭开关即回到个人版。</p>
           <div class="member-form" id="memberForm">
@@ -1605,11 +1370,11 @@ const UI_HTML = `<!DOCTYPE html>
               <input type="text" id="fMemberId" placeholder="成员 ID（小写字母/数字，2-32 位）" autocomplete="off" style="flex:1" />
               <input type="text" id="fMemberName" placeholder="显示名称" autocomplete="off" style="flex:1" />
             </div>
-            <div class="row tight">
+            <div class="row" style="margin-top:8px">
               <input type="number" id="fMemberQuota" value="200" min="1" max="100000" placeholder="每日配额" style="flex:1" />
               <input type="password" id="fMemberSendKey" placeholder="发送密钥（留空自动生成）" autocomplete="off" style="flex:1" />
             </div>
-            <div class="row tight">
+            <div class="row" style="margin-top:8px">
               <button class="primary" id="btnSaveMember" data-i18n="btn.saveMember">保存成员</button>
             </div>
           </div>
@@ -1620,8 +1385,8 @@ const UI_HTML = `<!DOCTYPE html>
 
         <section class="section" id="sec-stats">
           <div class="tool-head">
-            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 14V9M6 14V5M10 14v-3M14 14V3"/></svg></span><h2 data-i18n="sec.stats">统计看板</h2></div>
-            <span class="tool-badge loading" id="statsBadge">读取中</span>
+            <h2 data-i18n="sec.stats">统计看板</h2>
+            <span class="tool-badge" id="statsBadge">读取中</span>
           </div>
           <div class="stats-grid" id="statsCards"><div class="stat-card sk" aria-busy="true" aria-label="统计加载中"><div class="sk-line wide"></div><div class="sk-line" style="margin-top:9px;width:52%"></div></div></div>
           <div class="stat-block"><h3 data-i18n="stats.sources">来源分布</h3><div id="statsSources"></div></div>
@@ -1631,7 +1396,7 @@ const UI_HTML = `<!DOCTYPE html>
 
         <section class="section" id="sec-list">
           <div class="list-head">
-            <div class="sec-title"><span class="sec-ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 4h8M5.5 8h8M5.5 12h8M2.5 4h.01M2.5 8h.01M2.5 12h.01"/></svg></span><h2 data-i18n="sec.list">最近通知</h2></div>
+            <h2 data-i18n="sec.list">最近通知</h2>
             <div class="list-actions">
               <span class="count" id="count"></span>
               <button class="ghost toggle-all" id="btnToggleAll" data-i18n="btn.toggleAll">全部展开</button>
@@ -1654,26 +1419,8 @@ const UI_HTML = `<!DOCTYPE html>
             </div>
           </div>
         </section>
-        </div>
       </div>
     </div>
-    </div>
-  </div>
-  </div>
-</div>
-
-<div class="modal-overlay hidden" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal-drawer">
-    <div class="modal-head"><b id="modalTitle">功能</b><button type="button" class="modal-close" id="btnModalClose" aria-label="关闭弹窗">×</button></div>
-    <div class="modal-body" id="modalBody"></div>
-  </div>
-</div>
-
-<div class="modal-overlay hidden" id="settingsOverlay" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
-  <div class="modal-drawer">
-    <div class="modal-head"><b id="settingsTitle">设置中心</b><button type="button" class="modal-close" id="btnSettingsClose" aria-label="关闭设置中心">×</button></div>
-    <div class="settings-tabs" id="settingsTabs" role="tablist"></div>
-    <div class="modal-body settings-body" id="settingsBody"></div>
   </div>
 </div>
 
@@ -2146,7 +1893,7 @@ const UI_HTML = `<!DOCTYPE html>
     }
     $('healthGrid').innerHTML = html;
     $('healthBadge').textContent = good + '/' + items.length + ' 正常';
-    $('healthBadge').className = 'tool-badge ' + (good === items.length ? 'on' : 'idle');
+    $('healthBadge').className = 'tool-badge' + (good === items.length ? ' on' : '');
     $('btnHealth').style.display = 'flex';
     if (good !== items.length) $('healthStrip').hidden = false;
     if (!$('btnHealth').dataset.bound) {
@@ -2179,7 +1926,7 @@ const UI_HTML = `<!DOCTYPE html>
       : '尚未生成轮换密钥：填入 SEND_TOKEN 后点「生成新密钥」。';
     var badge = $('keyBadge');
     badge.textContent = s.rotatingKeyReady ? '已就绪' : '未生成';
-    badge.className = 'tool-badge ' + (s.rotatingKeyReady ? 'on' : 'idle');
+    badge.className = 'tool-badge' + (s.rotatingKeyReady ? ' on' : '');
   }
 
   function sourceChips() {
@@ -2328,7 +2075,7 @@ const UI_HTML = `<!DOCTYPE html>
       if (!s || !s.ok) return;
       var badge = $('statsBadge');
       badge.textContent = s.total + ' 条';
-      badge.className = 'tool-badge ' + (s.total ? 'on' : 'idle');
+      badge.className = 'tool-badge' + (s.total ? ' on' : '');
       var NL = String.fromCharCode(10);
       var maxDay = 1;
       for (var i = 0; i < s.daily.length; i++) maxDay = Math.max(maxDay, s.daily[i].count);
@@ -2511,7 +2258,7 @@ const UI_HTML = `<!DOCTYPE html>
     var badge = $('reachBadge');
     var ready = items.filter(function (t) { return t.configured && t.enabled !== false; }).length;
     badge.textContent = ready + '/' + items.length + ' 已配置';
-    badge.className = 'tool-badge ' + (ready ? 'on' : 'idle');
+    badge.className = 'tool-badge' + (ready ? ' on' : '');
   }
 
   function loadReach() {
@@ -2584,11 +2331,6 @@ const UI_HTML = `<!DOCTYPE html>
     document.body.classList.toggle('team-mode', Boolean(isTeam));
     var name = $('editionName');
     if (name) name.textContent = T(isTeam ? 'edition.team' : 'edition.personal');
-    // v3.3：团队开关直接切到团队视图（系统标签下）；切回个人版若当前在团队视图则回首页
-    if (window.CFN_RAIL) {
-      if (isTeam) window.CFN_RAIL.show('sec-team', true);
-      else if (window.CFN_RAIL.current && window.CFN_RAIL.current() === 'sec-team') window.CFN_RAIL.show('sec-home', true);
-    }
     if (isTeam) loadTeamMembers();
   }
 
@@ -2626,7 +2368,7 @@ const UI_HTML = `<!DOCTYPE html>
     var badge = $('teamBadge');
     if (badge) {
       badge.textContent = items.length + ' 成员';
-      badge.className = 'tool-badge ' + (items.length ? 'on' : 'idle');
+      badge.className = 'tool-badge' + (items.length ? ' on' : '');
     }
   }
 
@@ -2747,7 +2489,7 @@ const UI_HTML = `<!DOCTYPE html>
         : '未配置 WECOM_WEBHOOK，可在 Worker Secrets 或渠道面板中设置后开启推送。';
       var wb = $('wecomBadge');
       wb.textContent = wecomReady ? '企微已开启' : '企微未配置';
-      wb.className = 'tool-badge ' + (wecomReady ? 'on' : 'idle');
+      wb.className = 'tool-badge' + (wecomReady ? ' on' : '');
       // v2.2：三个渠道的测试按钮按各自配置状态独立启用，不再依赖企微 Webhook。
       var ids = [
         ['btnTestWecom', 'wecom', '企业微信'],
@@ -2768,7 +2510,7 @@ const UI_HTML = `<!DOCTYPE html>
       var cb = $('sendChannelsBadge');
       if (cb) {
         cb.textContent = ready + '/' + ids.length + ' 渠道可用';
-        cb.className = 'tool-badge ' + (ready ? 'on' : 'idle');
+        cb.className = 'tool-badge' + (ready ? ' on' : '');
       }
       renderDiagnostics(s);
       renderKeyStatus(s);
@@ -2850,380 +2592,16 @@ const UI_HTML = `<!DOCTYPE html>
     toast(next === 'en' ? 'Switched to English' : '已切换为中文');
   });
 
-  function setActiveNav(a) {
-    var activeGroup = a ? a.getAttribute('data-group') : null;
-    Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (n) {
-      var on = n === a;
-      n.className = on ? 'active' : (n.classList.contains('team-only') ? 'team-only' : '');
-      var target = $(n.getAttribute('data-nav'));
-      if (target) target.classList.toggle('in-view', on);
-    });
-    // v2.9：导航项与所属组标签、面板组头三处同步高亮，明确当前位置
-    Array.prototype.forEach.call(document.querySelectorAll('.quick-nav .nav-group'), function (n) {
-      n.classList.toggle('current', !!activeGroup && n.getAttribute('data-group') === activeGroup);
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('.side-group'), function (grp) {
-      var gh = grp.querySelector('.group-head');
-      if (gh) gh.classList.toggle('current', !!activeGroup && grp.getAttribute('data-group') === activeGroup);
-    });
-  }
-
   $('quickNav').addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-nav]');
     if (!a) return;
     var el = $(a.getAttribute('data-nav'));
     if (!el) return;
-    // P2：目标区块若被折叠或过滤，先恢复可见再滚动
-    if (window.CFN_SIDEBAR) window.CFN_SIDEBAR.reveal(a.getAttribute('data-nav'));
     if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    setActiveNav(a);
+    Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (n) {
+      n.className = n === a ? 'active' : '';
+    });
   });
-
-  // P2：左列模块搜索、区块折叠与状态记忆（禁用 JS 时全部内容仍可见）
-  (function initSidebar() {
-    var side = document.querySelector('.panel-side');
-    if (!side) return;
-    var STORE = 'cfn_side_sections';
-    var defaults = { 'sec-integration': true, 'sec-send': true };
-    var sections = Array.prototype.slice.call(side.querySelectorAll('.section'));
-    var search = $('fModuleSearch');
-
-    function readSaved() {
-      try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; }
-    }
-    function isOpen(sec, saved) {
-      return Object.prototype.hasOwnProperty.call(saved, sec.id) ? !!saved[sec.id] : defaults[sec.id] === true;
-    }
-    function persist() {
-      var m = {}, saved = readSaved();
-      sections.forEach(function (s) { m[s.id] = !s.classList.contains('collapsed'); });
-      Object.keys(saved).forEach(function (k) { if (!(k in m)) m[k] = saved[k]; });
-      try { localStorage.setItem(STORE, JSON.stringify(m)); } catch (e) {}
-    }
-    function setSection(sec, open, silent) {
-      if (!sec) return;
-      sec.classList.toggle('collapsed', !open);
-      var head = sec.querySelector('.tool-head');
-      if (head) head.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (!silent) persist();
-    }
-    function setGroup(grp, collapsed) {
-      if (!grp) return;
-      grp.classList.toggle('collapsed', collapsed);
-      var gh = grp.querySelector('.group-head');
-      if (gh) gh.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
-    }
-
-    // 运行时包裹内容：HTML 字面量保持简洁，DOM 保留、表单逻辑不受影响
-    sections.forEach(function (sec) {
-      var head = sec.querySelector('.tool-head');
-      if (!head || sec.querySelector('.sec-body')) return;
-      var body = document.createElement('div');
-      body.className = 'sec-body';
-      var inner = document.createElement('div');
-      inner.className = 'sec-inner';
-      while (head.nextSibling) inner.appendChild(head.nextSibling);
-      body.appendChild(inner);
-      sec.appendChild(body);
-      head.classList.add('section-toggle');
-      head.setAttribute('role', 'button');
-      head.setAttribute('tabindex', '0');
-      head.setAttribute('aria-expanded', 'true');
-      var caret = document.createElement('span');
-      caret.className = 'sec-caret';
-      caret.setAttribute('aria-hidden', 'true');
-      caret.textContent = '▾';
-      head.appendChild(caret);
-    });
-
-    var saved = readSaved();
-    sections.forEach(function (sec) { setSection(sec, isOpen(sec, saved), true); });
-
-    Array.prototype.forEach.call(document.querySelectorAll('.side-group'), function (grp, idx) {
-      var gh = grp.querySelector('.group-head');
-      if (!gh) return;
-      var no = document.createElement('span');
-      no.className = 'grp-no';
-      no.setAttribute('aria-hidden', 'true');
-      no.textContent = ('0' + (idx + 1)).slice(-2);
-      gh.insertBefore(no, gh.firstChild);
-      // 工作区组只做层级标识，不折叠右列内容，避免影响消息与统计查看
-      if (grp.getAttribute('data-group') === 'workspace') return;
-      gh.setAttribute('role', 'button');
-      gh.setAttribute('tabindex', '0');
-      gh.setAttribute('aria-expanded', 'true');
-      var caret = document.createElement('span');
-      caret.className = 'grp-caret';
-      caret.setAttribute('aria-hidden', 'true');
-      caret.textContent = '▾';
-      gh.appendChild(caret);
-      function toggle() {
-        var collapsing = !grp.classList.contains('collapsed');
-        setGroup(grp, collapsing);
-        Array.prototype.forEach.call(grp.querySelectorAll('.section'), function (s) { setSection(s, !collapsing, true); });
-        persist();
-      }
-      gh.addEventListener('click', toggle);
-      gh.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-      });
-    });
-
-    sections.forEach(function (sec) {
-      var head = sec.querySelector('.tool-head');
-      if (!head) return;
-      function toggle() { setSection(sec, sec.classList.contains('collapsed')); }
-      head.addEventListener('click', toggle);
-      head.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
-      });
-    });
-
-    function setAll(open) {
-      Array.prototype.forEach.call(side.querySelectorAll('.side-group'), function (grp) { setGroup(grp, false); });
-      sections.forEach(function (s) { setSection(s, open, true); });
-      persist();
-    }
-    var eb = $('btnExpandAll'), cb = $('btnCollapseAll');
-    if (eb) eb.addEventListener('click', function () { setAll(true); });
-    if (cb) cb.addEventListener('click', function () { setAll(false); });
-
-    function applySearch() {
-      var q = (search && search.value || '').trim().toLowerCase();
-      sections.forEach(function (sec) { sec.classList.remove('search-hit', 'filtered-out'); });
-      if (!q) {
-        var cur = readSaved();
-        sections.forEach(function (sec) { setSection(sec, isOpen(sec, cur), true); });
-        return;
-      }
-      sections.forEach(function (sec) {
-        var hay = '';
-        var h2 = sec.querySelector('h2'); if (h2) hay += h2.textContent + ' ';
-        var note = sec.querySelector('.tool-note'); if (note) hay += note.textContent + ' ';
-        Array.prototype.forEach.call(sec.querySelectorAll('label'), function (l) { hay += l.textContent + ' '; });
-        Array.prototype.forEach.call(sec.querySelectorAll('input,textarea,button'), function (el) {
-          hay += (el.getAttribute('placeholder') || '') + ' ' + (el.textContent || '') + ' ';
-        });
-        if (hay.toLowerCase().indexOf(q) < 0) {
-          sec.classList.add('filtered-out');
-          return;
-        }
-        sec.classList.add('search-hit');
-        setGroup(sec.closest ? sec.closest('.side-group') : null, false);
-        setSection(sec, true, true);
-      });
-    }
-    if (search) {
-      search.addEventListener('input', applySearch);
-      search.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape') { search.value = ''; applySearch(); search.blur(); }
-      });
-    }
-    document.addEventListener('keydown', function (e) {
-      var tag = (e.target && e.target.tagName || '').toLowerCase();
-      var typing = tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable);
-      var key = e.key || '';
-      if ((key === '/' && !typing) || ((e.ctrlKey || e.metaKey) && key.toLowerCase() === 'k')) {
-        e.preventDefault();
-        var railSearch = $('railSearch');
-        var box = railSearch || search;
-        if (box) { box.focus(); box.select(); }
-      }
-    });
-
-    function reveal(id) {
-      var sec = $(id);
-      if (!sec || sections.indexOf(sec) < 0) return;
-      if (search && search.value) { search.value = ''; applySearch(); }
-      setGroup(sec.closest ? sec.closest('.side-group') : null, false);
-      setSection(sec, true);
-    }
-    window.CFN_SIDEBAR = { reveal: reveal, sections: sections, setSection: setSection, applySearch: applySearch };
-  })();
-
-  // v3.3：顶部主标签 + 二级标签 + 全宽内容。保留旧 section 与折叠/搜索逻辑，仅改变展示方式。
-  (function initRailViews() {
-    document.body.classList.add('rail-mode');
-    var STORE = 'cfn_active_view';
-    var HOME = 'sec-home';
-    var viewTitle = $('viewTitle');
-    var viewDot = $('viewDot'), viewStatus = $('viewStatus');
-    var tabDot = $('tabDot'), tabStatus = $('tabStatus');
-    var mainTabs = $('mainTabs'), subTabs = $('subTabs');
-
-    // 四大主标签 + 各自承载的子模块（团队版自动放开系统组里的团队标签）
-    var GROUPS = [
-      { key:'overview', label:'概览', views:['sec-home'] },
-      { key:'send', label:'发送', views:['sec-send'] },
-      { key:'config', label:'配置', views:['sec-integration','sec-channels','sec-reach','sec-rules','sec-api'] },
-      { key:'system', label:'系统', views:['sec-key','sec-tips','sec-team'] }
-    ];
-    var viewGroup = {};
-    GROUPS.forEach(function(g){ g.views.forEach(function(v){ viewGroup[v] = g.key; }); });
-    var tabs = mainTabs ? Array.prototype.slice.call(mainTabs.querySelectorAll('.top-tab')) : [];
-    var activeGroup = 'overview';
-
-    // 统计看板与最近通知常驻首页同屏展示；DOM 与事件绑定完全保留
-    var homeGrid = $('homeGrid');
-    if (homeGrid) {
-      ['sec-stats', 'sec-list'].forEach(function (id) {
-        var sec = $(id);
-        if (sec && sec.parentNode !== homeGrid) {
-          sec.classList.add('home-card');
-          homeGrid.appendChild(sec);
-        }
-      });
-    }
-
-    function titleOf(id) {
-      if (id === HOME) return '控制台首页';
-      var sec = $(id);
-      var h = sec && sec.querySelector('h2');
-      return h ? h.textContent.trim() : (id || '');
-    }
-    function labelOf(id) {
-      var sec = $(id);
-      var h = sec && sec.querySelector('.tool-head h2');
-      return h ? h.textContent.trim() : id;
-    }
-    function isTeamSec(id) {
-      var sec = $(id);
-      return !!(sec && sec.classList.contains('team-only'));
-    }
-    function renderSubTabs(groupKey, activeId) {
-      if (!subTabs) return;
-      var g = null;
-      GROUPS.forEach(function(x){ if (x.key === groupKey) g = x; });
-      subTabs.innerHTML = '';
-      if (!g || g.views.length < 2) { subTabs.style.display = 'none'; return; }
-      subTabs.style.display = '';
-      g.views.forEach(function(v) {
-        if (isTeamSec(v) && !document.body.classList.contains('team-mode')) return;
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'sub-tab' + (v === activeId ? ' active' : '') + (isTeamSec(v) ? ' team-only' : '');
-        b.setAttribute('data-view', v);
-        b.setAttribute('role', 'tab');
-        b.setAttribute('aria-selected', v === activeId ? 'true' : 'false');
-        b.textContent = labelOf(v);
-        b.addEventListener('click', function(){ show(v, true); });
-        subTabs.appendChild(b);
-      });
-    }
-    function markTabs(id) {
-      var gk = viewGroup[id] || 'overview';
-      activeGroup = gk;
-      tabs.forEach(function(t){
-        var hit = t.getAttribute('data-group') === gk;
-        t.classList.toggle('active', hit);
-        if (hit) t.setAttribute('aria-selected', 'true');
-        else t.removeAttribute('aria-selected');
-      });
-      renderSubTabs(gk, id);
-      if (viewTitle) viewTitle.textContent = titleOf(id);
-    }
-    function show(id, persist) {
-      var target = $(id);
-      if (!target) return;
-      if (isTeamSec(id) && !document.body.classList.contains('team-mode')) return;
-      Array.prototype.forEach.call(document.querySelectorAll('.section'), function(sec){
-        sec.classList.toggle('active-view', sec.id === id);
-      });
-      if (window.CFN_SIDEBAR) window.CFN_SIDEBAR.reveal(id);
-      var navLink = $('quickNav') && $('quickNav').querySelector('a[data-nav="' + id + '"]');
-      if (navLink) setActiveNav(navLink);
-      markTabs(id);
-      if (persist) { try { localStorage.setItem(STORE, id); } catch (e) {} }
-    }
-    // 兼容别名：旧代码/测试调用时直接切到对应主视图，不再依赖弹窗/抽屉
-    function openModal(id) { if (id) show(id, true); }
-    function closeModal() {}
-    function openSettings(id) { show(id && $(id) ? id : 'sec-integration', true); }
-    function closeSettings() {}
-    function switchSetting(id) { if (id) show(id, true); }
-
-    tabs.forEach(function(t){
-      t.addEventListener('click', function(){
-        var gk = t.getAttribute('data-group');
-        var g = null;
-        GROUPS.forEach(function(x){ if (x.key === gk) g = x; });
-        if (!g) return;
-        var first = g.views.filter(function(v){ return !isTeamSec(v) || document.body.classList.contains('team-mode'); })[0] || g.views[0];
-        show(first, true);
-      });
-    });
-    // 首页功能入口：直接切到对应视图（一级可达，无需弹窗）
-    Array.prototype.forEach.call(document.querySelectorAll('[data-goto]'), function(btn){
-      btn.addEventListener('click', function(){ show(btn.getAttribute('data-goto'), true); });
-    });
-    // 旧顶部导航点击兼容
-    var qn = $('quickNav');
-    if (qn) qn.addEventListener('click', function(e){
-      var a = e.target.closest && e.target.closest('a[data-nav]');
-      if (a) show(a.getAttribute('data-nav'), true);
-    }, true);
-    // 搜索：过滤当前组二级标签；回车全局跳转到首个匹配视图
-    var railSearch = $('railSearch');
-    function filterSub() {
-      var q = (railSearch && railSearch.value || '').trim().toLowerCase();
-      Array.prototype.forEach.call(subTabs && subTabs.querySelectorAll('.sub-tab'), function(b){
-        var hay = (b.textContent || '') + ' ' + b.getAttribute('data-view');
-        b.classList.toggle('filtered-out', !!q && hay.toLowerCase().indexOf(q) < 0);
-      });
-    }
-    function globalJump(q) {
-      q = (q || '').trim().toLowerCase();
-      if (!q) return false;
-      var keys = Object.keys(viewGroup);
-      for (var i = 0; i < keys.length; i++) {
-        var hay = titleOf(keys[i]).toLowerCase() + ' ' + keys[i];
-        if (hay.indexOf(q) >= 0) { show(keys[i], true); return true; }
-      }
-      return false;
-    }
-    if (railSearch) {
-      railSearch.addEventListener('input', filterSub);
-      railSearch.addEventListener('keydown', function(e){
-        if (e.key === 'Escape') { railSearch.value = ''; filterSub(); railSearch.blur(); }
-        else if (e.key === 'Enter') { if (globalJump(railSearch.value)) { railSearch.value = ''; filterSub(); } }
-      });
-    }
-    // 斜杠 / Ctrl+K 聚焦搜索框
-    document.addEventListener('keydown', function(e){
-      var tag = (e.target && e.target.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea') return;
-      if (e.key === '/' || (e.ctrlKey && e.key.toLowerCase() === 'k')) {
-        if (railSearch) { e.preventDefault(); railSearch.focus(); }
-      }
-    });
-    // 状态镜像到工作区头与主标签栏
-    function mirrorStatus() {
-      var txt = $('statusText') ? $('statusText').textContent : '';
-      var dot = $('dot');
-      var cls = dot ? (dot.className || '') : '';
-      var dc = 'dot ' + (cls.indexOf('live') >= 0 ? 'live' : cls.indexOf('error') >= 0 ? 'error' : '');
-      if (viewStatus) viewStatus.textContent = txt;
-      if (tabStatus) tabStatus.textContent = txt;
-      if (viewDot) viewDot.className = dc;
-      if (tabDot) tabDot.className = dc;
-    }
-    mirrorStatus();
-    if (window.setInterval) setInterval(mirrorStatus, 1500);
-    // 恢复上次视图；团队版关闭时不恢复到团队视图
-    var saved = null;
-    try { saved = localStorage.getItem(STORE); } catch (e) {}
-    var initial = saved && $(saved) ? saved : HOME;
-    if (initial === 'sec-team' && !document.body.classList.contains('team-mode')) initial = HOME;
-    show(initial, false);
-    window.CFN_RAIL = {
-      show: show, items: tabs, openModal: openModal, closeModal: closeModal,
-      openSettings: openSettings, closeSettings: closeSettings, switchSetting: switchSetting,
-      current: function(){ return (document.querySelector('.section.active-view') || {}).id; },
-      currentModal: function(){ return null; },
-      currentSetting: function(){ return null; },
-      groups: GROUPS
-    };
-  })();
 
   // 更多菜单：展开/收起，点击外部或选择菜单项后关闭
   (function bindMoreMenu() {
@@ -3353,7 +2731,7 @@ const UI_HTML = `<!DOCTYPE html>
         '<span class="channel-state' + (c.configured ? ' on' : '') + '">' + (c.configured ? '已配置' : '未配置') + '</span>' +
         '</div>' +
         '<input type="password" class="channel-webhook" value="' + esc(c.webhook || '') + '" placeholder="留空则不启用该渠道" autocomplete="off" />' +
-        '<div class="row tight">' +
+        '<div class="row" style="margin-top:8px">' +
         '<label class="switch"><input type="checkbox" class="channel-enabled" ' + (c.enabled ? 'checked' : '') + ' />启用</label>' +
         '<button type="button" class="ghost" data-test="' + esc(c.id) + '">测试发送</button>' +
         '</div></div>';
@@ -3361,7 +2739,7 @@ const UI_HTML = `<!DOCTYPE html>
     $('channelList').innerHTML = html;
     var ready = state.channels.filter(function (c) { return c.configured && c.enabled; }).length;
     $('channelBadge').textContent = ready + '/' + state.channels.length + ' 已配置';
-    $('channelBadge').className = 'tool-badge ' + (ready ? 'on' : 'idle');
+    $('channelBadge').className = 'tool-badge' + (ready ? ' on' : '');
   }
 
   function loadChannels() {
@@ -3798,29 +3176,6 @@ const UI_HTML = `<!DOCTYPE html>
     });
   });
 
-  // P1：滚动时同步导航选中态与当前区块左缘标识
-  (function bindSectionSpy() {
-    if (!('IntersectionObserver' in window)) return;
-    var items = [];
-    Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (a) {
-      var el = $(a.getAttribute('data-nav'));
-      if (el) items.push({ a: a, el: el });
-    });
-    if (!items.length) return;
-    var io = new IntersectionObserver(function (entries) {
-      var top = null;
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        if (!top || en.boundingClientRect.top < top.boundingClientRect.top) top = en;
-      });
-      if (!top) return;
-      items.forEach(function (it) {
-        if (it.el === top.target) setActiveNav(it.a);
-      });
-    }, { rootMargin: '-10% 0px -60% 0px', threshold: 0 });
-    items.forEach(function (it) { io.observe(it.el); });
-  })();
-
   init();
 })();
 </script>
@@ -3847,7 +3202,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
       <div class="logo" aria-hidden="true">✦</div>
       <div>
         <h1 data-i18n="app.name">通知中心</h1>
-        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.3.0</span></div>
+        <div class="sub">Cloudflare Notify · <span id="loginVersion">v3.4.0</span></div>
       </div>
     </div>
     <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
@@ -6306,7 +5661,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.3.0';
+const VERSION = '3.4.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
