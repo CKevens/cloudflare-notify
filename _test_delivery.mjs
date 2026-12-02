@@ -37,7 +37,7 @@ function makeEnv(over = {}) {
   // v3.6.8 起渠道只从 KV meta:channels 读取，测试桩不再依赖 WECOM_WEBHOOK 环境变量
   if (!over.noChannels && !kv.map.has('meta:channels')) {
     kv.map.set('meta:channels', { value: JSON.stringify([
-      { id: 'wecom', name: '企业微信', webhook: WEBHOOK, enabled: true },
+      { id: 'wecom', name: '企微', webhook: WEBHOOK, enabled: true },
     ]) });
   }
   return {

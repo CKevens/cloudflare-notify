@@ -129,7 +129,7 @@ export function stripTagsText(content, maxLen = 220) {
   return s.slice(0, maxLen);
 }
 
-/** HTML → 企业微信 markdown：加粗/斜体/行内代码/链接/换行转换，其余标签剥离后解码实体 */
+/** HTML → 企微 markdown：加粗/斜体/行内代码/链接/换行转换，其余标签剥离后解码实体 */
 export function htmlToMarkdown(content) {
   let s = String(content || '');
   s = s.replace(/<br\s*\/?>/gi, '\n');

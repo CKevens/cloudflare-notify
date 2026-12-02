@@ -55,7 +55,7 @@ ok('_worker.js 与 worker.js 字节一致', fs.readFileSync('_worker.js', 'utf8'
 ok('无 env.WECOM_WEBHOOK 读取', !/env\s*\.\s*WECOM_WEBHOOK/.test(src));
 ok('defaultChannelConfigs 不接收 env', /function defaultChannelConfigs\(\)/.test(src));
 ok('sanitizePushError 为单参数', /function sanitizePushError\(err\)/.test(src));
-ok('告警文案指向网页通知渠道', src.includes('请检查「通知渠道」中的企业微信 Webhook'));
+ok('告警文案指向网页通知渠道', src.includes('请检查「通知渠道」中的企微 Webhook'));
 ok('状态字段由 channels 派生', src.includes("channels.some((c) => c.id === 'wecom' && c.configured)"));
 {
   const deploy = fs.readFileSync('deploy-oneclick.py', 'utf8');
@@ -63,7 +63,8 @@ ok('状态字段由 channels 派生', src.includes("channels.some((c) => c.id ==
   const embedded = m ? zlib.inflateSync(Buffer.from(m[1], 'base64')).toString('utf8') : '';
   ok('一键部署脚本内嵌成功', !!m);
   ok('内嵌 worker 无 WECOM_WEBHOOK', !!m && !embedded.includes('WECOM_WEBHOOK'));
-  ok('内嵌 worker 版本为 3.6.8', embedded.includes("const VERSION = '3.6.8';"));
+  const localVer = (src.match(/const VERSION = '([^']+)'/) || [])[1];
+  ok('内嵌 worker 版本与本地一致', !!localVer && embedded.includes("const VERSION = '" + localVer + "';"), localVer);
   ok('部署脚本不再接受 --wecom 参数', !deploy.includes("--wecom"));
 }
 
@@ -84,7 +85,7 @@ section('2. 无 WECOM_WEBHOOK 环境变量：状态完全来自 KV');
 }
 {
   const channels = [
-    { id: 'wecom', name: '企业微信', webhook: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=secret-key-123456', enabled: true },
+    { id: 'wecom', name: '企微', webhook: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=secret-key-123456', enabled: true },
     { id: 'dingtalk', name: '钉钉', webhook: '', enabled: true },
   ];
   const { env } = makeEnv({ 'meta:channels': JSON.stringify(channels) });
@@ -114,7 +115,7 @@ section('4. 渠道写入与读取仍正常');
     method: 'PUT',
     headers: { 'Content-Type': 'application/json', 'X-Token': MASTER },
     body: JSON.stringify({ channels: [
-      { id: 'wecom', name: '企业微信', webhook: 'https://example.com/hook?key=abc123456', enabled: true },
+      { id: 'wecom', name: '企微', webhook: 'https://example.com/hook?key=abc123456', enabled: true },
     ] }),
   }, env, { Cookie: H.headers.Cookie });
   ok('PUT /api/channels 成功', put.status === 200 && put.body.ok === true, JSON.stringify(put.body).slice(0, 160));

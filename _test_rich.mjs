@@ -2,7 +2,7 @@
 // 覆盖：
 //   1) escape-then-allowlist 白名单还原与 XSS 拦截（script/img/iframe/事件属性/危险协议）
 //   2) isRich / contentHtml / previewText 三个 API 附加字段
-//   3) 企业微信推送的 HTML→markdown 转换
+//   3) 企微推送的 HTML→markdown 转换
 //   4) src/messages.js 纯函数边界用例（无引号 href、实体绕过、畸形输入）
 import assert from 'node:assert/strict';
 import { webcrypto } from 'node:crypto';
@@ -39,7 +39,7 @@ class MockKV {
   }
 }
 
-// ---------- 拦截企业微信 Webhook，捕获推送 body ----------
+// ---------- 拦截企微 Webhook，捕获推送 body ----------
 const wecomCalls = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = async function (input, init) {
@@ -60,7 +60,7 @@ function makeEnv(over = {}) {
   // v3.6.8 起渠道只从 KV meta:channels 读取
   if (!over.noChannels && !kv.map.has('meta:channels')) {
     kv.map.set('meta:channels', { value: JSON.stringify([
-      { id: 'wecom', name: '企业微信', webhook: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=test-key', enabled: true },
+      { id: 'wecom', name: '企微', webhook: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=test-key', enabled: true },
     ]) });
   }
   return {
@@ -228,12 +228,12 @@ section('7. previewText 摘要');
   const lt = find('T-lt-text');
   ok('previewText 保留普通 < 比较符', lt && lt.previewText.includes('a < b'), lt && lt.previewText);
 }
-section('8. 企业微信 HTML→markdown');
+section('8. 企微 HTML→markdown');
 {
   const m = find('T-wecom');
   // 每条消息发送都会触发推送（webhook 已配置），按内容特征定位 T-wecom 的那条
   const wc = wecomCalls.find((c) => c.body && c.body.markdown && c.body.markdown.content.includes('[link](https://x.com)'));
-  ok('企业微信推送已捕获', !!wc, 'got ' + wecomCalls.length + ' calls');
+  ok('企微推送已捕获', !!wc, 'got ' + wecomCalls.length + ' calls');
   const content = wc && wc.body.markdown ? wc.body.markdown.content : '';
   ok('加粗转换', content.includes('**Hi**'), content);
   ok('链接转换', content.includes('[link](https://x.com)'), content);

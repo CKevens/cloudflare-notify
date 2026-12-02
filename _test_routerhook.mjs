@@ -97,7 +97,7 @@ class MockDOBinding {
   }
 }
 
-// ---------- 拦截企业微信 ----------
+// ---------- 拦截企微 ----------
 const wecomCalls = [];
 const realFetch = globalThis.fetch;
 globalThis.fetch = async function (input, init) {
@@ -116,7 +116,7 @@ function makeEnv(over = {}) {
   // v3.6.8 起渠道只从 KV meta:channels 读取；仅 C 段需要企微推送
   if (over.withWecom) {
     kv.map.set('meta:channels', { value: JSON.stringify([
-      { id: 'wecom', name: '企业微信', webhook: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=test', enabled: true },
+      { id: 'wecom', name: '企微', webhook: 'https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=test', enabled: true },
     ]) });
   }
   const env = {
@@ -305,7 +305,7 @@ section('C. 传感器 Durable Object 聚合');
   ok('汇总通知已落库', !!summary);
   ok('汇总含全部最新值', summary && summary.content.includes('65 °C') && summary.content.includes('1.8 1min') && summary.content.includes('130 MB') && summary.content.includes('20 MB'));
   ok('汇总 source 为 RouterHook/RAX50/Sensors', summary && summary.source === 'RouterHook/RAX50/Sensors');
-  ok('企业微信只收到汇总后的通知', wecomCalls.length === 1, wecomCalls.length);
+  ok('企微只收到汇总后的通知', wecomCalls.length === 1, wecomCalls.length);
 
   // 下一窗口
   await ingest('rh_cpu_temp', { state: 70, value1: 70, value2: '°C', attributes: { friendly_name: 'Router CPU Temperature', unit_of_measurement: '°C' } });

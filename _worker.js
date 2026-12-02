@@ -16,12 +16,12 @@
  *    访问 https://<你的worker名>.<你的子域>.workers.dev 查看通知页。
  *    若设置了 READ_TOKEN，会先看到登录页，输入它即可进入。
  *
- * ======================== 企业微信主动推送（可选） ========================
+ * ======================== 企微主动推送（可选） ========================
  * 效果：每次 /send 收到消息后，Worker 立即把同一条消息推到已配置的渠道，手机实时收到。
- * 拿 Webhook：企业微信 App → 进入/新建一个内部群 → 群右上角「…」→ 群机器人
+ * 拿 Webhook：企微 App → 进入/新建一个内部群 → 群右上角「…」→ 群机器人
  *           → 添加机器人（起名如「通知助手」）→ 复制 Webhook 地址
  *           形如 https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxxxxxxx
- * 配置：登录网页 →「通知渠道」→ 企业微信 → 粘贴 Webhook → 保存（写入 KV meta:channels）。
+ * 配置：登录网页 →「通知渠道」→ 企微 → 粘贴 Webhook → 保存（写入 KV meta:channels）。
  *      无需在 Worker 里设置任何渠道 Secret；网页保存后立即生效。
  * 验证：POST /api/test-wecom?token=<SEND_TOKEN> 会往群里发一条测试消息；
  *      或普通发送后看响应里的 wecom 字段（{configured,ok,error}）。
@@ -66,7 +66,7 @@
  *   协议的 href 并强制 rel="noopener noreferrer"。纯文本消息保留原始换行。
  * API：GET /api/messages 每条消息附加 isRich / contentHtml / previewText 三个字段，
  *   原 title/content 等字段原样保留，旧客户端不受影响。
- * 企业微信推送：正文自动做 HTML→markdown 转换（加粗/链接/换行保留语义）。
+ * 企微推送：正文自动做 HTML→markdown 转换（加粗/链接/换行保留语义）。
  * ======================================================================
  *
  * ====================== RouterHook 路由器通知兼容（v1.8） ======================
@@ -76,7 +76,7 @@
  *   响应体含 "success" 字符串——RouterHook 的 sender.sh 靠 grep success 判定成功。
  * 普通事件立即生成「中文摘要 + 完整原始 JSON」通知；rh_* 传感器进入 Durable Object
  *   按设备独立聚合，固定 60 秒窗口（ROUTERHOOK_WINDOW_SECONDS 可配 30/60/120），
- *   窗口到期生成一条汇总通知，企业微信只推汇总后的消息，避免刷屏。
+ *   窗口到期生成一条汇总通知，企微只推汇总后的消息，避免刷屏。
  * 绑定：Durable Object namespace = ROUTERHOOK_SENSOR（见 wrangler.toml 的 binding/migration）。
  *   未绑定时自动降级为逐条即时通知，数据不丢失。
  * ======================================================================
@@ -130,7 +130,43 @@ const FAVICON_LINK = '<link rel="icon" type="image/svg+xml" href="data:image/svg
     '</svg>'
   ) + '" />';
 
+// v3.7.0 站点页脚：一行 HTML 富文本，登录页与内页共用。
+// 包含 Power By Cloudflare Notify（项目链接 + GitHub 图标）、授权链接、
+// 以及对 Cloudflare / GitHub 的感谢。全部走 self 链接或内联 SVG，符合 CSP。
+const SITE_FOOTER_HTML = `
+<footer class="site-foot">
+  <div class="foot-row">
+    <span>Power By&nbsp;</span>
+    <a class="foot-brand" href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer" title="Cloudflare Notify 项目主页">
+      <svg class="foot-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
+      <span>Cloudflare Notify</span>
+    </a>
+    <span class="foot-sep">·</span>
+    <a href="https://github.com/P4x1s/cloudflare-notify/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" title="开源许可与商用授权说明">授权</a>
+    <span class="foot-sep">·</span>
+    <span class="foot-thanks">感谢&nbsp;<a href="https://www.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare</a>&nbsp;与&nbsp;<a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>&nbsp;提供的免费服务</span>
+  </div>
+</footer>`;
+
 const UI_CSS = `
+  /* ---------- v3.7.0 站点页脚：登录页与内页共用，支持 HTML 片段与自适应 ---------- */
+  .site-foot {
+    margin: 22px auto 0; padding: 14px 12px calc(6px + env(safe-area-inset-bottom));
+    max-width: 1200px; text-align: center;
+    font-size: 11.5px; line-height: 1.9; color: var(--muted);
+    border-top: 1px solid var(--line);
+  }
+  .site-foot .foot-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:6px 10px; }
+  .site-foot .foot-brand { display:inline-flex; align-items:center; gap:5px; font-weight:600; color:var(--text); }
+  .site-foot .foot-gh { width:13px; height:13px; flex:none; fill:currentColor; vertical-align:-2px; }
+  .site-foot a { color:var(--primary); text-decoration:none; border-bottom:1px solid transparent; }
+  .site-foot a:hover, .site-foot a:focus-visible { border-bottom-color:var(--primary); }
+  .site-foot .foot-sep { color:var(--muted); opacity:.55; }
+  .site-foot .foot-thanks { color:var(--muted); }
+  @media (max-width: 600px) {
+    .site-foot { font-size:10.5px; padding:12px 8px calc(6px + env(safe-area-inset-bottom)); }
+    .site-foot .foot-row { gap:4px 7px; }
+  }
   :root {
     --bg: #f4f6fa;
     --card: #ffffff;
@@ -786,6 +822,15 @@ const UI_CSS = `
     background:transparent; color:var(--muted); cursor:pointer;
   }
   .chip.active { color:#fff; background:var(--primary); border-color:var(--primary); }
+  /* v3.7.0：来源分类 chip + 单独清空按钮（点击 × 只清该分类） */
+  .chip-group { display:inline-flex; align-items:stretch; border-radius:999px; border:var(--line); overflow:hidden; }
+  .chip-group .chip { border:0; border-radius:0; padding-right:5px; }
+  .chip-group.active { border-color:var(--primary); }
+  .chip-clear {
+    font-size:13px; line-height:1; padding:2px 7px 3px 4px; border:0; cursor:pointer;
+    background:transparent; color:var(--muted); transition:color .15s ease, background .15s ease;
+  }
+  .chip-clear:hover, .chip-clear:focus-visible { color:var(--danger); background:rgba(220,38,38,.10); outline:none; }
   .day-group {
     font-size:11px; color:var(--muted); margin:12px 0 6px; padding-left:2px;
     display:flex; align-items:center; gap:8px;
@@ -1076,14 +1121,14 @@ const I18N_JS = `
       'tips.title': '使用小贴士', 'tips.badge': '快速上手', 'tips.selfhost': '单文件 · 自托管',
       'tips.1': '软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，不要填进任何客户端或软件。',
       'tips.2': '密钥泄露后在「密钥与轮换」一键生成新密钥，旧密钥立即作废，无需改动其它配置。',
-      'tips.3': '企业微信 / 钉钉 / 飞书可同时启用；消息默认存入通知中心，静默时段只暂停外部推送。',
+      'tips.3': '企微 / 钉钉 / 飞书可同时启用；消息默认存入通知中心，静默时段只暂停外部推送。',
       'tips.4': '把「通知中心」地址收藏到手机桌面，或复制上方 curl 接入现有脚本，几秒即可完成迁移。',
       'status.connecting': '正在连接…', 'status.live': '已连接', 'status.error': '连接失败',
       'sec.integration': '推送接入', 'sec.channels': '通知渠道', 'sec.rules': '规则与模板',
       'sec.keys': '密钥与轮换', 'sec.send': '发送测试通知', 'sec.list': '最近通知', 'sec.stats': '统计看板',
       'badge.ways': '9 种方式', 'badge.optional': '可选',
       'note.integration': '点标签查看示例，复制后把示例里的密钥换成下方生成的轮换推送密钥即可。',
-      'note.channels': '企业微信 / 钉钉 / 飞书可同时启用。Webhook 只保存在你自己的 KV，面板展示时自动脱敏。',
+      'note.channels': '企微 / 钉钉 / 飞书可同时启用。Webhook 只保存在你自己的 KV，面板展示时自动脱敏。',
       'note.rules': '静默时段内的消息仍会存入通知中心，只是不推送到外部渠道。',
       'note.keys': '软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，仅用于下方操作，不要填进软件。',
       'label.rememberMaster': '记住主密钥（仅存本机浏览器）',
@@ -1101,6 +1146,9 @@ const I18N_JS = `
       'btn.viewKey': '查看当前密钥', 'btn.rotateKey': '生成新密钥', 'btn.send': '发送通知',
       'btn.copyCurl': '复制 curl', 'btn.testWecom': '测试企微', 'btn.testDingtalk': '测试钉钉', 'btn.testFeishu': '测试飞书', 'btn.toggleAll': '全部展开',
       'btn.collapseAll': '全部折叠', 'btn.refresh': '刷新', 'btn.clear': '清空',
+      'chip.all': '全部', 'chip.clearSource': '清空「{name}」分类通知',
+      'confirm.clearSourceTitle': '清空该分类', 'confirm.clearSource': '将删除来源为「{name}」的全部通知，其它分类不受影响，且无法恢复。确定继续吗？',
+      'toast.sourceCleared': '已清空「{name}」分类 {n} 条', 'toast.clearFailed': '清空失败：',
       'btn.exportJson': '导出 JSON', 'btn.exportCsv': '导出 CSV', 'btn.exportMd': '导出 MD',
       'label.search': '搜索标题、内容或来源…', 'empty.list': '暂无通知。用左侧表单发送一条，或调用 /send 接口。',
       'empty.filter': '没有匹配的通知，试试调整搜索词或来源过滤。',
@@ -1115,7 +1163,7 @@ const I18N_JS = `
       'edition.personal': '个人版', 'edition.team': '团队版',
       'sec.reach': '手机直达', 'sec.team': '团队成员',
       'badge.reach': '读取中', 'badge.team': '成员 0',
-      'note.reach': '把通知直接推到你的手机：Bark / PushDeer / Telegram / 企业微信应用。密钥只存你自己的 KV，面板自动脱敏。',
+      'note.reach': '把通知直接推到你的手机：Bark / PushDeer / Telegram / 企微应用。密钥只存你自己的 KV，面板自动脱敏。',
       'note.team': '团队版可添加成员、分配独立密钥与每日配额。成员数据与个人版隔离；关闭开关即回到个人版。',
       'label.reachType': '推送方式', 'label.reachName': '备注名称',
       'btn.addReach': '添加直达', 'btn.saveReach': '保存直达配置', 'btn.testReach': '测试',
@@ -1161,6 +1209,9 @@ const I18N_JS = `
       'btn.viewKey': 'Show current key', 'btn.rotateKey': 'Rotate key', 'btn.send': 'Send',
       'btn.copyCurl': 'Copy curl', 'btn.testWecom': 'Test WeCom', 'btn.testDingtalk': 'Test DingTalk', 'btn.testFeishu': 'Test Feishu', 'btn.toggleAll': 'Expand all',
       'btn.collapseAll': 'Collapse all', 'btn.refresh': 'Refresh', 'btn.clear': 'Clear',
+      'chip.all': 'All', 'chip.clearSource': 'Clear {name} category',
+      'confirm.clearSourceTitle': 'Clear category', 'confirm.clearSource': 'This removes all messages from source "{name}". Other categories are unaffected and this cannot be undone. Continue?',
+      'toast.sourceCleared': 'Cleared {n} messages from {name}', 'toast.clearFailed': 'Clear failed: ',
       'btn.exportJson': 'Export JSON', 'btn.exportCsv': 'Export CSV', 'btn.exportMd': 'Export MD',
       'label.search': 'Search title, body or source…', 'empty.list': 'No messages yet. Send one below or call /send.',
       'empty.filter': 'No matching messages. Try another keyword or source filter.',
@@ -1377,13 +1428,34 @@ ${FAVICON_LINK}
             <div class="hint" id="scHint"></div>
           </div>
         </section>
-
+        <section class="section" id="sec-key">
+          <div class="tool-head">
+            <h2 data-i18n="sec.keys">密钥与轮换</h2>
+            <span class="tool-badge" id="keyBadge">读取中</span>
+          </div>
+          <p class="tool-note" data-i18n="note.keys">软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，仅用于下方操作，不要填进软件。</p>
+          <label for="fMasterToken">管理主密钥 SEND_TOKEN</label>
+          <input id="fMasterToken" type="password" placeholder="仅用于生成 / 查看轮换密钥" autocomplete="off" />
+          <label class="switch remember-master"><input type="checkbox" id="chkRememberMaster" /><span data-i18n="label.rememberMaster">记住主密钥（仅存本机浏览器）</span></label>
+          <div class="hint" id="masterSaveHint"></div>
+          <div class="row" id="forgetMasterRow" style="display:none">
+            <button class="ghost danger" id="btnForgetMaster" data-i18n="btn.forgetMaster">清除已保存的主密钥</button>
+          </div>
+          <div class="hint" id="keyStatus">正在读取轮换密钥状态…</div>
+          <div class="row">
+            <button class="ghost" id="btnViewKey">查看当前密钥</button>
+            <button class="primary" id="btnRotateKey">生成新密钥</button>
+          </div>
+          <div class="inline-status" id="keyFeedback" role="status"></div>
+          <div class="hint box ok key-box" id="rotatedKeyBox" style="display:none"></div>
+          <div class="hint" id="rotateHint"></div>
+        </section>
         <section class="section" id="sec-channels">
           <div class="tool-head">
             <h2 data-i18n="sec.channels">通知渠道</h2>
             <span class="tool-badge" id="channelBadge">读取中</span>
           </div>
-          <p class="tool-note" data-i18n="note.channels">企业微信 / 钉钉 / 飞书可同时启用。Webhook 只保存在你自己的 KV，面板展示时自动脱敏。</p>
+          <p class="tool-note" data-i18n="note.channels">企微 / 钉钉 / 飞书可同时启用。Webhook 只保存在你自己的 KV，面板展示时自动脱敏。</p>
           <div id="channelList"></div>
           <div class="inline-status" id="channelStatus" role="status"></div>
           <div class="row">
@@ -1391,13 +1463,37 @@ ${FAVICON_LINK}
           </div>
           <div class="hint" id="channelHint">保存需要管理主密钥 SEND_TOKEN。</div>
         </section>
-
+        <section class="section" id="sec-send">
+          <div class="tool-head">
+            <h2 data-i18n="sec.send">发送测试通知</h2>
+            <span class="tool-badge" id="wecomBadge">企微 —</span>
+            <span class="tool-badge" id="sendChannelsBadge">渠道 —</span>
+          </div>
+          <p class="tool-note" data-i18n="note.send">先填标题或内容，点「发送通知」验证链路；密钥可留空以使用浏览器保存值。</p>
+          <label for="fTitle">标题</label>
+          <input id="fTitle" placeholder="例如：构建完成" autocomplete="off" />
+          <label for="fContent">内容</label>
+          <textarea id="fContent" placeholder="支持 {date} 等变量模板，留空亦可发送"></textarea>
+          <label for="fSendToken">发送密钥（SEND_TOKEN 或轮换密钥）</label>
+          <input id="fSendToken" type="password" placeholder="留空则使用已保存的密钥" autocomplete="off" />
+          <div class="hint" id="sendHint"></div>
+          <div class="row">
+            <button class="primary" id="btnSend">发送通知</button>
+            <button class="ghost" id="btnCopyCurl">复制 curl</button>
+            <button class="ghost" id="btnTestFeishu" data-i18n="btn.testFeishu">测试飞书</button>
+            <button class="ghost" id="btnTestWecom" data-i18n="btn.testWecom">测试企微</button>
+            <button class="ghost" id="btnTestDingtalk" data-i18n="btn.testDingtalk">测试钉钉</button>
+          </div>
+          <div class="inline-status" id="sendFeedback" role="status"></div>
+          <div class="hint" id="wecomHint"></div>
+          <div class="hint box" id="curlBox" style="display:none"></div>
+        </section>
         <section class="section" id="sec-reach">
           <div class="tool-head">
             <h2 data-i18n="sec.reach">手机直达</h2>
             <span class="tool-badge" id="reachBadge" data-i18n="badge.reach">读取中</span>
           </div>
-          <p class="tool-note" data-i18n="note.reach">把通知直接推到你的手机：Bark / PushDeer / Telegram / 企业微信应用。密钥只存你自己的 KV，面板自动脱敏。</p>
+          <p class="tool-note" data-i18n="note.reach">把通知直接推到你的手机：Bark / PushDeer / Telegram / 企微应用。密钥只存你自己的 KV，面板自动脱敏。</p>
           <div class="hint" data-i18n="label.reachType">推送方式</div>
           <div class="reach-type-grid" id="reachTypes"></div>
           <div class="reach-fields" id="reachFieldsBark">
@@ -1442,7 +1538,6 @@ ${FAVICON_LINK}
           </div>
           <div class="hint" id="reachHint">保存需要管理主密钥 SEND_TOKEN。</div>
         </section>
-
         <section class="section" id="sec-rules">
           <div class="tool-head">
             <h2 data-i18n="sec.rules">规则与模板</h2>
@@ -1463,57 +1558,6 @@ ${FAVICON_LINK}
           <div class="inline-status" id="ruleStatus" role="status"></div>
           <div class="hint box" id="varPreview" style="display:none"></div>
         </section>
-
-        <section class="section" id="sec-key">
-          <div class="tool-head">
-            <h2 data-i18n="sec.keys">密钥与轮换</h2>
-            <span class="tool-badge" id="keyBadge">读取中</span>
-          </div>
-          <p class="tool-note" data-i18n="note.keys">软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，仅用于下方操作，不要填进软件。</p>
-          <label for="fMasterToken">管理主密钥 SEND_TOKEN</label>
-          <input id="fMasterToken" type="password" placeholder="仅用于生成 / 查看轮换密钥" autocomplete="off" />
-          <label class="switch remember-master"><input type="checkbox" id="chkRememberMaster" /><span data-i18n="label.rememberMaster">记住主密钥（仅存本机浏览器）</span></label>
-          <div class="hint" id="masterSaveHint"></div>
-          <div class="row" id="forgetMasterRow" style="display:none">
-            <button class="ghost danger" id="btnForgetMaster" data-i18n="btn.forgetMaster">清除已保存的主密钥</button>
-          </div>
-          <div class="hint" id="keyStatus">正在读取轮换密钥状态…</div>
-          <div class="row">
-            <button class="ghost" id="btnViewKey">查看当前密钥</button>
-            <button class="primary" id="btnRotateKey">生成新密钥</button>
-          </div>
-          <div class="inline-status" id="keyFeedback" role="status"></div>
-          <div class="hint box ok key-box" id="rotatedKeyBox" style="display:none"></div>
-          <div class="hint" id="rotateHint"></div>
-        </section>
-
-
-        <section class="section" id="sec-send">
-          <div class="tool-head">
-            <h2 data-i18n="sec.send">发送测试通知</h2>
-            <span class="tool-badge" id="wecomBadge">企微 —</span>
-            <span class="tool-badge" id="sendChannelsBadge">渠道 —</span>
-          </div>
-          <p class="tool-note" data-i18n="note.send">先填标题或内容，点「发送通知」验证链路；密钥可留空以使用浏览器保存值。</p>
-          <label for="fTitle">标题</label>
-          <input id="fTitle" placeholder="例如：构建完成" autocomplete="off" />
-          <label for="fContent">内容</label>
-          <textarea id="fContent" placeholder="支持 {date} 等变量模板，留空亦可发送"></textarea>
-          <label for="fSendToken">发送密钥（SEND_TOKEN 或轮换密钥）</label>
-          <input id="fSendToken" type="password" placeholder="留空则使用已保存的密钥" autocomplete="off" />
-          <div class="hint" id="sendHint"></div>
-          <div class="row">
-            <button class="primary" id="btnSend">发送通知</button>
-            <button class="ghost" id="btnCopyCurl">复制 curl</button>
-            <button class="ghost" id="btnTestWecom" data-i18n="btn.testWecom">测试企微</button>
-            <button class="ghost" id="btnTestDingtalk" data-i18n="btn.testDingtalk">测试钉钉</button>
-            <button class="ghost" id="btnTestFeishu" data-i18n="btn.testFeishu">测试飞书</button>
-          </div>
-          <div class="inline-status" id="sendFeedback" role="status"></div>
-          <div class="hint" id="wecomHint"></div>
-          <div class="hint box" id="curlBox" style="display:none"></div>
-        </section>
-
         <section class="section" id="sec-tips">
           <div class="tool-head">
             <h2 data-i18n="tips.title">使用小贴士</h2>
@@ -1522,7 +1566,7 @@ ${FAVICON_LINK}
           <div class="tips-list">
             <div class="tips-item"><span class="tips-ico">1</span><span class="tips-txt" data-i18n="tips.1">软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，不要填进任何客户端或软件。</span></div>
             <div class="tips-item"><span class="tips-ico">2</span><span class="tips-txt" data-i18n="tips.2">密钥泄露后在「密钥与轮换」一键生成新密钥，旧密钥立即作废，无需改动其它配置。</span></div>
-            <div class="tips-item"><span class="tips-ico">3</span><span class="tips-txt" data-i18n="tips.3">企业微信 / 钉钉 / 飞书可同时启用；消息默认存入通知中心，静默时段只暂停外部推送。</span></div>
+            <div class="tips-item"><span class="tips-ico">3</span><span class="tips-txt" data-i18n="tips.3">企微 / 钉钉 / 飞书可同时启用；消息默认存入通知中心，静默时段只暂停外部推送。</span></div>
             <div class="tips-item"><span class="tips-ico">4</span><span class="tips-txt" data-i18n="tips.4">把「通知中心」地址收藏到手机桌面，或复制上方 curl 接入现有脚本，几秒即可完成迁移。</span></div>
           </div>
           <div class="tips-foot">
@@ -1617,6 +1661,7 @@ ${FAVICON_LINK}
     </div>
   </div>
 </div>
+${SITE_FOOTER_HTML}
 
 <div class="overlay hidden" id="loginOverlay">
   <div class="login-box">
@@ -1832,7 +1877,7 @@ ${FAVICON_LINK}
     {
       id: 'ci', label: 'CI / 定时',
       name: 'CI 与定时任务：GitHub Actions / crontab',
-      scene: '适用：构建完成、部署成功、备份结果、定时巡检推送到企业微信。',
+      scene: '适用：构建完成、部署成功、备份结果、定时巡检推送到企微。',
       note: 'CI 里把密钥存进 Secrets，不要写死在 YAML；crontab 里用 % 需转义。两种写法都调用同一个 /send 端点。',
       code: function (o, k) {
         return '# GitHub Actions（把密钥放进 Secrets.SEND_TOKEN）\\n' +
@@ -1851,7 +1896,7 @@ ${FAVICON_LINK}
       id: 'routerhook', label: 'RouterHook',
       name: '路由器：RouterHook 事件推送',
       scene: '适用：RouterHook 插件的 manuINFO / cronINFO / ifUP / newDHCP 与 rh_* 传感器事件。',
-      note: '响应体含 success 字符串，RouterHook 据此判定成功；rh_* 传感器经 Durable Object 按设备聚合（默认 60 秒窗口），企业微信只收汇总不刷屏。多路由器用 ?device= 区分。详见 docs/ROUTERHOOK.md。',
+      note: '响应体含 success 字符串，RouterHook 据此判定成功；rh_* 传感器经 Durable Object 按设备聚合（默认 60 秒窗口），企微只收汇总不刷屏。多路由器用 ?device= 区分。详见 docs/ROUTERHOOK.md。',
       code: function (o, k) {
         return 'curl -X POST "' + o + '/api/routerhook/manuINFO?device=RAX50" \\\n' +
           '  -H "Content-Type: application/json" \\\n' +
@@ -2035,7 +2080,7 @@ ${FAVICON_LINK}
       ['KV 存储绑定', d.kvOk, d.kvOk ? '正常，消息可存取' : (d.kvError || '未绑定，请在 Settings → Variables → KV Namespace Bindings 添加 NOTIFICATIONS')],
       ['发送密钥 SEND_TOKEN', d.sendTokenSet, d.sendTokenSet ? '已设置，方糖地址可用' : '未设置，请先添加 Secret'],
       ['查看密钥 READ_TOKEN', d.readTokenSet, d.readTokenSet ? '已设置，查看需验证' : '未设置，查看页公开'],
-      ['企业微信推送渠道', d.wecomWebhookSet, d.wecomWebhookSet ? '已配置，可主动推送' : '未配置，仅网页收件箱'],
+      ['企微推送渠道', d.wecomWebhookSet, d.wecomWebhookSet ? '已配置，可主动推送' : '未配置，仅网页收件箱'],
       ['人机验证 TURNSTILE', d.turnstileEnabled || !d.turnstileMisconfigured,
         d.turnstileEnabled ? '已启用，登录需完成人机验证'
           : (d.turnstileMisconfigured ? '配置不完整：TURNSTILE_SITE_KEY 与 TURNSTILE_SECRET_KEY 必须同时设置'
@@ -2044,7 +2089,7 @@ ${FAVICON_LINK}
     var html = '';
     for (var i = 0; i < rows.length; i++) {
       var label = rows[i][0], okFlag = rows[i][1], note = rows[i][2];
-      if (!okFlag && label !== '查看密钥 READ_TOKEN' && label !== '企业微信推送渠道') allOk = false;
+      if (!okFlag && label !== '查看密钥 READ_TOKEN' && label !== '企微推送渠道') allOk = false;
       var color = okFlag ? 'var(--ok)' : 'var(--danger)';
       html += '<div style="display:flex;gap:9px;align-items:flex-start">' +
         '<span style="color:' + color + ';font-weight:600;white-space:nowrap">' + (okFlag ? '● 正常' : '● 异常') + '</span>' +
@@ -2135,10 +2180,16 @@ ${FAVICON_LINK}
     }
     var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 8);
     var html = '<button type="button" class="chip' + (state.sourceFilter === 'all' ? ' active' : '') +
-      '" data-source="all">全部 ' + state.messages.length + '</button>';
+      '" data-source="all">' + T('chip.all') + ' ' + state.messages.length + '</button>';
     for (var j = 0; j < keys.length; j++) {
-      html += '<button type="button" class="chip' + (state.sourceFilter === keys[j] ? ' active' : '') +
-        '" data-source="' + esc(keys[j]) + '">' + esc(keys[j]) + ' ' + counts[keys[j]] + '</button>';
+      var key = keys[j];
+      html += '<span class="chip-group' + (state.sourceFilter === key ? ' active' : '') + '">' +
+        '<button type="button" class="chip' + (state.sourceFilter === key ? ' active' : '') +
+        '" data-source="' + esc(key) + '">' + esc(key) + ' ' + counts[key] + '</button>' +
+        '<button type="button" class="chip-clear" data-clear-source="' + esc(key) + '"' +
+        ' title="' + esc(T('chip.clearSource', { name: key })) + '"' +
+        ' aria-label="' + esc(T('chip.clearSource', { name: key })) + '">×</button>' +
+        '</span>';
     }
     $('sourceChips').innerHTML = html;
   }
@@ -2716,16 +2767,16 @@ ${FAVICON_LINK}
       var wecomCfg = cfgOf('wecom');
       var wecomReady = Boolean(s.wecomConfigured || (wecomCfg && wecomCfg.configured));
       $('wecomHint').textContent = wecomReady
-        ? '新消息会同步推到企业微信群。'
-        : '未配置企业微信渠道，可在「通知渠道」面板中填写 Webhook 后开启推送。';
+        ? '新消息会同步推到企微群。'
+        : '未配置企微渠道，可在「通知渠道」面板中填写 Webhook 后开启推送。';
       var wb = $('wecomBadge');
       wb.textContent = wecomReady ? '企微已开启' : '企微未配置';
       wb.className = 'tool-badge' + (wecomReady ? ' on' : '');
       // v2.2：三个渠道的测试按钮按各自配置状态独立启用，不再依赖企微 Webhook。
       var ids = [
-        ['btnTestWecom', 'wecom', '企业微信'],
-        ['btnTestDingtalk', 'dingtalk', '钉钉'],
         ['btnTestFeishu', 'feishu', '飞书'],
+        ['btnTestWecom', 'wecom', '企微'],
+        ['btnTestDingtalk', 'dingtalk', '钉钉'],
       ];
       var ready = 0;
       ids.forEach(function (item) {
@@ -2861,7 +2912,32 @@ ${FAVICON_LINK}
     render();
   });
   $('sourceChips').addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('.chip');
+    // v3.7.0：分类旁的 × 只清空该来源，不影响其它分类
+    var clearBtn = e.target.closest && e.target.closest('[data-clear-source]');
+    if (clearBtn) {
+      var source = clearBtn.getAttribute('data-clear-source') || '';
+      if (!source) return;
+      confirmAction(T('confirm.clearSourceTitle'), T('confirm.clearSource', { name: source }), function () {
+        api('/api/clear', {
+          method: 'POST',
+          headers: (function () {
+            var mt = masterToken();
+            return mt ? { 'X-Token': mt } : {};
+          })(),
+          body: JSON.stringify({ source: source })
+        }).then(function (data) {
+          toast(T('toast.sourceCleared', { name: source, n: data.deleted || 0 }));
+          if (state.sourceFilter === source) state.sourceFilter = 'all';
+          state.page = 1;
+          state.version = '';
+          loadMessages();
+        }).catch(function (err) {
+          if (err.message !== 'unauthorized') toast(T('toast.clearFailed') + friendlyAuthError(err));
+        });
+      });
+      return;
+    }
+    var b = e.target.closest && e.target.closest('.chip[data-source]');
     if (!b) return;
     state.sourceFilter = b.getAttribute('data-source') || 'all';
     state.page = 1;
@@ -3209,11 +3285,11 @@ ${FAVICON_LINK}
         var channels = res.d.channels || [];
         var msg = '已存入通知中心';
         if (w.configured && w.ok === false) {
-          msg += ' · 企业微信推送失败：' + (w.error || '未知错误');
+          msg += ' · 企微推送失败：' + (w.error || '未知错误');
         } else if (w.configured) {
-          msg += ' · 企业微信已送达';
+          msg += ' · 企微已送达';
         } else {
-          msg += ' · 未配置企业微信推送';
+          msg += ' · 未配置企微推送';
         }
         var others = channels.filter(function (c) { return c.id !== 'wecom' && c.configured && c.ok; })
           .map(function (c) { return c.name || c.id; });
@@ -3344,9 +3420,9 @@ ${FAVICON_LINK}
     });
   }
   [
-    ['btnTestWecom', 'wecom', '企业微信'],
-    ['btnTestDingtalk', 'dingtalk', '钉钉'],
     ['btnTestFeishu', 'feishu', '飞书'],
+    ['btnTestWecom', 'wecom', '企微'],
+    ['btnTestDingtalk', 'dingtalk', '钉钉'],
   ].forEach(function (item) {
     var btn = $(item[0]);
     if (btn) btn.addEventListener('click', function () { runChannelTest(item[1], item[2], this); });
@@ -3455,7 +3531,7 @@ ${FAVICON_LINK}
       <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 1.5c.7 5.1 4.4 8.8 9.5 9.5-5.1.7-8.8 4.4-9.5 9.5-.7-5.1-4.4-8.8-9.5-9.5C7.6 10.3 11.3 6.6 12 1.5z"/></svg></div>
       <div class="brand-text">
         <h1 data-i18n="app.name">Cloudflare Notify</h1>
-        <div class="sub">Cloudflare Notify 消息推送中心 · <span id="loginVersion">v3.6.7</span></div>
+        <div class="sub">Cloudflare Notify 消息推送中心 · <span id="loginVersion">v3.7.0</span></div>
       </div>
       <span class="login-badge"><span class="dot"></span><span data-i18n="login.badge">私密访问 · 端到端保护</span></span>
     </div>
@@ -3476,6 +3552,7 @@ ${FAVICON_LINK}
     <div class="login-trust"><span data-i18n="login.trust">验证通过后签发 HttpOnly 会话 Cookie，密钥不会保存在浏览器本地，请放心使用。</span></div>
   </main>
 </div>
+${SITE_FOOTER_HTML}
 
 <div class="toast" id="toast"></div>
 
@@ -4261,8 +4338,8 @@ const TENANTS_KEY = 'meta:tenants';
 const TENANT_QUOTA_PREFIX = 'meta:tenantquota:';
 const IDEM_PREFIX = 'meta:idem:';
 const IDEM_TTL_SECONDS = 24 * 60 * 60;
-const CHANNEL_IDS = Object.freeze(['wecom', 'dingtalk', 'feishu']);
-const CHANNEL_NAMES = Object.freeze({ wecom: '企业微信', dingtalk: '钉钉', feishu: '飞书' });
+const CHANNEL_IDS = Object.freeze(['feishu', 'wecom', 'dingtalk']);
+const CHANNEL_NAMES = Object.freeze({ wecom: '企微', dingtalk: '钉钉', feishu: '飞书' });
 const AUDIT_MAX = 30;
 
 // ---- v3.6.6 list 优化：KV 边界常量与缓存窗口 ----
@@ -4326,13 +4403,13 @@ async function iteratePrefix(env, prefix, onKey) {
 }
 
 // ============ v2.3 最后一公里触达（Reach）============
-// 与群机器人渠道解耦：直达目标存独立 KV key，推送到个人手机（Bark/PushDeer/Telegram/企业微信应用/自定义 Webhook）。
+// 与群机器人渠道解耦：直达目标存独立 KV key，推送到个人手机（Bark/PushDeer/Telegram/企微应用/自定义 Webhook）。
 // 不改 CHANNEL_IDS，避免影响现有渠道配置、静默、测试按钮与统计。
 const REACH_KEY = 'meta:reach';
 const REACH_IDS = Object.freeze(['bark', 'pushdeer', 'telegram', 'wecomapp', 'custom']);
 const REACH_NAMES = Object.freeze({
   bark: 'Bark', pushdeer: 'PushDeer', telegram: 'Telegram',
-  wecomapp: '企业微信应用', custom: '自定义 Webhook',
+  wecomapp: '企微应用', custom: '自定义 Webhook',
 });
 const REACH_MAX = 20;
 const MAX_TIMESTAMP = Number.MAX_SAFE_INTEGER;
@@ -4579,7 +4656,7 @@ function maskWebhook(url) {
   const s = String(url || '');
   if (!s) return '';
   return s
-    // query 形态：企业微信 key / 钉钉 access_token 等
+    // query 形态：企微 key / 钉钉 access_token 等
     .replace(/([?&](?:key|token|access_token|secret)=)[^&\s]+/gi, '$1***')
     // 路径形态：飞书 /open-apis/bot/v2/hook/<token>，以及通用 /hook/<token>
     .replace(/(\/(?:hook|v2\/hook)\/)[A-Za-z0-9_-]{8,}/gi, '$1***')
@@ -4700,7 +4777,7 @@ function normalizeReachTargets(input, existing) {
     } else if (type === 'wecomapp') {
       const account = keepOld(item.account, old.account).trim().slice(0, 100);
       const agentId = keepOld(item.agentId, old.agentId).trim().slice(0, 40);
-      if (!account || !token || !agentId || !target) throw new Error('企业微信应用需要填写 CorpID / Secret / AgentID / 成员账号');
+      if (!account || !token || !agentId || !target) throw new Error('企微应用需要填写 CorpID / Secret / AgentID / 成员账号');
       obj.account = account; obj.token = token; obj.agentId = agentId; obj.target = target;
     } else if (type === 'custom') {
       obj.url = normalizeWebhook(keepOld(item.url, old.url));
@@ -4824,7 +4901,7 @@ function stripTagsText(content, maxLen = 220) {
   return s.slice(0, maxLen);
 }
 
-/** HTML → 企业微信 markdown：加粗/斜体/行内代码/链接/换行转换，其余标签剥离后解码实体 */
+/** HTML → 企微 markdown：加粗/斜体/行内代码/链接/换行转换，其余标签剥离后解码实体 */
 function htmlToMarkdown(content) {
   let s = String(content || '');
   s = s.replace(/<br\s*\/?>/gi, '\n');
@@ -4952,6 +5029,38 @@ async function clearMessages(env) {
     deleted = batch.length;
   }
   if (deleted > 0) await bumpVersion(env, null, 0);
+  return deleted;
+}
+
+/**
+ * v3.7.0：按来源分类清空消息。先列出全部键，逐条读取后只删 source 匹配的消息。
+ * 只在用户显式点击某个来源的「清空」时调用，频率低；删除成功后总数缓存按条数递减。
+ * @param {object} env Worker 环境
+ * @param {string} source 来源名（缺省视为 api）
+ */
+async function clearMessagesBySource(env, source) {
+  const target = String(source == null ? '' : source).slice(0, 80);
+  if (!target) return 0;
+  const names = [];
+  await iteratePrefix(env, PREFIX, (name) => { names.push(name); });
+  let deleted = 0;
+  for (let i = 0; i < names.length; i += KV_SCAN_LIMIT) {
+    const batch = names.slice(i, i + KV_SCAN_LIMIT);
+    const hits = await Promise.all(batch.map(async (name) => {
+      try {
+        const raw = await env.NOTIFICATIONS.get(name);
+        if (!raw) return null;
+        const m = JSON.parse(raw);
+        return String((m && m.source) || 'api') === target ? name : null;
+      } catch (_) { return null; }
+    }));
+    const victims = hits.filter(Boolean);
+    if (victims.length) {
+      await Promise.all(victims.map((name) => env.NOTIFICATIONS.delete(name)));
+      deleted += victims.length;
+    }
+  }
+  if (deleted > 0) await bumpVersion(env, -deleted);
   return deleted;
 }
 
@@ -5095,7 +5204,7 @@ async function resolveTenantContext(env, request, url) {
   return { env: scopeEnv(env, raw, found), tenantId: raw, tenant: found, error: null };
 }
 
-// ============================== 企业微信推送 ==============================
+// ============================== 企微推送 ==============================
 /** 毫秒时间戳 → 北京时间字符串（固定 UTC+8，不依赖 Intl 时区数据） */
 function fmtWecomTime(ts) {
   return new Date(Number(ts) + 8 * 3600 * 1000).toISOString().slice(0, 19).replace('T', ' ');
@@ -5172,9 +5281,9 @@ async function maybeAlertWecom(env, log, watchedItems) {
   await writeDeliveryLog(env, log); // 先落告警时间，防并发重复告警
   try {
     await saveMessage(env, {
-      title: '⚠️ 企业微信推送失败告警',
+      title: '⚠️ 企微推送失败告警',
       content: '连续 ' + fails + ' 次推送失败。最近错误：' + lastErr +
-        '。请检查「通知渠道」中的企业微信 Webhook、群机器人是否有效、是否被限流（群机器人约 20 条/分钟）。' +
+        '。请检查「通知渠道」中的企微 Webhook、群机器人是否有效、是否被限流（群机器人约 20 条/分钟）。' +
         '本告警直接进入通知中心，不会再次触发推送。',
       type: 'text',
       source: 'system/alert',
@@ -5274,7 +5383,7 @@ async function sendChannel(channel, message, env) {
  * 分发到所有已启用且已配置的渠道（C1/C4/C6）。
  * - 静默时段内只跳过外发渠道，消息仍正常落库；
  * - 各渠道并行发送，单个失败不影响其他渠道；
- * - 统一写入脱敏投递日志，企业微信连续失败时触发系统告警（防环）。
+ * - 统一写入脱敏投递日志，企微连续失败时触发系统告警（防环）。
  * 返回 { channels, wecom, silenced }，其中 wecom 保持旧结构向后兼容。
  */
 async function dispatchChannels(env, message) {
@@ -5334,7 +5443,7 @@ async function dispatchChannels(env, message) {
 
   return {
     channels: configs.map((c) => results.find((r) => r.id === c.id) || skippedOf(c)),
-    wecom: results.find((r) => r.id === 'wecom') || skippedOf({ id: 'wecom', name: '企业微信' }),
+    wecom: results.find((r) => r.id === 'wecom') || skippedOf({ id: 'wecom', name: '企微' }),
     silenced,
   };
 }
@@ -5379,7 +5488,7 @@ async function sendReach(target, message, env) {
       });
       try { p = await res.json(); } catch (_) { /* ignore */ }
     } else if (type === 'wecomapp') {
-      // 企业微信应用消息：两步（取 access_token → 发 text 消息），可送达微信插件/企微 App。
+      // 企微应用消息：两步（取 access_token → 发 text 消息），可送达微信插件/企微 App。
       const tokenUrl = 'https://qyapi.weixin.qq.com/cgi-bin/gettoken?corpid=' +
         encodeURIComponent(target.account) + '&corpsecret=' + encodeURIComponent(target.token);
       const tRes = await fetch(tokenUrl, { signal: AbortSignal.timeout(8000) });
@@ -6057,7 +6166,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.6.8';
+const VERSION = '3.7.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
@@ -6128,11 +6237,11 @@ const OPENAPI_SPEC = {
       post: apiOp('测试企微/钉钉/飞书连通性（发送密钥即可）', [H_TENANT, { name: 'id', in: 'query', required: false, description: 'wecom / dingtalk / feishu，默认 wecom；也可放 JSON body' }]),
     },
     '/api/test-wecom': {
-      post: apiOp('测试企业微信连通性（旧别名，等同 /api/test-channel?id=wecom）', [H_TENANT]),
+      post: apiOp('测试企微连通性（旧别名，等同 /api/test-channel?id=wecom）', [H_TENANT]),
     },
     '/api/reach': {
       get: apiOp('读取手机直达目标（密钥脱敏）', []),
-      put: apiOp('保存手机直达目标（管理主密钥；支持 Bark/PushDeer/Telegram/企业微信应用/自定义 Webhook）', []),
+      put: apiOp('保存手机直达目标（管理主密钥；支持 Bark/PushDeer/Telegram/企微应用/自定义 Webhook）', []),
     },
     '/api/reach/test': {
       post: apiOp('测试单个直达目标（管理主密钥；限流 + 可选签名 + 审计）', []),
@@ -6498,15 +6607,23 @@ export default {
       }
 
       // 清空（写操作：需要管理主密钥或已启用的查看验证）
+      // v3.7.0：body/query 带 source 时只清空该来源分类，否则清空全部。
       if (path === '/api/clear' && method === 'POST') {
         if (!(await hasWritePermission(request, url, env))) {
           return json({ ok: false, error: 'unauthorized: 需要管理权限' }, 401);
         }
         const sig = await verifyInboundSignature(request, env);
         if (!sig.ok) return json({ ok: false, error: sig.error }, 403);
-        const deleted = await clearMessages(env);
-        await appendAudit(env, 'clear', 'deleted=' + deleted);
-        return json({ ok: true, deleted });
+        const clearBody = await parseBody(request);
+        const source = String(
+          (clearBody && clearBody.source) || url.searchParams.get('source') || ''
+        ).trim();
+        const deleted = source
+          ? await clearMessagesBySource(env, source)
+          : await clearMessages(env);
+        await appendAudit(env, source ? 'clear.source' : 'clear',
+          (source ? 'source=' + source.slice(0, 40) + ' ' : '') + 'deleted=' + deleted);
+        return json({ ok: true, deleted, source: source || null });
       }
 
       // 删除单条消息（E1）

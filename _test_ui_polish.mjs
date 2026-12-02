@@ -92,7 +92,7 @@ click('#btnSend');
 await wait(60);
 ok('发送接口 URL 不带 token', sendReq && !sendReq.url.includes('token='), sendReq?.url);
 ok('发送密钥走 X-Token Header', sendReq?.init?.headers?.['X-Token'] === 'abc123', JSON.stringify(sendReq?.init?.headers));
-ok('发送成功提示含企微状态', ($('#sendFeedback')?.textContent || '').includes('企业微信已送达'), $('#sendFeedback')?.textContent);
+ok('发送成功提示含企微状态', ($('#sendFeedback')?.textContent || '').includes('企微已送达'), $('#sendFeedback')?.textContent);
 
 // 轮换：缺主密钥时给出明确行内错误
 click('#btnRotateKey');

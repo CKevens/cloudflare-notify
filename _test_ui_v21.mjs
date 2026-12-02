@@ -31,7 +31,7 @@ const stats = {
   hourly: new Array(24).fill(0),
   sources: [{ name: 'github-actions', count: 8 }, { name: 'routerhook', count: 4 }],
   channels: [
-    { id: 'wecom', name: '企业微信', ok: 10, fail: 2, rate: 83 },
+    { id: 'wecom', name: '企微', ok: 10, fail: 2, rate: 83 },
     { id: 'dingtalk', name: '钉钉', ok: 0, fail: 0, rate: null },
   ],
 };
@@ -40,7 +40,7 @@ function jsonData(url) {
     return {
       ok: true, version: '2.1.0', needSendToken: true, wecomConfigured: false,
       channels: [
-        { id: 'wecom', name: '企业微信', enabled: true, configured: false, webhook: '' },
+        { id: 'wecom', name: '企微', enabled: true, configured: false, webhook: '' },
         { id: 'dingtalk', name: '钉钉', enabled: false, configured: false, webhook: '' },
         { id: 'feishu', name: '飞书', enabled: false, configured: false, webhook: '' },
       ],

@@ -36,7 +36,7 @@ function jsonData(url) {
     return {
       ok: true, version: '2.0.0', needSendToken: true, wecomConfigured: true,
       channels: [
-        { id: 'wecom', name: '企业微信', enabled: true, configured: true, webhook: 'https://qyapi***' },
+        { id: 'wecom', name: '企微', enabled: true, configured: true, webhook: 'https://qyapi***' },
         { id: 'dingtalk', name: '钉钉', enabled: false, configured: false, webhook: '' },
         { id: 'feishu', name: '飞书', enabled: false, configured: false, webhook: '' },
       ],
@@ -48,7 +48,7 @@ function jsonData(url) {
     return {
       ok: true, editable: false,
       channels: [
-        { id: 'wecom', name: '企业微信', enabled: true, configured: true, webhook: 'https://qyapi***' },
+        { id: 'wecom', name: '企微', enabled: true, configured: true, webhook: 'https://qyapi***' },
         { id: 'dingtalk', name: '钉钉', enabled: false, configured: false, webhook: '' },
         { id: 'feishu', name: '飞书', enabled: false, configured: false, webhook: '' },
       ],

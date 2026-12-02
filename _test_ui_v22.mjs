@@ -26,7 +26,7 @@ function jsonData(url, opts) {
     return {
       ok: true, version: '2.2.0', needSendToken: true, wecomConfigured: true,
       channels: [
-        { id: 'wecom', name: '企业微信', enabled: true, configured: true, webhook: 'https://qyapi.example.com/hook?key=***' },
+        { id: 'wecom', name: '企微', enabled: true, configured: true, webhook: 'https://qyapi.example.com/hook?key=***' },
         { id: 'dingtalk', name: '钉钉', enabled: true, configured: true, webhook: 'https://oapi.example.com/hook?access_token=***' },
         { id: 'feishu', name: '飞书', enabled: true, configured: true, webhook: 'https://open.example.com/hook/***' },
       ],

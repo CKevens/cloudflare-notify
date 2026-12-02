@@ -36,7 +36,7 @@ function jsonData(url) {
       ok: true, version: '2.3.0', needSendToken: true, wecomConfigured: false,
       features: ['reach', 'team-mode'],
       channels: [
-        { id: 'wecom', name: '企业微信', enabled: true, configured: true, webhook: 'https://qyapi.example.com/hook?key=***' },
+        { id: 'wecom', name: '企微', enabled: true, configured: true, webhook: 'https://qyapi.example.com/hook?key=***' },
         { id: 'dingtalk', name: '钉钉', enabled: true, configured: true, webhook: 'https://oapi.example.com/hook?access_token=***' },
         { id: 'feishu', name: '飞书', enabled: true, configured: true, webhook: 'https://open.example.com/hook/***' },
       ],
@@ -47,7 +47,7 @@ function jsonData(url) {
   }
   if (u.includes('/api/reach')) return { ok: true, targets: REACH_TARGETS, types: [
     { id: 'bark', name: 'Bark' }, { id: 'pushdeer', name: 'PushDeer' }, { id: 'telegram', name: 'Telegram' },
-    { id: 'wecomapp', name: '企业微信应用' }, { id: 'custom', name: '自定义 Webhook' },
+    { id: 'wecomapp', name: '企微应用' }, { id: 'custom', name: '自定义 Webhook' },
   ], editable: true };
   if (u.includes('/api/tenants')) return { ok: true, tenants: TENANTS };
   if (u.includes('/api/channels')) return { ok: true, editable: true, channels: jsonData('/api/status').channels };
