@@ -2,7 +2,7 @@
 
 本项目默认采用 **PolyForm Noncommercial License 1.0.0**（见仓库根目录 [LICENSE](LICENSE)）。个人及非营利用途免费，可自行搭建；公司、团体及任何商业用途，须事先取得版权方的书面商业授权，也可委托版权方代为搭建（搭建服务另行报价）。
 
-联系入口：**MailTo：ZHNlY0BxcS5jb20=**
+**MailTo：ZHNlY0BxcS5jb20=**
 
 ## 一、价格表
 
@@ -109,5 +109,5 @@
 >
 > 请确认以上条款。确认后，本邮件及贵方回复构成双方书面授权记录。
 >
-> 版权方：ZHNlY0BxcS5jb20=
+> 版权方：https://github.com/CKevens/cloudflare-notify
 > 日期：[YYYY-MM-DD]
