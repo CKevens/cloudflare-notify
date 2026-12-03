@@ -131,7 +131,7 @@ const FAVICON_LINK = '<link rel="icon" type="image/svg+xml" href="data:image/svg
   ) + '" />';
 
 // v3.7.5 站点页脚：与顶部快捷导航同款圆角卡片，横向胶囊排布，登录页与内页共用。
-// 包含 Power By P4x1s（作者 GitHub 主页 + 内联图标）、"本项目基于 Cloudflare Notify 搭建"
+// 包含 Power By CKevens（作者 GitHub 主页 + 内联图标）、"本项目基于 Cloudflare Notify 搭建"
 // （仅 Cloudflare Notify 带项目仓库链接与内联图标）、商用授权与个人搭建合并后的单个入口
 // （统一指向 COMMERCIAL_LICENSE.md），以及对 Cloudflare / GitHub 的感谢。
 // 全部走 self 链接或内联 SVG，符合 CSP。
@@ -140,21 +140,21 @@ const SITE_FOOTER_HTML = `
   <div class="foot-card">
     <div class="foot-group foot-main">
       <span class="foot-label">Power By</span>
-      <a class="foot-brand" href="https://github.com/P4x1s" target="_blank" rel="noopener noreferrer" title="P4x1s 的 GitHub 主页">
+      <a class="foot-brand" href="https://github.com/CKevens" target="_blank" rel="noopener noreferrer" title="CKevens 的 GitHub 主页">
         <svg class="foot-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
-        <span>P4x1s</span>
+        <span>CKevens</span>
       </a>
       <span class="foot-sep" aria-hidden="true">·</span>
       <span class="foot-project-wrap">
         <span class="foot-based">本项目基于</span>
-        <a class="foot-brand foot-project" href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer" title="Cloudflare Notify 项目仓库">
+        <a class="foot-brand foot-project" href="https://github.com/CKevens/cloudflare-notify" target="_blank" rel="noopener noreferrer" title="Cloudflare Notify 项目仓库">
           <svg class="foot-gh" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
           <span>Cloudflare Notify</span>
         </a>
         <span class="foot-based">搭建</span>
       </span>
     </div>
-    <a class="foot-pill" href="https://github.com/P4x1s/cloudflare-notify/blob/main/COMMERCIAL_LICENSE.md" target="_blank" rel="noopener noreferrer" title="商用授权与个人搭建说明">商用授权 / 个人搭建</a>
+    <a class="foot-pill" href="https://github.com/CKevens/cloudflare-notify/blob/main/COMMERCIAL_LICENSE.md" target="_blank" rel="noopener noreferrer" title="商用授权与个人搭建说明">商用授权 / 个人搭建</a>
     <div class="foot-group foot-thanks">
       <span class="foot-dot" aria-hidden="true"></span>
       <span>感谢&nbsp;<a href="https://www.cloudflare.com/" target="_blank" rel="noopener noreferrer">Cloudflare</a>&nbsp;与&nbsp;<a href="https://github.com/" target="_blank" rel="noopener noreferrer">GitHub</a>&nbsp;提供的免费服务</span>
@@ -193,7 +193,7 @@ const UI_CSS = `
   .site-foot .foot-thanks { color: var(--muted); white-space: nowrap; }
   .site-foot .foot-dot { width:7px; height:7px; flex:none; border-radius:50%; background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.13); }
   @media (max-width: 600px) {
-    /* v3.7.6：内页底部有 fixed 悬浮操作栏（刷新/展开/回到顶部），为文档留出等同高度的空间，
+    /* v3.7.7：内页底部有 fixed 悬浮操作栏（刷新/展开/回到顶部），为文档留出等同高度的空间，
        否则页脚会被悬浮栏遮住。登录页无悬浮栏，排除。 */
     body:not(.login-body) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
     .site-foot { padding: 0 8px calc(10px + env(safe-area-inset-bottom)); }
@@ -1395,7 +1395,7 @@ ${FAVICON_LINK}
       <span class="status-actions">
         <button class="ghost" id="btnTheme" data-i18n-title="header.theme" title="切换主题">主题</button>
         <button class="ghost" id="btnLang" data-i18n="header.lang" title="切换语言">EN</button>
-        <a class="icon-link" href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer" title="GitHub 项目主页" data-i18n-title="header.github" aria-label="GitHub 项目主页">
+        <a class="icon-link" href="https://github.com/CKevens/cloudflare-notify" target="_blank" rel="noopener noreferrer" title="GitHub 项目主页" data-i18n-title="header.github" aria-label="GitHub 项目主页">
           <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
         </a>
         <span class="more-wrap" id="moreWrap">
@@ -1617,7 +1617,7 @@ ${FAVICON_LINK}
           </div>
           <div class="tips-foot">
             <a href="/docs" data-i18n="nav.docs">API 文档</a>
-            <a href="https://github.com/P4x1s/cloudflare-notify" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://github.com/CKevens/cloudflare-notify" target="_blank" rel="noopener noreferrer">GitHub</a>
             <span data-i18n="tips.selfhost">单文件 · 自托管</span>
           </div>
         </section>
@@ -6244,7 +6244,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.7.6';
+const VERSION = '3.7.7';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

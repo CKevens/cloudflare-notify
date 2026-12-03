@@ -263,7 +263,7 @@ curl "https://notify.example.com/send?token=<SEND_TOKEN>&title=构建完成&cont
 - 个人及非营利用途免费，采用 PolyForm Noncommercial 1.0.0 许可，详见 [LICENSE](LICENSE)。
 - 公司、团体及商业用途须事先取得书面授权；授权范围、价格与邮件模板详见 [COMMERCIAL_LICENSE.md](COMMERCIAL_LICENSE.md)。
 - 维护计划：除非出现能够完全替代本项目的更优产品，或本项目已完全落后于实际需求，否则持续维护更新。
-- 版本变更记录统一发布在 [GitHub Releases](https://github.com/P4x1s/cloudflare-notify/releases)。
+- 版本变更记录统一发布在 [GitHub Releases](https://github.com/CKevens/cloudflare-notify/releases)。
 
 ---
 
@@ -271,4 +271,4 @@ curl "https://notify.example.com/send?token=<SEND_TOKEN>&title=构建完成&cont
 
 - 部署：[GITHUB_DEPLOY.md](GITHUB_DEPLOY.md) · 排错：[TROUBLESHOOTING.md](TROUBLESHOOTING.md)
 - RouterHook：[docs/ROUTERHOOK.md](docs/ROUTERHOOK.md) · Webhook：[docs/WEBHOOK.md](docs/WEBHOOK.md)
-- 路线图：[docs/ROADMAP.md](docs/ROADMAP.md) · 版本发布：[GitHub Releases](https://github.com/P4x1s/cloudflare-notify/releases)
+- 路线图：[docs/ROADMAP.md](docs/ROADMAP.md) · 版本发布：[GitHub Releases](https://github.com/CKevens/cloudflare-notify/releases)

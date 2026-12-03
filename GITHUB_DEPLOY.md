@@ -2,7 +2,7 @@
 
 本文带你从零部署这套通知工具：从 GitHub 导入 Cloudflare Workers，到能发消息、收到企业微信推送、绑定自己的域名。按 `GITHUB_DEPLOY.md` 全篇操作即可，无需本地环境。
 
-项目仓库：`https://github.com/P4x1s/cloudflare-notify`
+项目仓库：`https://github.com/CKevens/cloudflare-notify`
 
 部署完成后你看到的界面：
 
@@ -75,7 +75,7 @@ Cloudflare 后台有两个入口。本项目**两个都支持**，仓库里各�
 只需两样，都免费：
 
 1. **Cloudflare 账号**：到 `dash.cloudflare.com` 注册，邮箱验证即可。免费版足够，无需绑卡。
-2. **GitHub 账号**：本项目已上传到 `https://github.com/P4x1s/cloudflare-notify`，你可直接用这个仓库导入；若想改成自己的，点右上角 Fork。
+2. **GitHub 账号**：本项目已上传到 `https://github.com/CKevens/cloudflare-notify`，你可直接用这个仓库导入；若想改成自己的，点右上角 Fork。
 
 > 用现成仓库导入即可，不必重新上传。仓库里已包含全部代码与配置，且不含任何密钥。
 
@@ -118,7 +118,7 @@ Cloudflare 后台有两个入口。本项目**两个都支持**，仓库里各�
 
 **操作步骤**：
 
-1. **确认仓库已含 `_worker.js`**：到 `https://github.com/P4x1s/cloudflare-notify` 看根目录，应有 `worker.js` 和 `_worker.js` 两个文件。本教程对应版本已包含。若没有，从本仓库拉取最新版本，或复制一份 `worker.js` 命名为 `_worker.js` 提交上去。
+1. **确认仓库已含 `_worker.js`**：到 `https://github.com/CKevens/cloudflare-notify` 看根目录，应有 `worker.js` 和 `_worker.js` 两个文件。本教程对应版本已包含。若没有，从本仓库拉取最新版本，或复制一份 `worker.js` 命名为 `_worker.js` 提交上去。
 2. **检查构建配置**：进入该 Pages 项目 → **Settings** → **Builds**（或 Build & deploy）：
    - **Build command（构建命令）**：留空，或填 `exit 0`。**不要**填 `npx wrangler deploy`——那是 Workers 的部署命令，在 Pages 里会制造 `CLOUDFLARE_API_TOKEN` 报错且不会产出 `_worker.js`。
    - **Build output directory（构建输出目录）**：填 `/`（仓库根目录），确保 Pages 能找到根目录的 `_worker.js`。
@@ -555,7 +555,7 @@ https://<你的域名>/<SEND_TOKEN>.send?text=标题&desp=正文
 
 ### 9.3 用 Workers Builds（Git 集成）也可以
 
-如果 Workers Builds 的 Git 集成已连上（Dashboard → 你的 Worker → **Settings** → **Git** 显示已连接 `P4x1s/cloudflare-notify`），那么：
+如果 Workers Builds 的 Git 集成已连上（Dashboard → 你的 Worker → **Settings** → **Git** 显示已连接 `CKevens/cloudflare-notify`），那么：
 
 - 你往 `main` 分支 push 一个 commit → Cloudflare 自动构建并部署新版本。
 - 在 Dashboard 该 Worker → **Deployments** → **View build history** 可看每次构建状态和日志（保留 90 天）。
@@ -588,7 +588,7 @@ npx wrangler versions upload
 | --- | --- |
 | Actions 是否触发 | 仓库 → **Actions** 标签页 → 看最新一次运行的状态与日志 |
 | Actions 缺 Secret | 日志会直接写「缺少 CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID」，按 9.1 第二步补 |
-| Git 集成是否连上 | Dashboard → Workers & Pages → 你的 Worker → **Settings** → **Git**；应显示已连接 `P4x1s/cloudflare-notify` |
+| Git 集成是否连上 | Dashboard → Workers & Pages → 你的 Worker → **Settings** → **Git**；应显示已连接 `CKevens/cloudflare-notify` |
 | 构建是否失败 | Dashboard → 你的 Worker → **Deployments** → **View build history**，看最新一次构建的日志与状态 |
 | 是不是 Pages 项目 | 如果当初建成了 **Pages**（地址是 `xxx.pages.dev`），Git 集成在 **Pages 项目 → Settings → Builds** 里，不在 Workers 里 |
 | 手动兜底 | Dashboard → 你的 Worker → **Deployments** → **Upload version**（或 Edit code 粘贴 `worker.js` 后 Save and deploy） |

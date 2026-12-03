@@ -2,7 +2,7 @@
 
 ## 本次更新
 
-- **顶部栏新增 GitHub 图标**：主界面顶部状态栏在「API 文档」旁加入 GitHub 图标入口，点击在新标签页打开项目主页（`https://github.com/P4x1s/cloudflare-notify`）。
+- **顶部栏新增 GitHub 图标**：主界面顶部状态栏在「API 文档」旁加入 GitHub 图标入口，点击在新标签页打开项目主页（`https://github.com/CKevens/cloudflare-notify`）。
 - **视觉一致**：图标为内联 SVG（官方 GitHub mark），尺寸 35×35，与相邻按钮同款圆角边框与悬停/聚焦反馈；深浅主题自动适配，中文/英文界面均有对应提示文案。
 - **安全外链**：使用 `target="_blank" rel="noopener noreferrer"`，避免新页面反向操作与来源泄漏；内联 SVG 不触发 CSP 资源加载策略。
 

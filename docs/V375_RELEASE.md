@@ -4,7 +4,7 @@
 
 ## 界面改动
 - **授权入口合并**：原「商用授权」与「个人搭建」两个胶囊合并为单个按钮 `商用授权 / 个人搭建`，共用一个链接，统一指向 `COMMERCIAL_LICENSE.md`。
-- **项目署名改写**：原 `Power By P4x1s · Cloudflare Notify` 改为 `Power By P4x1s · 本项目基于 Cloudflare Notify 搭建`；仅 `Cloudflare Notify` 保留 GitHub 图标与项目仓库链接，前后说明文字为普通文本。
+- **项目署名改写**：原 `Power By CKevens · Cloudflare Notify` 改为 `Power By CKevens · 本项目基于 Cloudflare Notify 搭建`；仅 `Cloudflare Notify` 保留 GitHub 图标与项目仓库链接，前后说明文字为普通文本。
 - **布局保持**：桌面端整行居中；手机与窄屏仍为两行（第一行署名与项目说明，第二行授权按钮与感谢语），1440×900 / 390×844 / 320×700 横向溢出均为 0，页脚首屏可见。
 
 ## 验证

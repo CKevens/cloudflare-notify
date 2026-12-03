@@ -3,7 +3,7 @@
 站点页脚补充项目仓库入口：作者与项目同时展示，各自带 GitHub 图标与链接。
 
 ## 界面改动
-- **项目地址上脚**：在 `Power By P4x1s` 后追加 `Cloudflare Notify`，使用同款内联 GitHub 图标，链接到 `https://github.com/P4x1s/cloudflare-notify`。
+- **项目地址上脚**：在 `Power By CKevens` 后追加 `Cloudflare Notify`，使用同款内联 GitHub 图标，链接到 `https://github.com/CKevens/cloudflare-notify`。
 - **两类链接并存**：作者主页与项目仓库均可见，商用授权 / 个人搭建入口保持不变，统一指向 `COMMERCIAL_LICENSE.md`。
 - **自适应保持**：桌面端整行居中；手机与窄屏仍为两行，额外收紧间距、图标与字号，320px 宽屏也无横向溢出。
 - 登录页与内页共用同一份页脚。

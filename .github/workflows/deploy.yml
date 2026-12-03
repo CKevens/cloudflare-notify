@@ -15,7 +15,7 @@ jobs:
     name: Deploy worker.js
     runs-on: ubuntu-latest
     # 只在官方仓库跑，避免 fork 的 PR 拿到密钥
-    if: github.repository_owner == 'P4x1s'
+    if: github.repository_owner == 'CKevens'
 
     steps:
       - name: Checkout

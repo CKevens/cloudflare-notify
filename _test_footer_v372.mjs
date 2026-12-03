@@ -1,4 +1,4 @@
-// v3.7.2 页脚专项：Power By P4x1s、商用授权/个人搭建双入口、居中与两行自适应。
+// v3.7.2 页脚专项：Power By CKevens、商用授权/个人搭建双入口、居中与两行自适应。
 import { webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -16,13 +16,13 @@ function ok(name, cond, extra = '') {
 const src = readFileSync('worker.js', 'utf8');
 const footerMatch = src.match(/const SITE_FOOTER_HTML = `([\s\S]*?)`;/);
 const footer = footerMatch ? footerMatch[1] : '';
-const licenseUrl = 'https://github.com/P4x1s/cloudflare-notify/blob/main/COMMERCIAL_LICENSE.md';
+const licenseUrl = 'https://github.com/CKevens/cloudflare-notify/blob/main/COMMERCIAL_LICENSE.md';
 
 console.log('=== 源码静态检查 ===');
 ok('页脚模板存在', !!footer);
-ok('Power By P4x1s', footer.includes('Power By') && footer.includes('<span>P4x1s</span>'));
-ok('作者链接指向 GitHub 主页', footer.includes('href="https://github.com/P4x1s"'));
-ok('项目仓库链接存在', footer.includes('href="https://github.com/P4x1s/cloudflare-notify"')
+ok('Power By CKevens', footer.includes('Power By') && footer.includes('<span>CKevens</span>'));
+ok('作者链接指向 GitHub 主页', footer.includes('href="https://github.com/CKevens"'));
+ok('项目仓库链接存在', footer.includes('href="https://github.com/CKevens/cloudflare-notify"')
   && footer.includes('<span>Cloudflare Notify</span>'));
 ok('授权入口文案保留', footer.includes('商用授权') && footer.includes('个人搭建'));
 ok('授权入口指向 COMMERCIAL_LICENSE.md',
@@ -50,15 +50,15 @@ const env = {
 };
 const resp = await mod.default.fetch(new Request('https://example.com/'), env);
 const html = await resp.text();
-ok('登录页渲染新页脚', html.includes('Power By') && html.includes('P4x1s')
+ok('登录页渲染新页脚', html.includes('Power By') && html.includes('CKevens')
   && html.includes('商用授权') && html.includes('个人搭建'));
 ok('登录页含授权链接', (html.match(new RegExp(licenseUrl.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length >= 1);
 
 const doc = new JSDOM(html, { url: 'https://example.com/' }).window.document;
 const brand = doc.querySelector('.site-foot .foot-brand');
 const pills = [...doc.querySelectorAll('.site-foot .foot-pill')];
-ok('DOM 作者品牌链接', brand?.getAttribute('href') === 'https://github.com/P4x1s');
-ok('DOM 品牌文本为 P4x1s', brand?.textContent.trim() === 'P4x1s');
+ok('DOM 作者品牌链接', brand?.getAttribute('href') === 'https://github.com/CKevens');
+ok('DOM 品牌文本为 CKevens', brand?.textContent.trim() === 'CKevens');
 ok('DOM 授权入口文案完整', pills.length >= 1 && pills[0].textContent.trim().includes('商用授权')
   && pills[0].textContent.trim().includes('个人搭建'));
 ok('DOM 授权入口链接正确', pills.length >= 1 && pills.every(p => p.getAttribute('href') === licenseUrl));
