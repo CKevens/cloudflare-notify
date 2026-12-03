@@ -27,7 +27,7 @@ ok('项目仓库链接存在', footer.includes('href="https://github.com/P4x1s/c
 ok('项目说明文案存在', footer.includes('<span class="foot-based">本项目基于</span>')
   && footer.includes('<span class="foot-based">搭建</span>'));
 ok('项目说明包裹项目链接', /foot-project-wrap[\s\S]*?foot-project[\s\S]*?foot-based">搭建/.test(footer));
-ok('版本为 3.7.5', src.includes("const VERSION = '3.7.5';"));
+ok('版本为 3.7.6', src.includes("const VERSION = '3.7.6';"));
 ok('两个 GitHub 图标', (footer.match(/class="foot-gh"/g) || []).length === 2);
 ok('项目链接使用 foot-project 类', footer.includes('class="foot-brand foot-project"'));
 ok('授权入口文案保留', footer.includes('商用授权') && footer.includes('个人搭建'));
@@ -46,6 +46,7 @@ ok('移动断点两行自适应', src.includes('@media (max-width: 600px)')
   && src.includes('.site-foot .foot-main { flex: 1 1 100%;'));
 ok('小屏字号自适应', src.includes('font-size: clamp(8.8px, 2.85vw, 10.5px)'));
 ok('移动端入口收紧', src.includes('.site-foot .foot-pill { padding: 2px 5px; }'));
+ok('v3.7.6 内页为悬浮栏留白', src.includes('body:not(.login-body) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }'));
 
 console.log('\n=== 服务端渲染与 DOM ===');
 const mod = await import('./worker.js');

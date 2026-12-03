@@ -193,6 +193,9 @@ const UI_CSS = `
   .site-foot .foot-thanks { color: var(--muted); white-space: nowrap; }
   .site-foot .foot-dot { width:7px; height:7px; flex:none; border-radius:50%; background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.13); }
   @media (max-width: 600px) {
+    /* v3.7.6：内页底部有 fixed 悬浮操作栏（刷新/展开/回到顶部），为文档留出等同高度的空间，
+       否则页脚会被悬浮栏遮住。登录页无悬浮栏，排除。 */
+    body:not(.login-body) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
     .site-foot { padding: 0 8px calc(10px + env(safe-area-inset-bottom)); }
     .site-foot .foot-card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 9px 8px; font-size: clamp(8.8px, 2.85vw, 10.5px); }
     .site-foot .foot-main { flex: 1 1 100%; flex-wrap: nowrap; justify-content: center; gap: 3px 5px; }
@@ -6241,7 +6244,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.7.5';
+const VERSION = '3.7.6';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
