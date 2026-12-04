@@ -273,6 +273,6 @@ curl "https://notify.example.com/send?token=<SEND_TOKEN>&title=构建完成&cont
 - RouterHook：[docs/ROUTERHOOK.md](docs/ROUTERHOOK.md) · Webhook：[docs/WEBHOOK.md](docs/WEBHOOK.md)
 - 路线图：[docs/ROADMAP.md](docs/ROADMAP.md) · 版本发布：[GitHub Releases](https://github.com/CKevens/cloudflare-notify/releases)
 
-## 十、友情链接
+## 十一、友情链接
 
 - [LINUX DO](https://linux.do/)
