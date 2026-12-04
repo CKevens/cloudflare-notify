@@ -83,7 +83,7 @@ class MockDOStub {
       + '<hr><h3>【完整传感器 JSON】</h3><pre><code>' + sensors.map((s) => JSON.stringify(s.raw)).join('\n') + '</code></pre>';
     await worker.fetch(new Request('https://cloudflare-notify.com/api/send', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token: this.env.SEND_TOKEN, title, content: body, source: 'RouterHook/RAX50/Sensors' }),
+      body: JSON.stringify({ token: this.env.SEND_TOKEN, title, content: body, source: 'RouterHook' }),
     }), this.env);
     return sensors.length;
   }
@@ -191,7 +191,7 @@ section('A. 普通消息（manuINFO/cronINFO/ifUP/newDHCP）');
   ok('中文摘要-DHCP 租期', m && m.content.includes('Phone'));
   ok('完整原始 JSON 保留', m && m.content.includes('【完整原始 JSON】') && m.content.includes('extraFIELD') && m.content.includes('keep-me'));
   ok('JSON 缩进格式化', m && /"routerNAME": "RAX50"/.test(m.content));
-  ok('source 为 RouterHook/RAX50', m && m.source === 'RouterHook/RAX50', m && m.source);
+  ok('source 为 RouterHook', m && m.source === 'RouterHook', m && m.source);
 
   const cron = { ...manuINFO, msgTYPE: 'cronINFO' };
   const r2 = await call('/api/routerhook/cronINFO', jsonBody(cron, { Authorization: 'Bearer ' + TOKEN }), env);
@@ -304,7 +304,7 @@ section('C. 传感器 Durable Object 聚合');
   const summary = after.body.messages.find((x) => x.title === 'RAX50 · 传感器状态汇总');
   ok('汇总通知已落库', !!summary);
   ok('汇总含全部最新值', summary && summary.content.includes('65 °C') && summary.content.includes('1.8 1min') && summary.content.includes('130 MB') && summary.content.includes('20 MB'));
-  ok('汇总 source 为 RouterHook/RAX50/Sensors', summary && summary.source === 'RouterHook/RAX50/Sensors');
+  ok('汇总 source 为 RouterHook', summary && summary.source === 'RouterHook');
   ok('企微只收到汇总后的通知', wecomCalls.length === 1, wecomCalls.length);
 
   // 下一窗口

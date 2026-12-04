@@ -1,6 +1,8 @@
 # RouterHook 路由器通知完整接入教程（v1.8）
 
-Cloudflare Notify 已完整兼容 [RouterHook](https://github.com/sdlyfjx/rogsoft/tree/RouterHook/routerhook) 路由器 WebHook 插件。**无需修改 RouterHook 源码、无需额外服务器**，只需把回调 URL 指向本服务即可。
+Cloudflare Notify 已完整兼容 [RouterHook](https://www.koolcenter.com/t/topic/29344) 路由器 WebHook 插件（ASUSGO 软件中心的事件回调插件，用于把路由器状态和事件推送给外部服务）。**RouterHook 是通用插件，适用于任何安装了它的路由器，并非仅针对某一具体型号。**
+
+**无需修改 RouterHook 源码、无需额外服务器**，只需把回调 URL 指向本服务即可。消息「来源」统一显示为 `RouterHook`；多台路由器通过标题里的设备名和 `?device=` 参数区分，互不干扰。
 
 ---
 
@@ -126,7 +128,7 @@ RouterHook 的 `sender.sh` 靠检查响应体里是否含 `success` 字符串来
   "errno": 0,
   "message": "success",
   "aggregated": false,
-  "data": { "pushid": "...", "timestamp": 1234567890000, "source": "RouterHook/RAX50" },
+  "data": { "pushid": "...", "timestamp": 1234567890000, "source": "RouterHook" },
   "wecom": { "configured": true, "ok": true }
 }
 ```
@@ -160,17 +162,17 @@ curl -X POST "https://ntfy.example.com/api/key/rotate" \
 为每台路由器的 Hook URL 加不同的 `device` 参数：
 
 ```
-# 路由器 A（华硕 RAX50）
-https://ntfy.example.com/api/routerhook/_PRM_EVENT?device=RAX50
+# 路由器 A（设备标识可自定义，例如 MyRouter）
+https://ntfy.example.com/api/routerhook/_PRM_EVENT?device=MyRouter
 
-# 路由器 B（AX86U）
-https://ntfy.example.com/api/routerhook/_PRM_EVENT?device=AX86U
+# 路由器 B（另一台，例如 LivingRoom）
+https://ntfy.example.com/api/routerhook/_PRM_EVENT?device=LivingRoom
 ```
 
 隔离效果：
 
 - 每台设备有独立的 Durable Object 实例（按 `device` 标识生成），传感器聚合状态互不干扰；
-- 消息 `source` 字段分别为 `RouterHook/RAX50`、`RouterHook/AX86U`，传感器汇总为 `RouterHook/RAX50/Sensors`；
+- 消息「来源」统一显示为 `RouterHook`，不随型号变化；不同设备通过标题里的设备名区分，例如 `MyRouter · 手动状态报告`、`LivingRoom · 手动状态报告`；
 - 摘要里的设备名、标题都带各自的设备标识。
 
 设备标识会做安全规范化：仅保留字母、数字、`.`、`_`、`-`，其它字符替换为 `_`，最长 64 字符；展示时仍保留原始名称（截断到 80 字符）。这避免了特殊字符导致存储键或 DO 对象名冲突。
@@ -185,13 +187,13 @@ https://ntfy.example.com/api/routerhook/_PRM_EVENT?device=AX86U
 
 ### 6.1 普通消息示例（manuINFO）
 
-标题：`RAX50 · 手动状态报告`
+标题：`MyRouter · 手动状态报告`
 
 正文：
 
 ```
 【设备基本信息】
-设备名称：RAX50
+设备名称：MyRouter
 当前时间：2026年11月21日 12点00分00秒
 固件版本：384.14
 工作模式：无线路由器
@@ -253,14 +255,14 @@ DHCP 租期设备数量：1
 
 ### 7.1 聚合规则
 
-- **按设备隔离**：RAX50 的传感器只进 RAX50 的聚合缓存；
+- **按设备隔离**：MyRouter 的传感器只进 MyRouter 的聚合缓存；
 - **按传感器类型隔离**：每种传感器（事件名 + 单位）独立保存最新值；
 - **同类只留最新**：15 秒内收到 60°C → 62°C → 65°C，最终只保留 65°C；
 - **固定窗口 60 秒**：第一组数据到达时设定一次闹钟，后续数据只更新值、**不重置窗口**——因此持续上报也不会导致汇总永远不触发。
 
 ### 7.2 汇总通知示例
 
-标题：`RAX50 · 传感器状态汇总`
+标题：`MyRouter · 传感器状态汇总`
 
 ```
 【系统状态】

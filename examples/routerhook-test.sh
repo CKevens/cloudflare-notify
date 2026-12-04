@@ -3,13 +3,13 @@
 # 用法：
 #   ROUTERHOOK_URL="https://ntfy.example.com" SEND_KEY="<你的轮换密钥>" bash examples/routerhook-test.sh
 # 可选环境变量：
-#   DEVICE=RAX50            设备标识（默认 RAX50）
+#   DEVICE=MyRouter         设备标识（默认 MyRouter，可改为你的任意设备名）
 #   VERBOSE=1               打印完整响应体（默认只打印状态和 success）
 set -u
 
 BASE="${ROUTERHOOK_URL:-https://ntfy.example.com}"
 KEY="${SEND_KEY:-<YOUR_KEY>}"
-DEVICE="${DEVICE:-RAX50}"
+DEVICE="${DEVICE:-MyRouter}"
 endpoint="$BASE/api/routerhook"
 
 if [ "$KEY" = "<YOUR_KEY>" ]; then

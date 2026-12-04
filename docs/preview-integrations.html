@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>通知中心 · Cloudflare Notify</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --text: #1f2430;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --line: 1px solid var(--border);
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --danger: #dc2626;
+    --ok: #16a34a;
+    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.04);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --card: #191c23;
+      --text: #e8eaed;
+      --muted: #9aa1ad;
+      --border: #2b303b;
+      --primary: #4f8cff;
+      --primary-hover: #3b74e0;
+      --danger: #f87171;
+      --ok: #4ade80;
+      --shadow: 0 1px 3px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.2);
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    background-image: radial-gradient(1000px 500px at 12% -8%, rgba(79,140,255,.10), transparent 60%),
+                      radial-gradient(800px 400px at 100% 0%, rgba(124,58,237,.08), transparent 55%);
+    background-attachment: fixed;
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px 56px; }
+
+  /* ---------- 页头 ---------- */
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 18px; padding: 0 2px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand .logo {
+    width: 40px; height: 40px; border-radius: 11px; flex: none;
+    background: linear-gradient(135deg, var(--primary), #7c3aed);
+    display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 20px; box-shadow: var(--shadow);
+  }
+  .brand h1 { font-size: 19px; margin: 0; letter-spacing: .2px; }
+  .brand .sub { font-size: 12px; color: var(--muted); }
+  .status { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot.live { background: var(--ok); box-shadow: 0 0 0 3px rgba(22,163,74,.15); }
+  .dot.error { background: var(--danger); }
+
+  /* ---------- 统一面板：整页一个外框，内部只用发丝线分区 ---------- */
+  .panel {
+    background: var(--card); border: var(--line);
+    border-radius: 16px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .panel-cols { display: grid; grid-template-columns: 344px minmax(0, 1fr); }
+  .panel-side { border-right: var(--line); min-width: 0; }
+  .panel-main { min-width: 0; }
+  @media (max-width: 980px) {
+    .panel-cols { grid-template-columns: 1fr; }
+    .panel-side { border-right: none; border-bottom: var(--line); }
+  }
+
+  .section { padding: 22px 24px; }
+  .section + .section { border-top: var(--line); }
+  .section h2 { margin: 0 0 4px; font-size: 14px; font-weight: 650; letter-spacing: .2px; }
+  .sec-desc { font-size: 12px; color: var(--muted); margin: 0 0 14px; line-height: 1.65; }
+
+  /* ---------- 表单 ---------- */
+  label { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 5px; }
+  label:first-of-type { margin-top: 0; }
+  input, textarea {
+    width: 100%; padding: 9px 11px; border-radius: 9px;
+    border: var(--line); background: transparent; color: var(--text);
+    font: inherit; font-size: 13px; outline: none; transition: border-color .15s;
+  }
+  input:focus, textarea:focus { border-color: var(--primary); }
+  textarea { min-height: 92px; resize: vertical; }
+  .hint { font-size: 11px; color: var(--muted); margin-top: 6px; line-height: 1.6; word-break: break-word; }
+  .hint.box {
+    padding: 9px 11px; border: var(--line); border-radius: 9px;
+    font-size: 12px; color: var(--text);
+  }
+  .hint.box.dashed { border-style: dashed; cursor: pointer; }
+  .hint.box.ok { border-color: var(--ok); color: var(--ok); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  /* ---------- 推送接入方式切换 ---------- */
+  .intg-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 12px; }
+  .intg-tab {
+    font-size: 11px; padding: 5px 9px; border-radius: 999px;
+    border: var(--line); background: transparent; color: var(--muted); cursor: pointer;
+  }
+  .intg-tab:hover { border-color: var(--primary); color: var(--text); }
+  .intg-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .intg-card { border: var(--line); border-radius: 11px; padding: 12px; background: var(--bg); }
+  .intg-name { font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
+  .intg-scene { font-size: 11px; color: var(--muted); line-height: 1.6; margin-bottom: 9px; }
+  .intg-code {
+    margin: 0; padding: 10px 11px; border-radius: 8px; border: var(--line);
+    background: rgba(127,127,127,.08); color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 11px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
+    max-height: 230px; overflow: auto;
+  }
+  .intg-card .hint { margin-top: 8px; }
+  .intg-sep { height: 1px; background: var(--line); margin: 16px 0 14px; }
+  .intg-quick-label { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
+
+  button {
+    font: inherit; cursor: pointer; border-radius: 9px; border: var(--line);
+    background: var(--card); color: var(--text); padding: 8px 13px; font-size: 13px;
+    transition: background .15s, border-color .15s, opacity .15s;
+  }
+  button:hover { border-color: var(--primary); }
+  button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  button.primary:hover { background: var(--primary-hover); }
+  button.ghost { background: transparent; }
+  button.danger { color: var(--danger); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+
+  /* ---------- 自检条 ---------- */
+  .diag-strip { border-bottom: var(--line); background: rgba(79,140,255,.05); }
+  .diag-strip[hidden] { display: none; }
+  .diag-inner { padding: 16px 24px; font-size: 13px; line-height: 1.9; }
+
+  /* ---------- 通知列表 ---------- */
+  .list-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .list-head h2 { margin: 0 0 0; }
+  .list-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .count { font-size: 12px; color: var(--muted); }
+
+  .msg {
+    border: var(--line); border-radius: 11px;
+    margin-bottom: 8px; background: var(--bg); overflow: hidden;
+    transition: border-color .15s, box-shadow .15s;
+  }
+  .msg:hover { border-color: var(--primary); }
+  .msg.open { box-shadow: 0 2px 10px rgba(0,0,0,.05); }
+  .msg-head {
+    display: flex; align-items: flex-start; gap: 10px; padding: 11px 14px;
+    cursor: pointer; user-select: none;
+  }
+  .msg-head:hover { background: rgba(79,140,255,.05); }
+  .msg-head:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  .msg-chevron {
+    flex: none; color: var(--muted); font-size: 11px; line-height: 1.7;
+    transition: transform .18s ease;
+  }
+  .msg.open .msg-chevron { transform: rotate(90deg); color: var(--primary); }
+  .msg-main { flex: 1 1 auto; min-width: 0; }
+  .msg-row { display: flex; align-items: baseline; gap: 8px; }
+  .msg .m-title {
+    flex: 1 1 auto; min-width: 0; font-weight: 600; font-size: 14px; line-height: 1.5;
+    word-break: break-word; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .msg .m-time { font-size: 11px; color: var(--muted); white-space: nowrap; flex: none; }
+  .msg .m-source {
+    font-size: 10px; padding: 1px 7px; border-radius: 999px; flex: none;
+    background: rgba(79,140,255,.12); color: var(--primary);
+    max-width: 110px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  /* 折叠态的正文摘要：两行 clamp——不展开也能读到内容 */
+  .msg .m-preview {
+    margin-top: 2px; font-size: 12.5px; line-height: 1.55; color: var(--muted);
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; word-break: break-word;
+  }
+  .msg .m-preview:empty { display: none; }
+  .msg.open .m-preview { display: none; }
+  .msg .m-hint {
+    flex: none; font-size: 11px; color: var(--muted); margin-top: 2px;
+    opacity: 0; transition: opacity .15s;
+  }
+  .msg:hover .m-hint, .msg-head:focus-visible .m-hint { opacity: .8; }
+  .msg.open .m-hint { display: none; }
+  .msg-detail { padding: 0 14px 12px 35px; }
+  .msg:not(.open) .msg-detail { display: none; }
+  .msg .m-body {
+    font-size: 13px; color: var(--text);
+    word-break: break-word; border-top: var(--line); padding-top: 10px;
+    max-height: 380px; overflow-y: auto;
+  }
+  /* 纯文本消息：pre-wrap 保留推送时的原始换行与空行 */
+  .msg .m-body.text { white-space: pre-wrap; }
+  /* 富文本消息：排版交给白名单标签，源码换行折叠为空格 */
+  .msg .m-body.rich { white-space: normal; line-height: 1.7; }
+  .msg .m-body.rich p, .msg .m-body.rich div, .msg .m-body.rich blockquote,
+  .msg .m-body.rich pre, .msg .m-body.rich ul, .msg .m-body.rich ol { margin: 7px 0; }
+  .msg .m-body.rich > :first-child { margin-top: 0; }
+  .msg .m-body.rich > :last-child { margin-bottom: 0; }
+  .msg .m-body.rich h1, .msg .m-body.rich h2, .msg .m-body.rich h3,
+  .msg .m-body.rich h4, .msg .m-body.rich h5, .msg .m-body.rich h6 {
+    margin: 12px 0 5px; font-weight: 600; line-height: 1.4;
+  }
+  .msg .m-body.rich h1 { font-size: 17px; }
+  .msg .m-body.rich h2 { font-size: 16px; }
+  .msg .m-body.rich h3 { font-size: 15px; }
+  .msg .m-body.rich h4, .msg .m-body.rich h5, .msg .m-body.rich h6 { font-size: 14px; }
+  .msg .m-body.rich a {
+    color: var(--primary); text-decoration: none;
+    border-bottom: 1px dashed rgba(79,140,255,.45); word-break: break-all;
+  }
+  .msg .m-body.rich a:hover { border-bottom-style: solid; }
+  .msg .m-body.rich code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px; background: rgba(127,127,127,.14);
+    padding: 1px 5px; border-radius: 4px;
+  }
+  .msg .m-body.rich pre {
+    background: rgba(127,127,127,.10); border: var(--line); border-radius: 8px;
+    padding: 9px 12px; overflow-x: auto; white-space: pre;
+  }
+  .msg .m-body.rich pre code { background: none; padding: 0; font-size: 12px; }
+  .msg .m-body.rich blockquote {
+    border-left: 3px solid var(--primary); padding: 2px 0 2px 10px; color: var(--muted);
+  }
+  .msg .m-body.rich ul, .msg .m-body.rich ol { padding-left: 22px; }
+  .msg .m-body.rich li { margin: 3px 0; }
+  .msg .m-body.rich mark { background: rgba(255,213,79,.45); color: inherit; padding: 0 2px; border-radius: 3px; }
+  .msg .m-body.rich hr { border: none; border-top: var(--line); margin: 12px 0; }
+  .msg .m-meta { margin-top: 8px; font-size: 11px; color: var(--muted); }
+  .toggle-all { font-size: 12px; padding: 5px 10px; }
+
+  .empty { text-align: center; padding: 44px 12px; color: var(--muted); }
+  .empty .icon { font-size: 34px; opacity: .5; }
+  .empty p { margin: 8px 0 0; font-size: 13px; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px);
+    background: #111827; color: #fff; padding: 9px 16px; border-radius: 9px;
+    font-size: 13px; opacity: 0; pointer-events: none; transition: .25s; z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); backdrop-filter: blur(3px);
+    display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 40;
+  }
+  .overlay.hidden { display: none; }
+  .login-box {
+    width: 100%; max-width: 360px; background: var(--card);
+    border: var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 24px;
+  }
+  .login-box h2 { margin: 0 0 6px; font-size: 16px; }
+
+  /* ---------- 独立登录页 ---------- */
+  .auth-wrap {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .auth-card {
+    width: 100%; max-width: 380px; background: var(--card);
+    border: var(--line); border-radius: 16px; box-shadow: var(--shadow); padding: 30px 28px;
+  }
+  .auth-card .brand { margin-bottom: 20px; }
+  .auth-card h1 { font-size: 18px; margin: 0 0 6px; }
+  .auth-card .sub { font-size: 12px; color: var(--muted); }
+  .auth-card .lead { font-size: 13px; color: var(--muted); margin: 0 0 18px; line-height: 1.7; }
+  .auth-err {
+    display: none; margin-top: 12px; padding: 9px 11px; border-radius: 9px;
+    background: rgba(220,38,38,.10); color: var(--danger); font-size: 12px;
+  }
+  .auth-err.show { display: block; }
+
+  /* ---------- Turnstile 人机验证 ---------- */
+  /* 组件容器必须在渲染时可见（display:none 会让 iframe 尺寸为 0），故不做隐藏切换 */
+  .ts-widget { margin: 16px 0; min-height: 65px; }
+  .ts-msg {
+    display: none; margin-top: 10px; padding: 8px 10px; border-radius: 9px;
+    background: rgba(220,38,38,.10); color: var(--danger); font-size: 12px;
+  }
+  .ts-msg.show { display: block; }
+  .ts-msg.info { background: rgba(79,140,255,.10); color: var(--primary); }
+  .primary:disabled { opacity: .55; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">✦</div>
+      <div>
+        <h1>通知中心</h1>
+        <div class="sub">Cloudflare Notify · 免费、免服务器的消息通知</div>
+      </div>
+    </div>
+    <div class="status">
+      <span class="dot" id="dot"></span>
+      <span id="statusText">正在连接…</span>
+      <button class="ghost" id="btnDiag" style="display:none">配置自检</button>
+      <button class="ghost" id="btnLogout" style="display:none">退出</button>
+    </div>
+  </header>
+
+  <div class="panel">
+    <div class="diag-strip" id="diagStrip" hidden>
+      <div class="diag-inner" id="diagBody"></div>
+    </div>
+
+    <div class="panel-cols">
+      <div class="panel-side">
+        <section class="section">
+          <h2>推送接入</h2>
+          <p class="sec-desc">
+            支持 <b>6 类接入方式</b>：浏览器直发、JSON / 表单 API、方糖 / Server酱、脚本语言、CI 定时任务、RouterHook 路由器。
+            点标签看对应示例，一键复制；示例会自动填入当前轮换密钥。
+          </p>
+          <div class="intg-tabs" id="intgTabs"></div>
+          <div class="intg-card">
+            <div class="intg-name" id="intgName"></div>
+            <div class="intg-scene" id="intgScene"></div>
+            <pre class="intg-code" id="intgCode"></pre>
+            <div class="hint" id="intgNote"></div>
+            <div class="row">
+              <button class="ghost" id="btnCopyIntg">复制这段示例</button>
+            </div>
+          </div>
+
+          <div class="intg-sep"></div>
+          <div class="intg-quick-label">方糖 / Server酱 专用地址（可直接粘进软件）</div>
+          <div class="hint box dashed" id="scUrl"></div>
+          <div class="row">
+            <button class="ghost" id="btnCopyScUrl">复制推送地址</button>
+          </div>
+          <div class="hint" id="scHint"></div>
+        </section>
+
+        <section class="section">
+          <h2>密钥与轮换</h2>
+          <p class="sec-desc">
+            两级密钥：<b>管理主密钥 SEND_TOKEN</b> 只用于后台管理，绝不要填进软件或 URL；
+            <b>轮换推送密钥</b> 才是填进软件的那个，随时可换、换后旧的立即失效。
+          </p>
+          <label for="fMasterToken">管理主密钥（SEND_TOKEN）</label>
+          <input id="fMasterToken" type="password" placeholder="仅用于生成 / 查看轮换密钥" autocomplete="off" />
+          <div class="hint" id="keyStatus">当前轮换密钥状态加载中…</div>
+          <div class="row">
+            <button class="primary" id="btnRotateKey">生成新推送密钥</button>
+            <button class="ghost" id="btnViewKey">查看当前密钥</button>
+          </div>
+          <div class="hint box ok" id="rotatedKeyBox" style="display:none"></div>
+          <div class="hint" id="rotateHint"></div>
+        </section>
+
+        <section class="section">
+          <h2>发送测试通知</h2>
+          <label for="fTitle">标题</label>
+          <input id="fTitle" placeholder="例如：构建完成" autocomplete="off" />
+          <label for="fContent">内容</label>
+          <textarea id="fContent" placeholder="在这里输入通知正文…"></textarea>
+          <label for="fSendToken">发送密钥（SEND_TOKEN）</label>
+          <input id="fSendToken" type="password" placeholder="留空则使用浏览器保存的值" autocomplete="off" />
+          <div class="hint" id="sendHint">密钥仅保存在本机浏览器，不会上传到第三方。</div>
+          <div class="hint" id="wecomHint"></div>
+          <div class="row">
+            <button class="primary" id="btnSend">发送通知</button>
+            <button class="ghost" id="btnCopyCurl">复制 curl 示例</button>
+            <button class="ghost" id="btnTestWecom">测试企微推送</button>
+          </div>
+          <div class="hint box" id="curlBox" style="display:none"></div>
+        </section>
+      </div>
+
+      <div class="panel-main">
+        <section class="section">
+          <div class="list-head">
+            <h2>最近通知</h2>
+            <div class="list-actions">
+              <span class="count" id="count"></span>
+              <button class="ghost toggle-all" id="btnToggleAll">全部展开</button>
+              <button class="ghost" id="btnRefresh">刷新</button>
+              <button class="ghost danger" id="btnClear">清空</button>
+            </div>
+          </div>
+          <div class="hint" style="margin:0 0 12px">折叠时显示标题与内容摘要，点击标题行展开全文。</div>
+          <div id="list">
+            <div class="empty"><div class="icon">◇</div><p>加载中…</p></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="loginOverlay">
+  <div class="login-box">
+    <h2>会话已失效</h2>
+    <p class="sec-desc">为安全起见，页面中的密钥与推送地址已清空。请重新验证以继续。</p>
+    <label for="loginToken">查看密钥（READ_TOKEN）</label>
+    <input id="loginToken" type="password" placeholder="READ_TOKEN" autocomplete="current-password" />
+    <!--@TS_WIDGET@-->
+    <div class="row">
+      <button class="primary" id="btnLogin">重新验证</button>
+    </div>
+    <div class="auth-err" id="loginErr"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!--@TS_SCRIPTS@-->
+<script>
+(function () {
+  'use strict';
+
+  var REFRESH_MS = 5000;
+  var state = {
+    status: null,
+    sendToken: 'demo-key-abcdef12',
+    rotatingKey: '',
+    messages: [],
+    expanded: {},
+    allExpanded: false,
+    version: '',
+    timer: null
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function toast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  // 推送接入示例目录：所有端点与字段别名均与 worker.js 服务端实现一致。
+  // 生成时用 location.origin 与当前轮换密钥，避免写死域名/密钥。
+  var INTEGRATIONS = [
+    {
+      id: 'urlget', label: 'URL 直发',
+      name: '① 浏览器 / 快捷指令：URL 直发（GET）',
+      scene: '适用：地址栏、iOS 快捷指令、只支持 GET 的 Webhook、简单脚本。',
+      note: 'title/text、content/desp 都是等价字段别名；type 可填 text 或 markdown。密钥写在 URL 会进历史与日志，仅建议可信环境使用。',
+      code: function (o, k) { return o + '/send?token=' + k + '&title=构建完成&content=耗时%2023s&source=ci'; }
+    },
+    {
+      id: 'json', label: 'JSON API',
+      name: '② 程序调用：JSON API（POST，推荐）',
+      scene: '适用：Node.js / Python / Go / 任意能发 HTTP 的服务端程序。密钥走 Header，不进 URL。',
+      note: 'Body 支持 title/text、content/desp/body、type、source；返回 { ok:true, code:0, errno:0 }。Header 传参推荐 X-Token 或 Authorization: Bearer。',
+      code: function (o, k) {
+        return 'curl -X POST "' + o + '/api/send" \\\n' +
+          '  -H "Content-Type: application/json" \\\n' +
+          '  -H "X-Token: ' + k + '" \\\n' +
+          '  -d \'{"title":"构建完成","content":"耗时 23s"}\'';
+      }
+    },
+    {
+      id: 'form', label: '表单 API',
+      name: '③ 表单提交：Form API（POST）',
+      scene: '适用：curl、HTML 表单、curl 类工具、不擅长拼 JSON 的脚本。',
+      note: '服务端按 Content-Type 自动解析 application/x-www-form-urlencoded 与 multipart/form-data；密钥同样可放 Header。',
+      code: function (o, k) {
+        return 'curl -X POST "' + o + '/api/send" \\\n' +
+          '  -H "X-Token: ' + k + '" \\\n' +
+          '  --data-urlencode "title=构建完成" \\\n' +
+          '  --data-urlencode "content=耗时 23s"';
+      }
+    },
+    {
+      id: 'serverchan', label: '方糖/Server酱',
+      name: '④ 软件集成：方糖 / Server酱 兼容端点',
+      scene: '适用：只支持 sc.ftqq.com 格式、但允许自定义域名/服务器地址的软件。把 key 放在路径里。',
+      note: 'GET 用 text/title 作标题、desp/content 作正文；POST 用表单。返回同时带 errno（方糖）与 code（Server酱³）双码。写死 sc.ftqq.com 的软件无法迁移。',
+      code: function (o, k) {
+        return o + '/' + encodeURIComponent(k) + '.send?text=构建完成&desp=耗时%2023s';
+      }
+    },
+    {
+      id: 'python', label: 'Python',
+      name: '⑤ 脚本：Python 示例',
+      scene: '适用：运维脚本、备份任务、数据采集后推送。用 requests 或标准库 urllib。',
+      note: '用 Header 传 token，避免密钥进入 URL。requests 未安装时可用 urllib.request 替代。',
+      code: function (o, k) {
+        return '# pip install requests\n' +
+          'import requests\n\n' +
+          'r = requests.post(\n' +
+          '    "' + o + '/api/send",\n' +
+          '    headers={"X-Token": "' + k + '", "Content-Type": "application/json"},\n' +
+          '    json={"title": "构建完成", "content": "耗时 23s"},\n' +
+          ')\n' +
+          'print(r.status_code, r.json())';
+      }
+    },
+    {
+      id: 'node', label: 'Node.js',
+      name: '⑥ 脚本：Node.js 示例',
+      scene: '适用：Node 服务、npm 脚本、Serverless 函数中调用。无需额外依赖，用内置 fetch。',
+      note: 'Node 18+ 内置 fetch；更低版本可用 node-fetch 或 https 模块。',
+      code: function (o, k) {
+        return 'const r = await fetch("' + o + '/api/send", {\n' +
+          '  method: "POST",\n' +
+          '  headers: { "Content-Type": "application/json", "X-Token": "' + k + '" },\n' +
+          '  body: JSON.stringify({ title: "构建完成", content: "耗时 23s" }),\n' +
+          '});\n' +
+          'console.log(r.status, await r.json());';
+      }
+    },
+    {
+      id: 'ci', label: 'CI / 定时',
+      name: '⑦ CI 与定时任务：GitHub Actions / crontab',
+      scene: '适用：构建完成、部署成功、备份结果、定时巡检推送到企业微信。',
+      note: 'CI 里把密钥存进 Secrets，不要写死在 YAML；crontab 里用 % 需转义。两种写法都调用同一个 /send 端点。',
+      code: function (o, k) {
+        return '# GitHub Actions（把密钥放进 Secrets.SEND_TOKEN）\n' +
+          '- name: 发送通知\n' +
+          '  run: |\n' +
+          '    curl -sG "' + o + '/send" \\\n' +
+          '      --data-urlencode "token=${{ secrets.SEND_TOKEN }}" \\\n' +
+          '      --data-urlencode "title=构建完成" \\\n' +
+          '      --data-urlencode "content=分支已部署"\n\n' +
+          '# Linux crontab：每 5 分钟推送一次\n' +
+          '*/5 * * * * curl -sG "' + o + '/send" --data-urlencode "token=' + k + '" \\\n' +
+          '  --data-urlencode "title=定时巡检" --data-urlencode "content=服务正常"';
+      }
+    },
+    {
+      id: 'routerhook', label: 'RouterHook',
+      name: '⑧ 路由器：RouterHook 事件推送',
+      scene: '适用：RouterHook 插件的 manuINFO / cronINFO / ifUP / newDHCP 与 rh_* 传感器事件。',
+      note: '响应体含 success 字符串，RouterHook 据此判定成功；rh_* 传感器经 Durable Object 按设备聚合（默认 60 秒窗口），企业微信只收汇总不刷屏。多路由器用 ?device= 区分。详见 docs/ROUTERHOOK.md。',
+      code: function (o, k) {
+        return 'curl -X POST "' + o + '/api/routerhook/manuINFO?device=MyRouter" \\\n' +
+          '  -H "Content-Type: application/json" \\\n' +
+          '  -H "X-Token: ' + k + '" \\\n' +
+          '  -d \'{"msgTYPE":"manuINFO","desc":"WAN 重拨完成"}\'';
+      }
+    }
+  ];
+
+  var stateIntg = 'urlget';
+
+  function currentKey() {
+    return state.rotatingKey || $('fSendToken').value.trim() || state.sendToken || '<你的密钥>';
+  }
+
+  function renderIntegrations() {
+    var tabs = $('intgTabs');
+    if (!tabs.childNodes.length) {
+      var html = '';
+      for (var i = 0; i < INTEGRATIONS.length; i++) {
+        html += '<button type="button" class="intg-tab' + (INTEGRATIONS[i].id === stateIntg ? ' active' : '') +
+          '" data-intg="' + INTEGRATIONS[i].id + '">' + esc(INTEGRATIONS[i].label) + '</button>';
+      }
+      tabs.innerHTML = html;
+      tabs.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('.intg-tab');
+        if (!btn) return;
+        stateIntg = btn.getAttribute('data-intg');
+        renderIntegrations();
+      });
+    }
+    Array.prototype.forEach.call(tabs.childNodes, function (b) {
+      b.className = 'intg-tab' + (b.getAttribute('data-intg') === stateIntg ? ' active' : '');
+    });
+    var item = INTEGRATIONS[0];
+    for (var j = 0; j < INTEGRATIONS.length; j++) {
+      if (INTEGRATIONS[j].id === stateIntg) { item = INTEGRATIONS[j]; break; }
+    }
+    $('intgName').textContent = item.name;
+    $('intgScene').textContent = item.scene;
+    $('intgNote').textContent = item.note;
+    $('intgCode').textContent = item.code(location.origin, currentKey());
+  }
+
+  function setStatus(kind, text) {
+    $('dot').className = 'dot' + (kind ? ' ' + kind : '');
+    $('statusText').textContent = text;
+  }
+
+  function api(path, options) {
+    options = options || {};
+    var headers = options.headers || {};
+    if (options.body && !headers['Content-Type']) {
+      headers['Content-Type'] = 'application/json';
+    }
+    return fetch(path, {
+      method: options.method || 'GET',
+      headers: headers,
+      body: options.body,
+      credentials: 'same-origin'
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (res.status === 401) {
+          requireReauth();
+          throw new Error('unauthorized');
+        }
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.error || ('HTTP ' + res.status));
+        }
+        return data;
+      });
+    });
+  }
+
+  // 会话失效：立刻抹掉页面里已渲染的敏感信息，再要求重新验证
+  function wipeSensitive() {
+    state.rotatingKey = '';
+    var sc = $('scUrl');
+    if (sc) { sc.textContent = ''; sc.dataset.url = ''; }
+    var rk = $('rotatedKeyBox');
+    if (rk) { rk.textContent = ''; rk.dataset.key = ''; rk.style.display = 'none'; }
+    var sh = $('scHint');
+    if (sh) sh.textContent = '';
+    var intgCode = $('intgCode');
+    if (intgCode) intgCode.textContent = '';
+  }
+
+  function requireReauth() {
+    clearInterval(state.timer);
+    wipeSensitive();
+    $('loginOverlay').classList.remove('hidden');
+    $('btnLogout').style.display = 'none';
+    setStatus('error', '需要重新验证');
+    // 弹层此刻才可见 → 此时挂载 Turnstile 组件（不可见容器渲染出的 iframe 尺寸为 0）
+    if (window.TS && window.TS.enabled()) window.TS.start();
+  }
+
+  function fmtTime(ts) {
+    try {
+      return new Date(ts).toLocaleString('zh-CN', { hour12: false });
+    } catch (e) { return String(ts); }
+  }
+
+  function previewOf(content) {
+    var s = String(content || '').replace(/\\s+/g, ' ').trim();
+    if (!s) return '';
+    return s.length > 140 ? s.slice(0, 140) + '…' : s;
+  }
+
+  function renderDiagnostics(s) {
+    var d = s.diagnostics;
+    if (!d) return;
+    var rows = [
+      ['Worker 服务', true, '可访问（本页已成功加载）'],
+      ['KV 存储绑定', d.kvOk, d.kvOk ? '正常，消息可存取' : (d.kvError || '未绑定，请在 Settings → Variables → KV Namespace Bindings 添加 NOTIFICATIONS')],
+      ['发送密钥 SEND_TOKEN', d.sendTokenSet, d.sendTokenSet ? '已设置，方糖地址可用' : '未设置，请先添加 Secret'],
+      ['查看密钥 READ_TOKEN', d.readTokenSet, d.readTokenSet ? '已设置，查看需验证' : '未设置，查看页公开'],
+      ['企业微信推送渠道', d.wecomWebhookSet, d.wecomWebhookSet ? '已配置，可主动推送' : '未配置，仅网页收件箱'],
+      ['人机验证 TURNSTILE', d.turnstileEnabled || !d.turnstileMisconfigured,
+        d.turnstileEnabled ? '已启用，登录需完成人机验证'
+          : (d.turnstileMisconfigured ? '配置不完整：TURNSTILE_SITE_KEY 与 TURNSTILE_SECRET_KEY 必须同时设置'
+                                       : '未启用（可选）')],    ];
+    var allOk = true;
+    var html = '';
+    for (var i = 0; i < rows.length; i++) {
+      var label = rows[i][0], okFlag = rows[i][1], note = rows[i][2];
+      if (!okFlag && label !== '查看密钥 READ_TOKEN' && label !== '企业微信推送渠道') allOk = false;
+      var color = okFlag ? 'var(--ok)' : 'var(--danger)';
+      html += '<div style="display:flex;gap:9px;align-items:flex-start">' +
+        '<span style="color:' + color + ';font-weight:600;white-space:nowrap">' + (okFlag ? '● 正常' : '● 异常') + '</span>' +
+        '<span><b>' + esc(label) + '</b> — ' + esc(note) + '</span></div>';
+    }
+    if (!allOk) {
+      html += '<div style="margin-top:10px;padding:9px 11px;border-radius:9px;background:rgba(220,38,38,.08);font-size:12px">' +
+        '存在异常项。若访问的是 *.workers.dev 地址且打不开，多为网络原因，建议绑定自定义域名（Settings → Triggers → Custom Domains）。' +
+        '</div>';
+    }
+    $('diagBody').innerHTML = html;
+    $('btnDiag').style.display = 'inline-block';
+    if (!allOk) $('diagStrip').hidden = false;
+    $('btnDiag').addEventListener('click', function () {
+      $('diagStrip').hidden = !$('diagStrip').hidden;
+    });
+  }
+
+  function renderServerchanUrl() {
+    // 优先用轮换密钥（更安全），其次用户手填的密钥，最后浏览器保存的 SEND_TOKEN
+    var token = state.rotatingKey || $('fSendToken').value.trim() || state.sendToken;
+    var box = $('scUrl');
+    if (!token) {
+      box.textContent = '请先在「密钥与轮换」生成推送密钥，或在发送表单填入密钥，这里会生成专属地址。';
+      box.dataset.url = '';
+      $('scHint').textContent = '推荐点「生成新推送密钥」——用轮换密钥而不是 SEND_TOKEN，泄露后一键作废。';
+      return;
+    }
+    var url = location.origin + '/' + encodeURIComponent(token) + '.send?text=标题&desp=正文';
+    box.textContent = url;
+    box.dataset.url = url;
+    $('scHint').textContent = '写死 sc.ftqq.com 的软件无法改用本服务；能填「自定义 Webhook / 服务器地址」的软件可用。建议在软件里填这个轮换密钥，泄露后点「生成新推送密钥」即可让旧 key 失效。';
+  }
+
+  function renderKeyStatus(s) {
+    var text = s.rotatingKeyReady
+      ? '已生成轮换推送密钥' + (s.rotatedAt ? '（' + fmtTime(s.rotatedAt) + ' 更新）' : '') + '。软件里应填这个 key，不要填 SEND_TOKEN。'
+      : '尚未生成轮换推送密钥。填入 SEND_TOKEN 后点「生成新推送密钥」，软件用生成出的 key。';
+    $('keyStatus').textContent = text;
+  }
+
+  function render() {
+    var box = $('list');
+    $('count').textContent = state.messages.length + ' 条';
+
+    if (!state.messages.length) {
+      box.innerHTML = '<div class="empty"><div class="icon">◇</div>' +
+        '<p>暂无通知。用左侧表单发送一条，或调用 /send 接口。</p></div>';
+      return;
+    }
+
+    var html = '';
+    for (var i = 0; i < state.messages.length; i++) {
+      var m = state.messages[i];
+      var id = String(m.id || i);
+      var open = state.allExpanded || Boolean(state.expanded[id]);
+      html += '<div class="msg' + (open ? ' open' : '') + '" data-id="' + esc(id) + '">' +
+        '<div class="msg-head" role="button" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="msg-chevron">▶</span>' +
+        '<div class="msg-main">' +
+        '<div class="msg-row">' +
+        '<span class="m-title">' + esc(m.title || '（无标题）') + '</span>' +
+        (m.source ? '<span class="m-source">' + esc(m.source) + '</span>' : '') +
+        '<span class="m-time">' + esc(fmtTime(m.timestamp)) + '</span>' +
+        '</div>' +
+        '<div class="m-preview">' + esc(m.previewText != null ? m.previewText : previewOf(m.content)) + '</div>' +
+        '</div>' +
+        '<span class="m-hint">展开</span>' +
+        '</div>' +
+        '<div class="msg-detail">' +
+        // 富文本：服务端已按白名单消毒（contentHtml），这里不再二次转义；
+        // 旧数据/旧接口无该字段时降级为纯文本转义，展示不劣化。
+        (m.content ? '<div class="m-body ' + (m.isRich ? 'rich' : 'text') + '">' +
+          (m.contentHtml || esc(m.content)) + '</div>' : '') +
+        '<div class="m-meta">来源：' + esc(m.source || 'api') + ' · ID：' + esc(id) + '</div>' +
+        '</div></div>';
+    }
+    box.innerHTML = html;
+    $('btnToggleAll').textContent = state.allExpanded ? '全部折叠' : '全部展开';
+  }
+
+  function toggleMessage(id) {
+    if (state.allExpanded) {
+      // 从"全部展开"状态下单独折叠某条：先固化每条为展开，再翻转目标
+      for (var k = 0; k < state.messages.length; k++) state.expanded[String(state.messages[k].id || k)] = true;
+      state.allExpanded = false;
+      state.expanded[id] = false;
+    } else {
+      state.expanded[id] = !state.expanded[id];
+    }
+    render();
+  }
+
+  function loadMessages() {
+    var url = '/api/messages?limit=50' +
+      (state.version ? '&version=' + encodeURIComponent(state.version) : '');
+    return api(url).then(function (data) {
+      state.version = data.version || state.version;
+      if (!data.unchanged) {
+        state.messages = data.messages || [];
+        render();
+      }
+      setStatus('live', '已连接 · ' + fmtTime(Date.now()) + ' 更新');
+    }).catch(function (err) {
+      if (err.message === 'unauthorized') return;
+      setStatus('error', '连接失败：' + err.message);
+    });
+  }
+
+  function init() {
+    fetch('/api/status', { credentials: 'same-origin' }).then(function (r) {
+      if (r.status === 401) { requireReauth(); throw new Error('unauthorized'); }
+      return r.json();
+    }).then(function (s) {
+      state.status = s;
+      $('btnLogout').style.display = 'inline-block';
+      $('sendHint').textContent = s.needSendToken
+        ? '服务端已启用发送密钥，请输入 SEND_TOKEN。'
+        : '服务端未设置发送密钥，可直接发送（建议线上设置）。';
+      $('wecomHint').textContent = s.wecomConfigured
+        ? '企业微信推送：已开启，新消息会同步推到群。'
+        : '企业微信推送：未配置（在「通知渠道」面板填写 Webhook 即可开启）。';
+      $('btnTestWecom').disabled = !s.wecomConfigured;
+      renderDiagnostics(s);
+      renderKeyStatus(s);
+      renderServerchanUrl();
+      renderIntegrations();
+      start();
+    }).catch(function (err) {
+      if (err.message === 'unauthorized') return;
+      setStatus('error', '无法获取服务状态');
+    });
+  }
+
+  function start() {
+    loadMessages();
+    clearInterval(state.timer);
+    state.timer = setInterval(function () {
+      if (!document.hidden) loadMessages();
+    }, REFRESH_MS);
+  }
+
+  // 事件委托：点标题行展开/折叠（不用 inline onclick，便于严格 CSP）
+  $('list').addEventListener('click', function (e) {
+    var head = e.target.closest && e.target.closest('.msg-head');
+    if (!head) return;
+    var card = head.parentNode;
+    if (card && card.dataset && card.dataset.id) toggleMessage(card.dataset.id);
+  });
+  $('list').addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var head = e.target.closest && e.target.closest('.msg-head');
+    if (!head) return;
+    e.preventDefault();
+    var card = head.parentNode;
+    if (card && card.dataset && card.dataset.id) toggleMessage(card.dataset.id);
+  });
+
+  $('btnToggleAll').addEventListener('click', function () {
+    state.allExpanded = !state.allExpanded;
+    state.expanded = {};
+    render();
+  });
+
+  $('btnRefresh').addEventListener('click', function () {
+    loadMessages().then(function () { toast('已刷新'); });
+  });
+
+  $('btnLogin').addEventListener('click', function () {
+    var btn = this;
+    var token = $('loginToken').value.trim();
+    if (!token) { $('loginErr').textContent = '请输入查看密钥'; $('loginErr').classList.add('show'); return; }
+    // Turnstile 启用时必须先拿到验证 token 才能提交（服务端会独立校验）
+    var tsToken = '';
+    if (window.TS && window.TS.enabled()) {
+      tsToken = window.TS.token();
+      if (!tsToken) { $('loginErr').textContent = '请先完成人机验证'; $('loginErr').classList.add('show'); return; }
+    }
+    btn.disabled = true;
+    fetch('/api/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token: token, turnstileToken: tsToken, 'cf-turnstile-response': tsToken }),
+      credentials: 'same-origin'
+    }).then(function (r) {
+      return r.json().then(function (d) { return { s: r.status, d: d }; });
+    }).then(function (res) {
+      if (!res.d.ok) throw new Error(res.d.error || ('HTTP ' + res.s));
+      location.reload();
+    }).catch(function (err) {
+      $('loginErr').textContent = '验证失败：' + err.message;
+      $('loginErr').classList.add('show');
+      // token 单次使用：失败后必须重置组件拿新 token
+      if (window.TS && window.TS.enabled()) window.TS.reset();
+    }).finally(function () { btn.disabled = false; });
+  });
+  $('loginToken').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') $('btnLogin').click();
+  });
+
+  $('btnLogout').addEventListener('click', function () {
+    fetch('/api/logout', { method: 'POST', credentials: 'same-origin' }).then(function () {
+      location.reload();
+    });
+  });
+
+  $('btnSend').addEventListener('click', function () {
+    var btn = this;
+    var token = $('fSendToken').value.trim() || state.sendToken;
+    var payload = { title: $('fTitle').value.trim(), content: $('fContent').value.trim() };
+    if (!payload.title && !payload.content) { toast('请填写标题或内容'); return; }
+
+    btn.disabled = true;
+    var url = '/api/send' + (token ? '?token=' + encodeURIComponent(token) : '');
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      credentials: 'same-origin'
+    }).then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
+      .then(function (res) {
+        if (!res.d.ok) throw new Error(res.d.error || ('HTTP ' + res.s));
+        if (token) {
+          state.sendToken = token;
+          localStorage.setItem('cfn_send_token', token);
+          renderServerchanUrl();
+        }
+        $('fTitle').value = '';
+        $('fContent').value = '';
+        toast('发送成功');
+        return loadMessages();
+      })
+      .catch(function (err) { toast('发送失败：' + err.message); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  $('btnClear').addEventListener('click', function () {
+    if (!window.confirm('确定清空全部通知吗？此操作不可恢复。')) return;
+    api('/api/clear', { method: 'POST' }).then(function (data) {
+      toast('已清空 ' + (data.deleted || 0) + ' 条');
+      return loadMessages();
+    }).catch(function (err) {
+      if (err.message !== 'unauthorized') toast('清空失败：' + err.message);
+    });
+  });
+
+  $('btnCopyIntg').addEventListener('click', function () {
+    var text = $('intgCode').textContent;
+    if (!text) { toast('暂无可复制的示例'); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast('已复制该接入示例'); });
+    else toast('请手动复制代码框内容');
+  });
+
+  $('btnCopyCurl').addEventListener('click', function () {
+    var token = state.rotatingKey || $('fSendToken').value.trim() || state.sendToken || '<YOUR_KEY>';
+    var title = $('fTitle').value.trim() || '测试标题';
+    var content = $('fContent').value.trim() || '测试内容';
+    // 用 Header 传密钥：密钥不进 URL，不会留在浏览器历史/日志/Referer 中
+    var cmd = 'curl -X POST "' + location.origin + '/api/send" \\\n' +
+      '  -H "Content-Type: application/json" \\\n' +
+      '  -H "X-Token: ' + token + '" \\\n' +
+      "  -d '" + JSON.stringify({ title: title, content: content }) + "'";
+    var box = $('curlBox');
+    box.textContent = cmd;
+    box.style.display = 'block';
+    if (navigator.clipboard) navigator.clipboard.writeText(cmd).then(function () { toast('已复制 curl（密钥走 Header，更安全）'); });
+    else toast('已生成，请手动复制');
+  });
+
+  $('fSendToken').addEventListener('input', function () {
+    renderServerchanUrl();
+    renderIntegrations();
+  });
+  $('scUrl').addEventListener('click', function () {
+    var url = this.dataset.url;
+    if (url && navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('已复制推送地址'); });
+  });
+  $('btnCopyScUrl').addEventListener('click', function () {
+    var box = $('scUrl');
+    var url = box.dataset.url;
+    if (!url) { toast('请先填入 SEND_TOKEN'); return; }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { toast('已复制推送地址'); });
+    else { box.textContent = url; toast('请手动复制'); }
+  });
+
+  $('btnTestWecom').addEventListener('click', function () {
+    var btn = this;
+    var token = $('fSendToken').value.trim() || state.sendToken;
+    btn.disabled = true;
+    var url = '/api/test-wecom' + (token ? '?token=' + encodeURIComponent(token) : '');
+    fetch(url, { method: 'POST', credentials: 'same-origin' }).then(function (r) {
+      return r.json().then(function (d) { return { s: r.status, d: d }; });
+    }).then(function (res) {
+      if (!res.d.ok) throw new Error(res.d.error || ('HTTP ' + res.s));
+      toast('测试成功，请查看企业微信群');
+    }).catch(function (err) {
+      toast('测试失败：' + err.message);
+    }).finally(function () {
+      btn.disabled = false;
+    });
+  });
+
+  function showRotatedKey(key, isNew) {
+    state.rotatingKey = key;
+    var box = $('rotatedKeyBox');
+    box.textContent = key;
+    box.dataset.key = key;
+    box.style.display = 'block';
+    $('rotateHint').textContent = isNew
+      ? '新密钥已生效，旧密钥立即失效。请到软件里替换成这个新 key。点密钥框可复制。'
+      : '这是当前生效的推送密钥。点密钥框可复制；轮换后此 key 失效。';
+    renderServerchanUrl();
+    renderIntegrations();
+  }
+
+  function adminHeaders() {
+    var m = $('fMasterToken').value.trim();
+    if (!m) { toast('请先填入管理主密钥 SEND_TOKEN'); return null; }
+    return { 'Content-Type': 'application/json', 'X-Token': m };
+  }
+
+  $('btnRotateKey').addEventListener('click', function () {
+    var btn = this;
+    var headers = adminHeaders();
+    if (!headers) return;
+    btn.disabled = true;
+    fetch('/api/key/rotate', { method: 'POST', headers: headers, credentials: 'same-origin' }).then(function (r) {
+      return r.json().then(function (d) { return { s: r.status, d: d }; });
+    }).then(function (res) {
+      if (!res.d.ok) throw new Error(res.d.error || ('HTTP ' + res.s));
+      showRotatedKey(res.d.key, true);
+      toast('新推送密钥已生成，旧 key 已失效');
+    }).catch(function (err) {
+      toast('轮换失败：' + err.message);
+    }).finally(function () { btn.disabled = false; });
+  });
+
+  $('btnViewKey').addEventListener('click', function () {
+    var btn = this;
+    var m = $('fMasterToken').value.trim();
+    if (!m) { toast('请先填入管理主密钥 SEND_TOKEN'); return; }
+    btn.disabled = true;
+    fetch('/api/key/current', { headers: { 'X-Token': m }, credentials: 'same-origin' }).then(function (r) {
+      return r.json().then(function (d) { return { s: r.status, d: d }; });
+    }).then(function (res) {
+      if (!res.d.ok) throw new Error(res.d.error || ('HTTP ' + res.s));
+      if (!res.d.key) { toast('尚未生成轮换密钥，请先点「生成新推送密钥」'); return; }
+      showRotatedKey(res.d.key, false);
+    }).catch(function (err) {
+      toast('查看失败：' + err.message);
+    }).finally(function () { btn.disabled = false; });
+  });
+
+  $('rotatedKeyBox').addEventListener('click', function () {
+    var key = this.dataset.key;
+    if (key && navigator.clipboard) navigator.clipboard.writeText(key).then(function () { toast('已复制推送密钥'); });
+  });
+
+  init();
+})();
+</script>
+</body>
+</html>

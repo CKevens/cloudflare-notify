@@ -193,7 +193,7 @@ const UI_CSS = `
   .site-foot .foot-thanks { color: var(--muted); white-space: nowrap; }
   .site-foot .foot-dot { width:7px; height:7px; flex:none; border-radius:50%; background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.13); }
   @media (max-width: 600px) {
-    /* v3.7.7：内页底部有 fixed 悬浮操作栏（刷新/展开/回到顶部），为文档留出等同高度的空间，
+    /* v3.7.8：内页底部有 fixed 悬浮操作栏（刷新/展开/回到顶部），为文档留出等同高度的空间，
        否则页脚会被悬浮栏遮住。登录页无悬浮栏，排除。 */
     body:not(.login-body) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
     .site-foot { padding: 0 8px calc(10px + env(safe-area-inset-bottom)); }
@@ -1941,10 +1941,10 @@ ${SITE_FOOTER_HTML}
     {
       id: 'routerhook', label: 'RouterHook',
       name: '路由器：RouterHook 事件推送',
-      scene: '适用：RouterHook 插件的 manuINFO / cronINFO / ifUP / newDHCP 与 rh_* 传感器事件。',
-      note: '响应体含 success 字符串，RouterHook 据此判定成功；rh_* 传感器经 Durable Object 按设备聚合（默认 60 秒窗口），企微只收汇总不刷屏。多路由器用 ?device= 区分。详见 docs/ROUTERHOOK.md。',
+      scene: '适用：RouterHook 插件的 manuINFO / cronINFO / ifUP / newDHCP 与 rh_* 传感器事件（任意安装该插件的路由器均可用，非特定型号）。',
+      note: '响应体含 success 字符串，RouterHook 据此判定成功；rh_* 传感器经 Durable Object 按设备聚合（默认 60 秒窗口），企微只收汇总不刷屏。多路由器用 ?device= 区分。插件介绍：koolcenter.com/t/topic/29344，接入详见 docs/ROUTERHOOK.md。',
       code: function (o, k) {
-        return 'curl -X POST "' + o + '/api/routerhook/manuINFO?device=RAX50" \\\n' +
+        return 'curl -X POST "' + o + '/api/routerhook/manuINFO?device=MyRouter" \\\n' +
           '  -H "Content-Type: application/json" \\\n' +
           '  -H "X-Token: ' + k + '" \\\n' +
           '  -d \\'{"msgTYPE":"manuINFO","desc":"WAN 重拨完成"}\\'';
@@ -5832,7 +5832,7 @@ function formatRhStatus(body, device, isCron) {
   return {
     title: device.display + ' · ' + (isCron ? '定时状态报告' : '手动状态报告'),
     content,
-    source: 'RouterHook/' + device.key,
+    source: 'RouterHook',
     isSensor: false,
   };
 }
@@ -5844,7 +5844,7 @@ function formatRhIfUp(body, device) {
   lines.push(rhLine('路由器运行时间', body.upTIME || body.value1));
   const network = rhWanLines(body.netSTATE);
   let content = rhSection('网络重拨', lines) + rhSection('网络状态', network) + rhRawJson(body);
-  return { title: device.display + ' · 网络重拨通知', content, source: 'RouterHook/' + device.key, isSensor: false };
+  return { title: device.display + ' · 网络重拨通知', content, source: 'RouterHook', isSensor: false };
 }
 
 /** newDHCP 新设备上线 */
@@ -5861,13 +5861,13 @@ function formatRhNewDhcp(body, device) {
       + rhSection('DHCP 租期列表', rhClientLines(body.cliLISTS));
   }
   content += rhRawJson(body);
-  return { title: device.display + ' · 新设备上线', content, source: 'RouterHook/' + device.key, isSensor: false };
+  return { title: device.display + ' · 新设备上线', content, source: 'RouterHook', isSensor: false };
 }
 
 /** 未知普通事件：通用接收，不丢弃有效数据 */
 function formatRhUnknown(event, body, device) {
   const content = '<div>收到 RouterHook 事件：' + event + '</div>' + rhRawJson(body);
-  return { title: device.display + ' · ' + event, content, source: 'RouterHook/' + device.key, isSensor: false };
+  return { title: device.display + ' · ' + event, content, source: 'RouterHook', isSensor: false };
 }
 
 /**
@@ -5935,7 +5935,7 @@ function formatRhSensorSummary(sensors, device, windowStart) {
     + (() => { let j; try { j = JSON.stringify(s.raw, null, 2); } catch (_) { j = rhText(s.raw); } return j.length > RH_MAX_JSON_CHARS ? j.slice(0, RH_MAX_JSON_CHARS) : j; })()
     + '</code></pre>');
   content += '<hr><h3>【完整传感器 JSON】</h3>' + rawLines.join('');
-  return { title: device.display + ' · 传感器状态汇总', content, source: 'RouterHook/' + device.key + '/Sensors', isSensor: true };
+  return { title: device.display + ' · 传感器状态汇总', content, source: 'RouterHook', isSensor: true };
 }
 
 /** 单条传感器降级（未绑定 DO 时使用，避免数据丢失） */
@@ -5945,7 +5945,7 @@ function formatRhSensorSingle(s, device) {
     content: rhSection('传感器状态', [rhLine(s.friendlyName || s.name, sensorDisplay(s))])
       + rhSection('更新时间', ['<div>' + new Date(s.ts).toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai' }) + '</div>'])
       + rhRawJson(s.raw),
-    source: 'RouterHook/' + device.key + '/Sensors',
+    source: 'RouterHook',
     isSensor: true,
   };
 }
@@ -6244,7 +6244,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.7.7';
+const VERSION = '3.7.8';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

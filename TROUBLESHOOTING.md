@@ -135,7 +135,7 @@ https://你的域名/api/status
 
 ### 多设备数据串到一起
 
-检查每台路由器的 Hook URL 是否带了不同的 `?device=` 参数，例如 `?device=RAX50` 与 `?device=AX86U`。虚拟传感器没有 `sysINFO`，**必须**用 URL 参数指定设备，否则全部归到默认设备 `Router`。
+检查每台路由器的 Hook URL 是否带了不同的 `?device=` 参数，例如 `?device=MyRouter` 与 `?device=LivingRoom`。虚拟传感器没有 `sysINFO`，**必须**用 URL 参数指定设备，否则全部归到默认设备 `Router`。
 
 ### HTTP 500 且日志是 KV 写入额度错误
 

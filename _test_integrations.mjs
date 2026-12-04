@@ -95,7 +95,7 @@ ok('CI 示例含 GitHub Actions 与 crontab 两种', (() => {
 })());
 ok('RouterHook 示例使用 /api/routerhook/{event}?device=', (() => {
   const c = codeOf('routerhook');
-  return c.includes(O + '/api/routerhook/manuINFO?device=RAX50') &&
+  return c.includes(O + '/api/routerhook/manuINFO?device=MyRouter') &&
     c.includes('X-Token: ' + K) && c.includes('"msgTYPE"');
 })());
 
