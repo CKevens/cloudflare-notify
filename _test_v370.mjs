@@ -157,13 +157,13 @@ ok('登录场景 min-height 归零', src.includes('.login-scene {\n    min-heigh
 ok('CSP 未放行外部图片（用内联 SVG）', src.includes("img-src 'self' data:"));
 
 section('7. 响应式与版本号');
-ok('版本号 3.7.8', src.includes("const VERSION = '3.7.8';"));
+ok('版本号 3.7.9', src.includes("const VERSION = '3.7.9';"));
 ok('页脚含 max-width 1220', src.includes('max-width: 1220px'));
 ok('页脚 flex-wrap 居中', src.includes('flex-wrap: wrap; gap: 8px 18px'));
 ok('页脚有移动断点', /@media \(max-width: 600px\)[\s\S]{0,600}\.site-foot/.test(src));
 ok('chip-group flex', src.includes('.chip-group { display:inline-flex'));
 ok('_worker.js 与 worker.js 一致', fs.readFileSync('_worker.js', 'utf8') === src);
-ok('package.json 版本 3.7.8', JSON.parse(fs.readFileSync('package.json', 'utf8')).version === '3.7.8');
+ok('package.json 版本 3.7.9', JSON.parse(fs.readFileSync('package.json', 'utf8')).version === '3.7.9');
 
 console.log('\n通过 ' + pass + ' / 失败 ' + fail);
 process.exit(fail ? 1 : 0);

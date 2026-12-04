@@ -100,7 +100,7 @@ console.log('\n=== 3. 缓存缺失/损坏：全量重算自愈 ===');
   ok('损坏缓存被重写为合法值', (() => { try { return JSON.parse(kv.map.get('meta:count').value).n === 3; } catch (_) { return false; } })());
 }
 
-console.log('\n=== 4. 计数增量同步：发送 +1 / 删除 -1 / 清空置 0 ===');
+console.log('\n=== 4. 计数同步：v3.7.9 改为失效标记 + 重算（消除并发丢更新） ===');
 {
   env = makeEnv();
   const H = await login();
@@ -109,20 +109,21 @@ console.log('\n=== 4. 计数增量同步：发送 +1 / 删除 -1 / 清空置 0 =
   const before = JSON.parse(kv.map.get('meta:count').value).n;
   ok('缓存基线=2', before === 2, String(before));
   await send('z');
-  const afterAdd = JSON.parse(kv.map.get('meta:count').value).n;
-  ok('发送后缓存 +1 =3', afterAdd === 3, String(afterAdd));
+  const markedDirty = JSON.parse(kv.map.get('meta:count').value).dirty === true;
+  ok('发送后缓存标记失效（不写 +1 避免并发覆盖）', markedDirty,
+    kv.map.get('meta:count').value);
+  ok('重算后总数=3', (await call('/api/count', H)).body.total === 3);
   // 删除一条
   const list = await call('/api/messages?limit=10&offset=0', H);
   const delId = list.body.messages[0].id;
   const del = await call('/api/messages/' + delId, { method: 'DELETE', headers: { 'X-Token': MASTER } });
   ok('删除请求成功', del.body.ok === true, JSON.stringify(del.body));
-  const afterDel = JSON.parse(kv.map.get('meta:count').value).n;
-  ok('删除后缓存 -1 =2', afterDel === 2, String(afterDel));
+  ok('删除后缓存标记失效', JSON.parse(kv.map.get('meta:count').value).dirty === true);
+  ok('重算后总数=2', (await call('/api/count', H)).body.total === 2);
   // 清空
   const clr = await call('/api/clear', { method: 'POST', headers: { 'X-Token': MASTER } });
   ok('清空请求成功', clr.body.ok === true, JSON.stringify(clr.body));
-  const afterClear = JSON.parse(kv.map.get('meta:count').value).n;
-  ok('清空后缓存=0', afterClear === 0, String(afterClear));
+  ok('清空后重算总数=0', (await call('/api/count', H)).body.total === 0);
   ok('清空后 KV 无 msg', kv.msgCount() === 0);
 }
 

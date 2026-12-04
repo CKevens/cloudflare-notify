@@ -193,7 +193,7 @@ const UI_CSS = `
   .site-foot .foot-thanks { color: var(--muted); white-space: nowrap; }
   .site-foot .foot-dot { width:7px; height:7px; flex:none; border-radius:50%; background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.13); }
   @media (max-width: 600px) {
-    /* v3.7.8：内页底部有 fixed 悬浮操作栏（刷新/展开/回到顶部），为文档留出等同高度的空间，
+    /* v3.7.9：内页底部有 fixed 悬浮操作栏（刷新/展开/回到顶部），为文档留出等同高度的空间，
        否则页脚会被悬浮栏遮住。登录页无悬浮栏，排除。 */
     body:not(.login-body) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
     .site-foot { padding: 0 8px calc(10px + env(safe-area-inset-bottom)); }
@@ -4359,8 +4359,17 @@ async function checkSendRateLimit(request, env) {
   return null;
 }
 
+// v3.7.9：同毫秒并发落库时，纯「时间戳 + 7 位随机」既可能撞 key，也会让顺序完全随机。
+// 加入 isolate 内单调序号 + 96bit 随机后缀：同一 isolate 内严格递增，跨 isolate 靠随机后缀防撞。
+// 全局严格顺序由 DO 序号补齐（见 nextMessageSeq / saveMessage），未绑定 DO 时仍保持旧行为可用。
+let localSeq = 0;
 function generateId() {
-  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+  localSeq = (localSeq + 1) % 1000000;
+  const rnd = (typeof crypto !== 'undefined' && crypto.getRandomValues)
+    ? Array.from(crypto.getRandomValues(new Uint8Array(6)))
+      .map((b) => b.toString(16).padStart(2, '0')).join('')
+    : Math.random().toString(16).slice(2, 14).padEnd(12, '0');
+  return Date.now().toString(36) + '-' + localSeq.toString(36).padStart(4, '0') + '-' + rnd;
 }
 
 // ============================== KV 存储层 ==============================
@@ -4470,6 +4479,8 @@ async function readCountCache(env) {
     const raw = await env.NOTIFICATIONS.get(COUNT_CACHE_KEY);
     if (!raw) return null;
     const o = JSON.parse(raw);
+    // v3.7.9：dirty 标记表示有并发写入后缓存已失效，直接触发全量重算。
+    if (o && o.dirty === true) return null;
     const n = Number(o && o.n);
     const at = Number(o && o.at);
     // 校验：n 必须是非负安全整数；at 必须是合法时间戳且在有效期内
@@ -4493,22 +4504,19 @@ async function writeCountCache(env, n) {
 }
 
 /**
- * v3.6.6 总数缓存增量更新：delta 为 +1（新增）/ -1（删除）/ 具体值（清空为 0）。
- * 仅在缓存命中时做增量；缓存未命中则不写脏值，由下次 countMessages 全量重算修正。
- * @param {number} delta 增量；传 null 表示按绝对值设置
- * @param {number|null} absolute 绝对值（用于清空），优先级高于 delta
+ * 总数缓存变更通知。
+ * v3.6.6 原实现是 read → +delta → write；KV 没有 CAS，消息并发到达时两个请求会读到同一基线、
+ * 又各自写回 N+1，造成计数少算（状态覆盖）。v3.7.9 改为只写一个失效标记：
+ * 写操作仍是同一 key 覆盖（不额外消耗写额度），下一次 countMessages 走一次 list 重算真值。
+ * 面板有 version 短路，一批并发消息只会触发一次重算，不会回到「每次轮询全表 list」的旧开销。
+ * 参数保留是为了兼容既有调用点，语义统一为「缓存已失效」。
  */
 async function bumpCountCache(env, delta, absolute) {
   try {
-    const cached = await readCountCache(env);
-    if (absolute != null) {
-      await writeCountCache(env, absolute);
-      return;
-    }
-    if (cached == null) return; // 无有效缓存 → 交给 countMessages 重算，避免写入错误基线
-    await writeCountCache(env, cached + delta);
+    if (!env || !env.NOTIFICATIONS) return;
+    await env.NOTIFICATIONS.put(COUNT_CACHE_KEY, JSON.stringify({ n: 0, at: 0, dirty: true }));
   } catch (e) {
-    console.warn('[notify] count cache bump failed:', e && e.message ? e.message : e);
+    console.warn('[notify] count cache invalidation failed:', e && e.message ? e.message : e);
   }
 }
 
@@ -4917,6 +4925,98 @@ async function writeIdempotency(env, key, status, body) {
   }
 }
 
+// ==================== v3.7.9 并发接收协调 ====================
+// KV 没有 CAS，幂等抢占 / 全局序号 / 环形日志追加这类「读-改-写」在并发下会互相覆盖。
+// 复用项目已有的 RouterHook Durable Object 绑定：同一个 DO 实例是单线程 actor，
+// 天然串行化这些操作。未绑定 DO 的个人部署自动退回原来的 KV 行为，功能不缺失。
+const INGEST_DO_NAME = '__ingest__';
+const IDEM_PENDING_MS = 60000; // 抢占窗口：覆盖多渠道推送的最长耗时，正常请求在落库后立刻 settle
+
+/** 调用协调 DO；无绑定或调用异常时返回 null（调用方按旧逻辑降级）。 */
+async function coordinate(env, op, payload) {
+  const ns = env && env.ROUTERHOOK_SENSOR;
+  if (!ns || typeof ns.idFromName !== 'function' || typeof ns.get !== 'function') return null;
+  try {
+    const stub = ns.get(ns.idFromName(INGEST_DO_NAME));
+    const res = await stub.fetch(new Request('https://ingest-do/coordinate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.assign({ op }, payload || {})),
+    }));
+    if (!res || !res.ok) return null;
+    return await res.json();
+  } catch (_) {
+    return null;
+  }
+}
+
+/** 取全局单调递增序号；未绑定 DO 时返回 0，落库仍用 isolate 内序号兜底。 */
+async function nextMessageSeq(env) {
+  const r = await coordinate(env, 'sequence');
+  return r && r.ok && Number.isFinite(r.seq) ? r.seq : 0;
+}
+
+/**
+ * 幂等抢占：成功返回 { mode:'do', token }；命中已完成的请求返回 duplicate；
+ * 同键请求正在处理返回 conflict（避免第二条消息/第二次推送）；无 DO 时退回 KV 读。
+ */
+async function acquireIdempotency(env, key) {
+  if (!key) return { mode: 'none' };
+  const h = await sha256Hex(key);
+  const r = await coordinate(env, 'claim', { h });
+  if (r && r.ok) {
+    if (r.duplicate) return { mode: 'do', h, duplicate: r.body, status: r.status };
+    if (r.pending) {
+      // 并发重放：短暂等待后重读一次。正常请求完成很快，等待比直接拒绝更友好。
+      for (let i = 0; i < 3; i++) {
+        await new Promise((resolve) => setTimeout(resolve, 120));
+        const again = await coordinate(env, 'claim', { h });
+        if (again && again.duplicate) return { mode: 'do', h, duplicate: again.body, status: again.status };
+        if (!again || !again.pending) break;
+      }
+      return { mode: 'do', h, conflict: true };
+    }
+    return { mode: 'do', h, token: r.token };
+  }
+  const hit = await readIdempotency(env, key);
+  if (hit && hit.body) return { mode: 'kv', key, duplicate: hit.body, status: hit.status };
+  return { mode: 'kv', key };
+}
+
+/** 幂等落定：把本次响应写回，后续同键请求直接复用。 */
+async function settleIdempotency(env, claim, status, body) {
+  if (!claim || claim.mode === 'none') return;
+  if (claim.mode === 'do') {
+    await coordinate(env, 'settle', { h: claim.h, token: claim.token, status, body });
+  } else {
+    await writeIdempotency(env, claim.key, status, body);
+  }
+}
+
+/** 校验失败等提前返回时释放抢占，避免同键重试被 pending 窗口卡住。 */
+async function releaseIdempotency(env, claim) {
+  if (!claim || claim.mode !== 'do' || !claim.token) return;
+  await coordinate(env, 'release', { h: claim.h, token: claim.token });
+}
+
+/**
+ * 投递日志追加：走 DO 串行化，避免并发推送时两个请求读到同一份日志、各自 unshift 后互相覆盖。
+ * 返回最新 items 供告警判断；无 DO 时维持原来的 KV 读-改-写。
+ */
+async function appendDeliveryEntries(env, entries) {
+  const list = Array.isArray(entries) ? entries.slice(0, DELIVERY_MAX) : [];
+  if (!list.length) return null;
+  const r = await coordinate(env, 'delivery', { entries: list });
+  if (r && r.ok && Array.isArray(r.items)) {
+    return { items: r.items, lastAlertAt: Number(r.lastAlertAt) || 0 };
+  }
+  const log = await readDeliveryLog(env);
+  for (const e of list) log.items.unshift(e);
+  log.items = log.items.slice(0, DELIVERY_MAX);
+  await writeDeliveryLog(env, log);
+  return log;
+}
+
 // ==================== 富文本消息渲染（v1.7，安全白名单） ====================
 // 设计：escape-then-allowlist（先转义再放行）。
 //   1) 先把整个内容做 HTML 转义——所有 < > & " ' 都变成实体；
@@ -5016,12 +5116,17 @@ function decorateMessage(m) {
 
 /**
  * 保存一条消息。v3.6.6：落库后 bumpVersion 时同步把总数缓存 +1。
+ * v3.7.9：key 追加全局单调序号（seq）。KV list 按 key 字典序返回，
+ * 倒序时间戳只精确到毫秒，同毫秒并发消息原本靠随机 ID 排序（会乱序）；
+ * 序号把同一毫秒内的到达顺序固定下来，且每条消息仍是独立 key，互不覆盖。
  * TTL 边界沿用 90 天默认（1～365 可配），保持原有行为不变。
  */
-async function saveMessage(env, input) {
+async function saveMessage(env, input, seq) {
   const id = generateId();
   const now = Date.now();
-  const key = `${PREFIX}${String(MAX_TIMESTAMP - now).padStart(16, '0')}-${id}`;
+  const order = Number.isFinite(seq) && seq > 0 ? Math.floor(seq) : 0;
+  const key = `${PREFIX}${String(MAX_TIMESTAMP - now).padStart(16, '0')}-` +
+    `${String(order).padStart(12, '0')}-${id}`;
   const message = {
     id,
     title: String(input.title || '').slice(0, 200),
@@ -5495,22 +5600,19 @@ async function dispatchChannels(env, message) {
   }));
 
   try {
-    const log = await readDeliveryLog(env);
-    for (const r of results) {
-      log.items.unshift({
-        ts: Date.now(),
-        ms: r.ms || 0,
-        ok: r.ok,
-        channel: r.id,
-        source: String((message && message.source) || 'api').slice(0, 60),
-        eventId: String((message && message.id) || ''),
-        error: r.ok ? '' : String(r.error || '').slice(0, 240),
-      });
-    }
-    log.items = log.items.slice(0, DELIVERY_MAX);
-    await writeDeliveryLog(env, log);
+    const entries = results.map((r) => ({
+      ts: Date.now(),
+      ms: r.ms || 0,
+      ok: r.ok,
+      channel: r.id,
+      source: String((message && message.source) || 'api').slice(0, 60),
+      eventId: String((message && message.id) || ''),
+      error: r.ok ? '' : String(r.error || '').slice(0, 240),
+    }));
+    // v3.7.9：并发推送时走 DO 串行追加，避免两个请求读到同一份日志后互相覆盖。
+    const log = await appendDeliveryEntries(env, entries);
     const wecom = results.find((r) => r.id === 'wecom');
-    if (wecom && wecom.ok === false) {
+    if (wecom && wecom.ok === false && log) {
       // 只看企微记录，避免其他渠道失败误触发企微告警
       const wecomItems = log.items.filter((x) => !x.channel || x.channel === 'wecom');
       await maybeAlertWecom(env, log, wecomItems);
@@ -5631,17 +5733,13 @@ async function dispatchReach(env, message) {
     return r;
   }));
   try {
-    const log = await readDeliveryLog(env);
-    for (const r of results) {
-      log.items.unshift({
-        ts: Date.now(), ms: r.ms || 0, ok: r.ok,
-        channel: 'reach:' + r.id, source: String((message && message.source) || 'api').slice(0, 60),
-        eventId: String((message && message.id) || ''),
-        error: r.ok ? '' : String(r.error || '').slice(0, 240),
-      });
-    }
-    log.items = log.items.slice(0, DELIVERY_MAX);
-    await writeDeliveryLog(env, log);
+    // v3.7.9：与群机器人日志共用 DO 串行追加，并发时不再互相覆盖
+    await appendDeliveryEntries(env, results.map((r) => ({
+      ts: Date.now(), ms: r.ms || 0, ok: r.ok,
+      channel: 'reach:' + r.id, source: String((message && message.source) || 'api').slice(0, 60),
+      eventId: String((message && message.id) || ''),
+      error: r.ok ? '' : String(r.error || '').slice(0, 240),
+    })));
   } catch (e) {
     console.warn('[notify] reach bookkeeping failed:', e && e.message ? e.message : e);
   }
@@ -6060,13 +6158,17 @@ function renderVars(text, data, now) {
 async function createMessage(env, data, meta) {
   const input = data || {};
   const idemKey = getIdempotencyKey(meta, input);
-  if (idemKey) {
-    const hit = await readIdempotency(env, idemKey);
-    if (hit && hit.body) return json(Object.assign({}, hit.body, { idempotent: true }), hit.status || 200);
+  // v3.7.9：先抢占再处理。KV 无 CAS，原来「先读后写」会让并发的同一幂等键各落一条消息、
+  // 各推一次渠道；DO 抢占把同一键的请求串行化，重复请求直接复用首次响应。
+  const idem = await acquireIdempotency(env, idemKey);
+  if (idem.duplicate) return json(Object.assign({}, idem.duplicate, { idempotent: true }), idem.status || 200);
+  if (idem.conflict) {
+    return json({ ok: false, error: '相同幂等键的请求正在处理中，请稍后重试' }, 409,
+      { 'Retry-After': '1' });
   }
   // L6：租户日配额在幂等命中之后计数，重放不会重复扣减。
   const quotaLimited = await checkTenantQuota(env);
-  if (quotaLimited) return quotaLimited;
+  if (quotaLimited) { await releaseIdempotency(env, idem); return quotaLimited; }
 
   const now = new Date();
   let src = input;
@@ -6074,7 +6176,10 @@ async function createMessage(env, data, meta) {
   if (templateName) {
     const templates = await readTemplates(env);
     const tpl = templates[templateName];
-    if (!tpl) return json({ ok: false, error: '模板不存在：' + templateName.slice(0, 40) }, 400);
+    if (!tpl) {
+      await releaseIdempotency(env, idem);
+      return json({ ok: false, error: '模板不存在：' + templateName.slice(0, 40) }, 400);
+    }
     src = Object.assign({}, input, {
       title: input.title || input.text || tpl.title,
       content: input.content || input.desp || input.body || tpl.content,
@@ -6084,14 +6189,16 @@ async function createMessage(env, data, meta) {
   const title = renderVars(String(src.title || src.text || '').trim(), src, now);
   const content = renderVars(String(src.content || src.desp || src.body || '').trim(), src, now);
   if (!title && !content) {
+    await releaseIdempotency(env, idem);
     return json({ ok: false, error: 'title 或 content 至少填写一个' }, 400);
   }
+  const seq = await nextMessageSeq(env);
   const message = await saveMessage(env, {
     title: title || '（无标题）',
     content,
     type: src.type || 'text',
     source: src.source || 'api',
-  });
+  }, seq);
   // 并行推送到所有已启用渠道（best-effort：失败不影响消息入库与 API 成功响应）
   const delivery = await dispatchChannels(env, message);
   // v2.3：直达目标（Bark/PushDeer/Telegram/企微应用）与群机器人并行，互不阻塞
@@ -6109,7 +6216,7 @@ async function createMessage(env, data, meta) {
     silenced: delivery.silenced,
   };
   const response = json(body);
-  if (idemKey) await writeIdempotency(env, idemKey, 200, body);
+  await settleIdempotency(env, idem, 200, body);
   return response;
 }
 
@@ -6130,22 +6237,26 @@ async function serverchanSend(env, key, data, meta) {
     return json({ code: 1, errno: 1, errmsg: 'key 错误', message: 'invalid key' }, 401);
   }
   const idemKey = getIdempotencyKey(meta, data);
-  if (idemKey) {
-    const hit = await readIdempotency(env, idemKey);
-    if (hit && hit.body) return json(Object.assign({}, hit.body, { idempotent: true }), hit.status || 200);
+  const idem = await acquireIdempotency(env, idemKey);
+  if (idem.duplicate) return json(Object.assign({}, idem.duplicate, { idempotent: true }), idem.status || 200);
+  if (idem.conflict) {
+    return json({ ok: false, code: 1, errno: 1, error: '相同幂等键的请求正在处理中，请稍后重试' }, 409,
+      { 'Retry-After': '1' });
   }
   const now = new Date();
   const title = renderVars(String(data.title || data.text || '').trim(), data, now);
   const desp = renderVars(String(data.desp || data.content || data.body || '').trim(), data, now);
   if (!title && !desp) {
+    await releaseIdempotency(env, idem);
     return json({ code: 1, errno: 1, errmsg: '标题或正文不能为空', message: 'empty content' }, 400);
   }
+  const seq = await nextMessageSeq(env);
   const message = await saveMessage(env, {
     title: title || '（无标题）',
     content: desp,
     type: data.type || 'markdown',
     source: data.source || 'serverchan',
-  });
+  }, seq);
   const delivery = await dispatchChannels(env, message);
   const reach = await dispatchReach(env, message);
   const body = {
@@ -6163,7 +6274,7 @@ async function serverchanSend(env, key, data, meta) {
       reach,
     },
   };
-  if (idemKey) await writeIdempotency(env, idemKey, 200, body);
+  await settleIdempotency(env, idem, 200, body);
   return json(body);
 }
 
@@ -6197,6 +6308,11 @@ export class RouterHookSensorDO extends DOBase {
     if (request.method !== 'POST') return json({ ok: false, error: 'method not allowed' }, 405);
     let input;
     try { input = await request.json(); } catch (_) { return json({ ok: false, error: 'invalid json' }, 400); }
+    // v3.7.9：同一个 DO 复用为并发协调器（__ingest__ 实例）。这里只分流 /coordinate，
+    // 原来的传感器 /ingest 逻辑完全不变，因此不会改变任何现有 RouterHook 行为。
+    try {
+      if (new URL(request.url).pathname === '/coordinate') return await this.coordinate(input);
+    } catch (_) { /* 非标准 URL 时继续走原传感器逻辑 */ }
     const sensor = input && input.sensor;
     const deviceRaw = input && input.device;
     if (!sensor || !sensor.event) return json({ ok: false, error: 'missing sensor' }, 400);
@@ -6214,6 +6330,66 @@ export class RouterHookSensorDO extends DOBase {
     return json({ ok: true, success: 'success', aggregated: true, pending: Object.keys(state.sensors).length });
   }
 
+  /**
+   * v3.7.9 并发协调：单 actor 串行执行，消除 KV 无 CAS 带来的状态覆盖。
+   * op=sequence  全局单调序号（决定同毫秒消息的稳定顺序）
+   * op=claim/settle/release  幂等抢占、落定、提前释放
+   * op=delivery  投递日志环形缓冲追加（并发推送不再互相覆盖）
+   */
+  async coordinate(input) {
+    const op = String((input && input.op) || '');
+    const h = String((input && input.h) || '').slice(0, 64);
+
+    if (op === 'sequence') {
+      const seq = (Number(await this.storage.get('ing:seq')) || 0) + 1;
+      await this.storage.put('ing:seq', seq);
+      return json({ ok: true, seq });
+    }
+
+    if (op === 'claim' || op === 'settle' || op === 'release') {
+      if (!/^[a-f0-9]{64}$/.test(h)) return json({ ok: false, error: 'invalid idempotency hash' }, 400);
+      const k = 'ing:idem:' + h;
+      const token = String((input && input.token) || '');
+      const rec = await this.storage.get(k);
+      const now = Date.now();
+
+      if (op === 'claim') {
+        if (rec && rec.state === 'done' && now - rec.at < IDEM_TTL_SECONDS * 1000) {
+          return json({ ok: true, duplicate: true, body: rec.body, status: rec.status });
+        }
+        if (rec && rec.state === 'pending' && now - rec.at < IDEM_PENDING_MS) {
+          return json({ ok: true, pending: true });
+        }
+        const fresh = generateId();
+        await this.storage.put(k, { state: 'pending', token: fresh, at: now });
+        return json({ ok: true, token: fresh });
+      }
+      if (!rec || rec.token !== token) return json({ ok: false }); // 非抢占者无权落定/释放
+      if (op === 'release') {
+        await this.storage.delete(k);
+        return json({ ok: true });
+      }
+      await this.storage.put(k, {
+        state: 'done', token, at: Date.now(),
+        status: Number(input.status) || 200,
+        body: input.body,
+      });
+      return json({ ok: true });
+    }
+
+    if (op === 'delivery') {
+      const entries = Array.isArray(input.entries) ? input.entries.slice(0, DELIVERY_MAX) : [];
+      if (!entries.length) return json({ ok: true, items: [] });
+      const log = await readDeliveryLog(this.env);
+      for (const e of entries) log.items.unshift(e);
+      log.items = log.items.slice(0, DELIVERY_MAX);
+      await writeDeliveryLog(this.env, log);
+      return json({ ok: true, items: log.items, lastAlertAt: log.lastAlertAt });
+    }
+
+    return json({ ok: false, error: 'unsupported op' }, 400);
+  }
+
   async alarm() {
     // 防重入：先取走状态并清空，确保同一批数据只推送一次
     const state = (await this.storage.get('agg')) || { sensors: {}, windowStart: 0 };
@@ -6224,12 +6400,15 @@ export class RouterHookSensorDO extends DOBase {
     try {
       const device = rhDeviceKey(sensors[0] && sensors[0].device || 'Router');
       const formatted = formatRhSensorSummary(sensors, device, state.windowStart);
+      // 同一 actor 内取号，和普通消息共用 ing:seq，保证两类消息顺序可比
+      const seq = (Number(await this.storage.get('ing:seq')) || 0) + 1;
+      await this.storage.put('ing:seq', seq);
       const message = await saveMessage(this.env, {
         title: formatted.title,
         content: formatted.content,
         type: 'text',
         source: formatted.source,
-      });
+      }, seq);
       await pushToWecom(this.env, message); // best-effort：失败不影响落库
       await dispatchReach(this.env, message); // v2.3：直达目标同样 best-effort
     } catch (err) {
@@ -6244,7 +6423,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.7.8';
+const VERSION = '3.7.9';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
@@ -7184,12 +7363,13 @@ export default {
         let wecom = { configured: false, ok: false, skipped: true };
         let data = null;
         if (formatted) {
+          const seq = await nextMessageSeq(env);
           const message = await saveMessage(env, {
             title: formatted.title,
             content: formatted.content,
             type: 'text',
             source: formatted.source,
-          });
+          }, seq);
           wecom = await pushToWecom(env, message); // best-effort
           await dispatchReach(env, message);        // v2.3：直达目标同样 best-effort
           data = { pushid: message.id, timestamp: message.timestamp, source: formatted.source };
