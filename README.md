@@ -273,6 +273,15 @@ curl "https://notify.example.com/send?token=<SEND_TOKEN>&title=构建完成&cont
 - RouterHook：[docs/ROUTERHOOK.md](docs/ROUTERHOOK.md) · Webhook：[docs/WEBHOOK.md](docs/WEBHOOK.md)
 - 路线图：[docs/ROADMAP.md](docs/ROADMAP.md) · 版本发布：[GitHub Releases](https://github.com/CKevens/cloudflare-notify/releases)
 
-## 十一、友情链接
+## 十一、集成 Cloudflare Notify 插件的项目
+
+以下项目已集成 Cloudflare Notify，把运行事件与状态变化推送到自有通知中心。
+
+- **Cloudflare Tunnels for Asuswrt-Merlin（[Cloudflare_Tunnels_Merlin](https://github.com/CKevens/Cloudflare_Tunnels_Merlin)）**
+  - **主要功能**：面向梅林固件路由器的 Cloudflare Tunnel 内网穿透插件，遵循 ASUSGO / koolshare 软件中心规范，可通过插件中心本地安装。内置 `cloudflared` 静态二进制，无需 Entware / opkg；通过 Cloudflare Zero Trust 隧道 Token 远程管理隧道，无公网 IP 也能把局域网服务安全暴露到公网。附带看门狗每分钟自检、进程掉线自动重启（带冷却退避）、连通性状态徽标与日志轮转。
+  - **与插件相关的使用场景**：插件的状态通知模块对接 Cloudflare Notify——在 Web 页填入本项目的 `SEND_TOKEN` 后，隧道上线、离线、未知、异常、连接中等状态发生翻转时自动推送，状态不变则不重复发送；发送采用 HTTP 状态码与响应体 `ok:true` 双重校验，避免"假成功"，并提供"测试通知"按钮验证送达。Token 留空即不推送；排错时可依据 `invalid token` 与 `HTTP 000` 分别检查密钥与网络链路。
+  - **仓库链接**：[https://github.com/CKevens/Cloudflare_Tunnels_Merlin](https://github.com/CKevens/Cloudflare_Tunnels_Merlin)
+
+## 十二、友情链接
 
 - [LINUX DO](https://linux.do/)
