@@ -1,4 +1,4 @@
-// v3.8.10 左侧功能菜单 + DUX 风格点击弹出窗专项测试（DOM + 交互 + i18n）。
+// v3.8.11 左侧功能菜单 + DUX 风格点击弹出窗专项测试（DOM + 交互 + i18n）。
 import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -45,7 +45,7 @@ ok('7 个功能入口按钮齐全', items.length === 7, String(items.length));
 ok('入口与 7 个功能 section 一一对应', POPUPS.every(id => items.some(b => b.getAttribute('data-popup') === id)));
 ok('每个入口带强调色点 / 标题 / 说明 / 箭头', items.every(b =>
   b.querySelector('.side-dot') && b.querySelector('.side-txt b') && b.querySelector('.side-txt small') && b.querySelector('.side-arrow')));
-ok('入口卡横向平铺（flex-wrap）+ 窄屏满宽', css.includes('.side-menu-grid {') && css.includes('display: flex; flex-wrap: wrap;') && css.includes('@media (max-width: 420px) { .side-item { flex-basis: 100%; } }'));
+ok('入口卡严格一行 7 列 + 窄屏阶梯回退', css.includes('.side-menu-grid {') && css.includes('grid-template-columns: repeat(7, minmax(0, 1fr))') && css.includes('@media (max-width: 980px) { .side-menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }') && css.includes('@media (max-width: 600px) { .side-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }'));
 
 console.log('\n=== 2. DUX 风格弹出窗结构 ===');
 const pop = d.getElementById('sidePopup');
@@ -107,7 +107,7 @@ ok('快捷导航 9 个锚点 + 静默开关仍在 nav-status 前',
   d.querySelectorAll('#quickNav a[data-nav]').length === 9 &&
   !!(d.getElementById('btnQuiet') && d.querySelector('#quickNav .nav-status') &&
      (d.getElementById('btnQuiet').compareDocumentPosition(d.querySelector('#quickNav .nav-status')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING)));
-ok('版本号 3.8.10', src.includes("const VERSION = '3.8.10';"));
+ok('版本号 3.8.11', src.includes("const VERSION = '3.8.11';"));
 ok('无 JS 运行时错误', errors.length === 0, errors.join(' | '));
 
 console.log('\nresult: pass=' + pass + ' fail=' + fail);

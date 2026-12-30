@@ -22,7 +22,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('  ✓ ' + n
 
 console.log('== 1. 共用变量与限宽 ==');
 ok('定义 --page-pad 基础 20px', /--page-pad:\s*20px/.test(css));
-ok('.wrap 左右内边距走 var(--page-pad)', /\.wrap\s*\{[^}]*padding:\s*28px var\(--page-pad\) 56px/.test(css));
+ok('.wrap 左右内边距走 var(--page-pad)，底部收紧至 18px 与顶部对应', /\.wrap\s*\{[^}]*padding:\s*28px var\(--page-pad\) 18px/.test(css));
 ok('.site-foot 左右内边距走 var(--page-pad)', /\.site-foot\s*\{[^}]*padding:\s*0 var\(--page-pad\)/.test(css));
 const wrapMax = (css.match(/\.wrap\s*\{[^}]*max-width:\s*min\(1440px, 100%\)/) || []).length;
 const footMax = (css.match(/\.site-foot\s*\{[^}]*max-width:\s*min\(1440px, 100%\)/) || []).length;

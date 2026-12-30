@@ -179,7 +179,7 @@ const UI_CSS = `
   /* ---------- v3.7.5 站点页脚：圆角卡片、整行居中，小屏自适应换行，登录页与内页共用 ---------- */
   /* v3.8.7：与 .wrap 共用 --page-pad 与限宽，保证桌面/移动各断点下页脚横条与上方内容左右严格对齐 */
   .site-foot {
-    margin: 14px auto 0; padding: 0 var(--page-pad) calc(14px + env(safe-area-inset-bottom));
+    margin: 0 auto 0; padding: 0 var(--page-pad) calc(14px + env(safe-area-inset-bottom));
     width: 100%; max-width: min(1440px, 100%); box-sizing: border-box;
   }
   .site-foot .foot-card {
@@ -286,7 +286,7 @@ const UI_CSS = `
     font-weight: 400;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px var(--page-pad) 56px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px var(--page-pad) 18px; }
 
   /* ---------- 页头 ---------- */
   header.top {
@@ -373,13 +373,12 @@ const UI_CSS = `
 
   /* ---------- v3.8.9：左侧功能菜单 + DUX 风格点击弹出窗 ---------- */
   .side-menu-grid {
-    display: flex; flex-wrap: wrap;
+    display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 9px; margin-top: 4px;
   }
   .side-item {
-    display: flex; align-items: center; gap: 9px;
-    flex: 1 1 150px; min-width: 138px; min-height: 0;
-    padding: 11px 12px; text-align: left; cursor: pointer;
+    display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 0;
+    padding: 11px 10px; text-align: left; cursor: pointer;
     border: 1px solid var(--border); border-radius: 14px; background: var(--bg);
     color: var(--text);
     transition: background .15s, border-color .15s, transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out;
@@ -394,7 +393,9 @@ const UI_CSS = `
   .side-item .side-txt b { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
   .side-item .side-txt small { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
   .side-item .side-arrow { flex: none; font-size: 15px; color: var(--muted); opacity: .65; }
-  @media (max-width: 420px) { .side-item { flex-basis: 100%; } }
+  @media (max-width: 980px) { .side-menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .side-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 360px) { .side-menu-grid { grid-template-columns: 1fr; } }
 
   /* 弹出遮罩 + 居中圆角卡片（DUX 登录弹窗风格，Apple 设计语言） */
   .side-popup {
@@ -600,6 +601,10 @@ const UI_CSS = `
   .list-head {
     display: flex; align-items: center; justify-content: space-between;
     gap: 10px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  /* v3.8.11：最近通知标题栏与统计看板 .tool-head 对齐（分隔线与内容起始齐平） */
+  #sec-list > .list-head:first-child {
+    padding-bottom: 12px; margin-bottom: 14px; border-bottom: var(--line);
   }
   .list-head h2 { margin: 0 0 0; }
   .list-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
@@ -1969,8 +1974,9 @@ ${FAVICON_LINK}
           <div class="pager" id="pager">
             <label class="pager-size">每页
               <select id="pageSize" aria-label="每页显示条数">
+                <option value="8" selected>8 条</option>
                 <option value="10">10 条</option>
-                <option value="20" selected>20 条</option>
+                <option value="20">20 条</option>
                 <option value="50">50 条</option>
                 <option value="0">全部</option>
               </select>
@@ -2050,8 +2056,8 @@ ${SITE_FOOTER_HTML}
     messages: [],
     expanded: {},
     allExpanded: false,
-    // v3.6.2 通知分页：默认每页 20 条，0 表示显示全部；total 为服务端总数
-    pageSize: 20,
+    // v3.8.11 通知分页：默认每页 8 条（与统计看板等高对齐），0 表示显示全部；total 为服务端总数
+    pageSize: 8,
     page: 1,
     total: 0,
     version: '',
@@ -7018,7 +7024,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.10';
+const VERSION = '3.8.11';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
