@@ -395,7 +395,7 @@ const UI_CSS = `
   .intg-scene { font-size: 11px; color: var(--muted); line-height: 1.6; margin: 8px 0 10px; }
   .intg-code {
     margin: 0; padding: 10px 11px; color: var(--text);
-    white-space: pre; word-break: normal; flex: 1 1 auto; min-width: 0;
+    white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere;
   }
   .intg-card .hint { margin-top: 8px; }
   .intg-sep { height: 1px; background: var(--line); margin: 16px 0 14px; }
@@ -968,15 +968,13 @@ const UI_CSS = `
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
 
   /* ---------- v2.1：U4 语法高亮 / E7 登录页 / L4 统计 / L5 文档 ---------- */
-  .code-body { display:flex; gap:0; overflow:auto; max-height:230px;
+  /* v3.8.4：代码自动换行（pre-wrap 保留缩进、按词边界折行、超长 URL 才断行），去掉行号列避免折行错位 */
+  .code-body { overflow:auto; max-height:230px;
     border-radius:8px; border:var(--line); background:rgba(127,127,127,.08);
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     font-size:11px; line-height:1.65; }
-  .code-ln { flex:0 0 auto; position:sticky; left:0; z-index:1; text-align:right;
-    color:var(--muted); user-select:none; white-space:pre;
-    border-right:1px solid var(--line); padding:10px 8px 10px 10px; background:var(--bg); }
-  .intg-code { flex:1 0 auto; min-width:0; padding:10px 34px 10px 11px;
-    white-space:pre; word-break:normal; }
+  .intg-code { margin:0; padding:10px 34px 10px 11px;
+    white-space:pre-wrap; word-break:normal; overflow-wrap:anywhere; }
   .tok-kw { color:#c678dd; font-weight:600; }
   .tok-str { color:#3b9b6b; }
   .tok-com { color:#8b949e; font-style:italic; }
@@ -1478,7 +1476,6 @@ ${FAVICON_LINK}
             <div class="intg-scene" id="intgScene"></div>
             <div class="code-wrap">
               <div class="code-body">
-                <div class="code-ln" id="intgLn"></div>
                 <pre class="intg-code" id="intgCode"></pre>
               </div>
               <button class="code-copy" id="btnCodeCopy" type="button" data-i18n="btn.copy">复制</button>
@@ -2046,7 +2043,6 @@ ${SITE_FOOTER_HTML}
     var pre = $('intgCode');
     pre.innerHTML = window.highlightCode ? window.highlightCode(viewLines.join(String.fromCharCode(10))) : esc(viewLines.join(String.fromCharCode(10)));
     pre.dataset.full = fullCode;
-    $('intgLn').innerHTML = viewLines.map(function (_, i) { return String(i + 1); }).join(String.fromCharCode(10));
     var more = $('btnCodeMore');
     more.style.display = allLines.length > 14 ? 'inline-block' : 'none';
     more.textContent = collapsed ? '展开全部（' + allLines.length + ' 行）' : '收起代码';
@@ -6687,7 +6683,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.3';
+const VERSION = '3.8.4';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

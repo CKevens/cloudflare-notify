@@ -103,7 +103,8 @@ click([...d.querySelectorAll('.intg-tab')].find((b) => b.getAttribute('data-intg
 const pre = d.getElementById('intgCode');
 ok('代码示例已高亮', pre.innerHTML.includes('tok-kw') || pre.innerHTML.includes('tok-str'), pre.innerHTML.slice(0, 120));
 ok('完整代码保存在 dataset（供复制完整密钥）', (pre.dataset.full || '').includes('/send'));
-ok('行号已渲染', (d.getElementById('intgLn').textContent || '').includes('1'));
+const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
+ok('代码自动换行（无行号列）', !d.getElementById('intgLn') && /\.intg-code\s*\{[^}]*white-space:pre-wrap/.test(css));
 ok('长代码折叠入口存在', Boolean(d.getElementById('btnCodeMore')));
 
 // ---------- L1 ----------

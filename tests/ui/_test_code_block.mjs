@@ -1,6 +1,5 @@
-// 专项：推送接入代码块行号对齐与不拆词（修复红框「123456」行号挤成一行 + 代码被拆断）
+// 专项：推送接入代码块自动换行（v3.8.4，移除行号列，pre-wrap 自动折行）
 import { webcrypto } from 'node:crypto';
-import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
@@ -19,51 +18,41 @@ const html = await resp.text();
 console.log('render status:', resp.status, 'html bytes:', html.length);
 
 let pass = 0, fail = 0;
-const ok = (name, cond) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name); } };
+const ok = (name, cond, extra) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
 const css = (html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '';
-console.log('== 1. CSS 修复 ==');
-ok('.code-ln 设 white-space:pre（行号按行换行，不再挤成 123456）',
-  /\.code-ln\s*\{[^}]*white-space:pre/.test(css));
-ok('.code-ln 为 sticky 且背景不透明（横向滚动时行号固定并遮住代码）',
-  /\.code-ln\s*\{[^}]*position:sticky[^}]*background:var\(--bg\)/.test(css));
-ok('.code-ln 与代码共用行高 1.65（不再 1.75 vs 1.65 错位）',
-  /\.code-body\s*\{[^}]*line-height:1\.65/.test(css) && !/\.code-ln\s*\{[^}]*line-height:1\.75/.test(css));
-ok('.code-body 成为滚动容器并带 border/radius/背景',
-  /\.code-body\s*\{[^}]*overflow:auto[^}]*max-height:230px[^}]*border-radius:8px/.test(css));
-ok('.intg-code 不拆词（white-space:pre + word-break:normal，去掉 break-all）',
-  /\.intg-code\s*\{[^}]*white-space:pre;\s*word-break:normal/.test(css) && !/word-break:break-all/.test(css));
+console.log('== 1. CSS 自动换行 ==');
+ok('.intg-code 自动换行（white-space:pre-wrap，保留缩进）',
+  /\.intg-code\s*\{[^}]*white-space:pre-wrap/.test(css));
+ok('.intg-code 按词边界折行、超长 URL 才断行（word-break:normal + overflow-wrap:anywhere）',
+  /\.intg-code\s*\{[^}]*word-break:normal;\s*overflow-wrap:anywhere/.test(css));
+ok('不再有强制拆词的 break-all', !/word-break:break-all/.test(css));
+ok('去掉行号列 .code-ln 与 #intgLn（避免折行后行号错位）',
+  !/\.code-ln\s*\{/.test(css) && !html.includes('id="intgLn"'));
+ok('.code-body 为单列垂直滚动容器（长代码折叠滚动，无横向 flex 行号）',
+  /\.code-body\s*\{[^}]*overflow:auto[^}]*max-height:230px/.test(css) && !/\.code-body\s*\{[^}]*display:flex/.test(css));
 ok('.intg-code 右侧留白避让复制按钮（padding-right 34px）',
   /\.intg-code\s*\{[^}]*padding:10px 34px 10px 11px/.test(css));
-ok('移动端滚动容器同步改为 .code-body 且字号 12px',
+ok('移动端滚动容器同步为 .code-body 且字号 12px',
   /\.code-body\s*\{\s*max-height:200px;\s*font-size:12px/.test(css));
 
-console.log('== 2. 行号渲染与代码行数一致 ==');
+console.log('== 2. DOM 渲染 ==');
 const vc = new VirtualConsole();
 const dom = new JSDOM(html, {
   runScripts: 'dangerously', url: 'https://example.com/', virtualConsole: vc,
   beforeParse(w) {
-    w.fetch = async (u) => ({ ok: true, status: 200, json: async () => ({ ok: true, messages: [], settings: null }) });
+    w.fetch = async () => ({ ok: true, status: 200, json: async () => ({ ok: true, messages: [], settings: null }) });
   },
 });
 await new Promise(r => setTimeout(r, 400));
 const d = dom.window.document;
-// 切到多行代码的 Node.js 标签，验证多行行号与代码对齐
 d.querySelector('#intgTabs .intg-tab[data-intg="node"]')?.click();
 await new Promise(r => setTimeout(r, 100));
-const lnEl = d.getElementById('intgLn');
 const codeEl = d.getElementById('intgCode');
-ok('存在 #intgLn 行号列与 #intgCode 代码列', Boolean(lnEl) && Boolean(codeEl));
-ok('行号列在代码列之前（DOM 顺序先左后右）',
-  Boolean(lnEl && codeEl && (lnEl.compareDocumentPosition(codeEl) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING)));
-
-const lnLines = (lnEl.textContent || '').trim().split(/\r?\n/).filter(Boolean);
-const codeLines = (codeEl.textContent || '').split(/\r?\n/);
-ok('行号从 1 开始连续编号', lnLines[0] === '1' && lnLines.every((v, i) => v === String(i + 1)),
-  `got ${lnLines.slice(0, 5).join(',')}...`);
-ok('行号数量 == 代码块可见行数（对齐无错位）', lnLines.length === codeLines.length,
-  `行号 ${lnLines.length} vs 代码 ${codeLines.length}`);
-ok('行号列为换行分隔而非连成一串', (lnEl.textContent || '').includes('\n'));
+ok('存在 #intgCode 代码块、无 #intgLn 行号列', Boolean(codeEl) && !d.getElementById('intgLn'));
+ok('Node.js 示例已高亮渲染', (codeEl.innerHTML || '').includes('tok-kw') || (codeEl.innerHTML || '').includes('tok-str'));
+ok('代码块保留原始多行文本', (codeEl.textContent || '').split(/\r?\n/).length > 3);
+ok('完整代码保存在 dataset（供复制）', (codeEl.dataset.full || '').includes('/api/send'));
 
 console.log('\nresult: pass=' + pass + ' fail=' + fail);
 dom.window.close();
