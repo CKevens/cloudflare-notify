@@ -394,11 +394,8 @@ const UI_CSS = `
   .intg-name { font-size: 12.5px; font-weight: 600; margin: 0; }
   .intg-scene { font-size: 11px; color: var(--muted); line-height: 1.6; margin: 8px 0 10px; }
   .intg-code {
-    margin: 0; padding: 10px 11px; border-radius: 8px; border: var(--line);
-    background: rgba(127,127,127,.08); color: var(--text);
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 11px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
-    max-height: 230px; overflow: auto;
+    margin: 0; padding: 10px 11px; color: var(--text);
+    white-space: pre; word-break: normal; flex: 1 1 auto; min-width: 0;
   }
   .intg-card .hint { margin-top: 8px; }
   .intg-sep { height: 1px; background: var(--line); margin: 16px 0 14px; }
@@ -933,7 +930,7 @@ const UI_CSS = `
     .section { padding:18px 16px; }
     .panel-cols { grid-template-columns:1fr; }
     .intg-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .intg-code { max-height:200px; font-size:12px; }
+    .code-body { max-height:200px; font-size:12px; }
     .row { flex-direction:column; align-items:stretch; }
     .row button { width:100%; }
     input, textarea { font-size:16px; }
@@ -971,10 +968,15 @@ const UI_CSS = `
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
 
   /* ---------- v2.1：U4 语法高亮 / E7 登录页 / L4 统计 / L5 文档 ---------- */
-  .code-body { display:flex; gap:9px; }
-  .code-ln { flex:0 0 auto; text-align:right; color:var(--muted); opacity:.55; user-select:none;
-    font-size:11px; line-height:1.75; border-right:1px solid var(--line); padding-right:8px; }
-  .intg-code { flex:1 1 auto; min-width:0; white-space:pre-wrap; word-break:break-all; }
+  .code-body { display:flex; gap:0; overflow:auto; max-height:230px;
+    border-radius:8px; border:var(--line); background:rgba(127,127,127,.08);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:11px; line-height:1.65; }
+  .code-ln { flex:0 0 auto; position:sticky; left:0; z-index:1; text-align:right;
+    color:var(--muted); user-select:none; white-space:pre;
+    border-right:1px solid var(--line); padding:10px 8px 10px 10px; background:var(--bg); }
+  .intg-code { flex:1 0 auto; min-width:0; padding:10px 34px 10px 11px;
+    white-space:pre; word-break:normal; }
   .tok-kw { color:#c678dd; font-weight:600; }
   .tok-str { color:#3b9b6b; }
   .tok-com { color:#8b949e; font-style:italic; }
@@ -6685,7 +6687,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.2';
+const VERSION = '3.8.3';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
