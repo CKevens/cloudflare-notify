@@ -366,6 +366,91 @@ const UI_CSS = `
   #sec-stats { --accent: #32ADE6; }
   #sec-list { --accent: #30B0C7; }
 
+  /* ---------- v3.8.9：左侧功能菜单 + DUX 风格点击弹出窗 ---------- */
+  .side-menu-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px; margin-top: 4px;
+  }
+  .side-item {
+    display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0;
+    padding: 11px 11px; text-align: left; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 14px; background: var(--bg);
+    color: var(--text);
+    transition: background .15s, border-color .15s, transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out;
+  }
+  .side-item:hover { border-color: var(--accent, var(--primary)); background: var(--card); }
+  .side-item:active { transform: scale(.97); opacity: .78; }
+  .side-item .side-dot {
+    width: 9px; height: 9px; flex: none; border-radius: 3px;
+    background: var(--accent, var(--primary));
+  }
+  .side-item .side-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .side-item .side-txt b { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
+  .side-item .side-txt small { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
+  .side-item .side-arrow { flex: none; font-size: 15px; color: var(--muted); opacity: .65; }
+  @media (max-width: 420px) { .side-menu-grid { grid-template-columns: 1fr; } }
+
+  /* 弹出遮罩 + 居中圆角卡片（DUX 登录弹窗风格，Apple 设计语言） */
+  .side-popup {
+    position: fixed; inset: 0; z-index: 45;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .side-popup[hidden] { display: none; }
+  .side-popup-mask {
+    position: absolute; inset: 0; background: rgba(0,0,0,.48);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    animation: apple-fade-in .22s ease-out both;
+  }
+  @keyframes apple-fade-in { from { opacity: 0; } to { opacity: 1; } }
+  .side-popup-card {
+    position: relative; z-index: 1; width: 100%; max-width: 560px;
+    max-height: calc(100vh - 48px); display: flex; flex-direction: column;
+    background: var(--card-solid); border: 1px solid var(--border);
+    border-radius: var(--radius-card); box-shadow: 0 28px 80px rgba(0,0,0,.28);
+    overflow: hidden;
+    animation: apple-sheet-in .3s var(--ease-spring) both;
+  }
+  .side-popup-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex: none; padding: 18px 22px; border-bottom: var(--line);
+    background: var(--card-solid);
+  }
+  .side-popup-head h3 {
+    margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.2px;
+    display: flex; align-items: center; gap: 9px;
+  }
+  .side-popup-head h3::before {
+    content: ''; width: 10px; height: 10px; flex: none; border-radius: 3px;
+    background: var(--primary);
+  }
+  .side-popup-close {
+    width: 30px; height: 30px; flex: none; display: inline-flex;
+    align-items: center; justify-content: center; cursor: pointer;
+    font-size: 19px; line-height: 1; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 50%; background: var(--bg);
+    transition: color .15s, border-color .15s, transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out;
+  }
+  .side-popup-close:hover { color: var(--text); border-color: var(--primary); }
+  .side-popup-close:active { transform: scale(.9); opacity: .7; }
+  .side-popup-body { flex: 1 1 auto; overflow-y: auto; padding: 20px 22px 24px; overscroll-behavior: contain; }
+  /* 弹窗内的 section 只提供内容，去掉自身卡片外壳，避免卡中卡 */
+  .side-popup-body .section {
+    display: none; border: 0; box-shadow: none; border-radius: 0;
+    background: transparent; padding: 0; overflow: visible;
+    animation: none; backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  .side-popup-body .section:hover { box-shadow: none; }
+  .side-popup-body .section::before { display: none; }
+  .side-popup-body #sec-tips { display: none; }
+  .side-popup-body #sec-tips.active { display: flex; flex-direction: column; }
+  .side-popup-body .section.active { display: block; animation: apple-pop-in .26s var(--ease-spring) both; }
+  @media (max-width: 600px) {
+    .side-popup { padding: 10px; }
+    .side-popup-card { max-height: calc(100vh - 20px); }
+    .side-popup-head { padding: 14px 16px; }
+    .side-popup-body { padding: 16px; }
+  }
+
   /* ---------- 表单 ---------- */
   label { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 5px; }
   label:first-of-type { margin-top: 0; }
@@ -1328,6 +1413,11 @@ const I18N_JS = `
       'login.trust': '验证通过后签发 HttpOnly 会话 Cookie，密钥不会保存在浏览器本地，请放心使用。',
       'login.home': '回到首页', 'login.pending': '正在验证…',
       'nav.reach': '直达', 'nav.team': '团队',
+      'side.menu': '功能菜单', 'side.hint': '点击打开', 'side.close': '关闭',
+      'side.d.integration': '11 种接入方式', 'side.d.keys': '轮换密钥 / 主密钥',
+      'side.d.channels': '企微 / 钉钉 / 飞书', 'side.d.send': '验证推送链路',
+      'side.d.reach': 'Bark / PushDeer / TG', 'side.d.rules': '静默 / 模板 / 适配器',
+      'side.d.tips': '快速上手',
       'edition.personal': '个人版', 'edition.team': '团队版',
       'sec.reach': '手机直达', 'sec.team': '团队成员',
       'badge.reach': '读取中', 'badge.team': '成员 0',
@@ -1392,6 +1482,11 @@ const I18N_JS = `
       'login.trust': 'A HttpOnly session cookie is issued after verification. Your token is never stored in the browser.',
       'login.home': 'Back to home', 'login.pending': 'Verifying…',
       'nav.reach': 'Reach', 'nav.team': 'Team',
+      'side.menu': 'Tools', 'side.hint': 'Click to open', 'side.close': 'Close',
+      'side.d.integration': '11 ways to connect', 'side.d.keys': 'Rotating / admin key',
+      'side.d.channels': 'WeCom / DingTalk / Feishu', 'side.d.send': 'Test delivery',
+      'side.d.reach': 'Bark / PushDeer / TG', 'side.d.rules': 'Quiet / templates / adapters',
+      'side.d.tips': 'Quick start',
       'edition.personal': 'Personal', 'edition.team': 'Team',
       'sec.reach': 'Mobile reach', 'sec.team': 'Team members',
       'badge.reach': 'Loading', 'badge.team': '0 members',
@@ -1568,6 +1663,60 @@ ${FAVICON_LINK}
 
     <div class="panel-cols">
       <div class="panel-side">
+        <!-- v3.8.9：左侧功能入口菜单（点击弹出对应功能窗，DUX 登录弹窗风格） -->
+        <section class="section side-menu-card" id="sideMenuCard">
+          <div class="tool-head">
+            <h2 data-i18n="side.menu">功能菜单</h2>
+            <span class="tool-badge" data-i18n="side.hint">点击打开</span>
+          </div>
+          <div class="side-menu-grid" id="sideMenuGrid">
+            <button type="button" class="side-item" data-popup="sec-integration" style="--accent:#007AFF">
+              <span class="side-dot"></span>
+              <span class="side-txt"><b data-i18n="sec.integration">推送接入</b><small data-i18n="side.d.integration">11 种接入方式</small></span>
+              <span class="side-arrow">›</span>
+            </button>
+            <button type="button" class="side-item" data-popup="sec-key" style="--accent:#FF3B30">
+              <span class="side-dot"></span>
+              <span class="side-txt"><b data-i18n="sec.keys">密钥与轮换</b><small data-i18n="side.d.keys">轮换密钥 / 主密钥</small></span>
+              <span class="side-arrow">›</span>
+            </button>
+            <button type="button" class="side-item" data-popup="sec-channels" style="--accent:#AF52DE">
+              <span class="side-dot"></span>
+              <span class="side-txt"><b data-i18n="sec.channels">通知渠道</b><small data-i18n="side.d.channels">企微 / 钉钉 / 飞书</small></span>
+              <span class="side-arrow">›</span>
+            </button>
+            <button type="button" class="side-item" data-popup="sec-send" style="--accent:#34C759">
+              <span class="side-dot"></span>
+              <span class="side-txt"><b data-i18n="sec.send">发送测试通知</b><small data-i18n="side.d.send">验证推送链路</small></span>
+              <span class="side-arrow">›</span>
+            </button>
+            <button type="button" class="side-item" data-popup="sec-reach" style="--accent:#5AC8FA">
+              <span class="side-dot"></span>
+              <span class="side-txt"><b data-i18n="sec.reach">手机直达</b><small data-i18n="side.d.reach">Bark / PushDeer / TG</small></span>
+              <span class="side-arrow">›</span>
+            </button>
+            <button type="button" class="side-item" data-popup="sec-rules" style="--accent:#FF9500">
+              <span class="side-dot"></span>
+              <span class="side-txt"><b data-i18n="sec.rules">规则与模板</b><small data-i18n="side.d.rules">静默 / 模板 / 适配器</small></span>
+              <span class="side-arrow">›</span>
+            </button>
+            <button type="button" class="side-item" data-popup="sec-tips" style="--accent:#8E8E93">
+              <span class="side-dot"></span>
+              <span class="side-txt"><b data-i18n="tips.title">使用小贴士</b><small data-i18n="side.d.tips">快速上手</small></span>
+              <span class="side-arrow">›</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- 弹出式功能窗：遮罩 + 居中圆角卡片，承载左侧 7 个功能模块 -->
+        <div class="side-popup" id="sidePopup" hidden role="dialog" aria-modal="true" aria-labelledby="sidePopupTitle">
+          <div class="side-popup-mask" id="sidePopupMask"></div>
+          <div class="side-popup-card">
+            <div class="side-popup-head">
+              <h3 id="sidePopupTitle"></h3>
+              <button type="button" class="side-popup-close" id="btnCloseSidePopup" aria-label="关闭" title="关闭" data-i18n-title="side.close">×</button>
+            </div>
+            <div class="side-popup-body" id="sidePopupBody">
         <section class="section" id="sec-integration">
           <div class="tool-head">
             <h2 data-i18n="sec.integration">推送接入</h2>
@@ -1751,6 +1900,9 @@ ${FAVICON_LINK}
             <span data-i18n="tips.selfhost">单文件 · 自托管</span>
           </div>
         </section>
+            </div>
+          </div>
+        </div>
 
       </div>
 
@@ -3077,15 +3229,67 @@ ${SITE_FOOTER_HTML}
     render();
     renderIntegrations();
     renderQuietToggle();
+    if (activePopup) {
+      var h2 = $(activePopup) && $(activePopup).querySelector('.tool-head h2');
+      if (h2) $('sidePopupTitle').textContent = h2.textContent.trim();
+    }
     toast(next === 'en' ? 'Switched to English' : '已切换为中文');
   });
 
-  // 横向平铺分区导航：点击锚点平滑滚动到对应分区并高亮当前项
+  // v3.8.9：左侧功能菜单 → DUX 风格点击弹出窗
+  // 7 个功能 section 常驻在 #sidePopupBody 内，打开时切 .active，关闭时全部收起
+  var POPUP_SECTIONS = ['sec-integration','sec-key','sec-channels','sec-send','sec-reach','sec-rules','sec-tips'];
+  var activePopup = null;
+  function closeSidePopup() {
+    var pop = $('sidePopup');
+    if (!pop) return;
+    pop.hidden = true;
+    document.body.style.overflow = '';
+    Array.prototype.forEach.call($('sidePopupBody').querySelectorAll('.section'), function (s) {
+      s.classList.remove('active');
+    });
+    Array.prototype.forEach.call($('sideMenuGrid').querySelectorAll('.side-item'), function (b) {
+      b.classList.remove('active');
+    });
+    activePopup = null;
+  }
+  function openSidePopup(id) {
+    if (POPUP_SECTIONS.indexOf(id) < 0) return;
+    var pop = $('sidePopup'), body = $('sidePopupBody'), target = $(id);
+    if (!pop || !body || !target) return;
+    Array.prototype.forEach.call(body.querySelectorAll('.section'), function (s) {
+      s.classList.toggle('active', s === target);
+    });
+    Array.prototype.forEach.call($('sideMenuGrid').querySelectorAll('.side-item'), function (b) {
+      b.classList.toggle('active', b.getAttribute('data-popup') === id);
+    });
+    var h2 = target.querySelector('.tool-head h2');
+    $('sidePopupTitle').textContent = h2 ? h2.textContent.trim() : '';
+    pop.hidden = false;
+    document.body.style.overflow = 'hidden';
+    activePopup = id;
+  }
+
+  $('sideMenuGrid').addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest('.side-item');
+    if (btn) openSidePopup(btn.getAttribute('data-popup'));
+  });
+  $('btnCloseSidePopup').addEventListener('click', closeSidePopup);
+  $('sidePopupMask').addEventListener('click', closeSidePopup);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && activePopup) closeSidePopup();
+  });
+
+  // 横向平铺分区导航：左侧 7 个模块改为弹出对应功能窗，右侧模块平滑滚动
   $('quickNav').addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-nav]');
     if (!a) return;
-    var el = $(a.getAttribute('data-nav'));
-    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    var id = a.getAttribute('data-nav');
+    if (POPUP_SECTIONS.indexOf(id) >= 0) openSidePopup(id);
+    else {
+      var el = $(id);
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (n) {
       n.classList.toggle('active', n === a);
     });
@@ -6808,7 +7012,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.8';
+const VERSION = '3.8.9';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
