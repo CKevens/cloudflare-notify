@@ -66,19 +66,16 @@ ok('禁用态 disabled 有专门样式', css.includes('button:disabled { opacity
 ok('hover 态覆盖按钮/标签/菜单项', css.includes('button:hover') && css.includes('.intg-tab:hover') && css.includes('.more-menu .more-item:hover'));
 ok('无障碍键盘焦点环 :focus-visible', css.includes('a:focus-visible, button:focus-visible, [role="switch"]:focus-visible'));
 
-console.log('\n=== 4. 横向平铺导航（DOM + 交互） ===');
-const navLinks = Array.from(d.querySelectorAll('#quickNav a[data-nav]'));
-ok('9 个分区锚点横向平铺在 #quickNav 中', navLinks.length === 9);
+console.log('\n=== 4. 快捷工具栏（DOM + 交互） ===');
+const qActions = Array.from(d.querySelectorAll('#quickNav .quick-action'));
+ok('已移除重复的 9 个分区锚点', d.querySelectorAll('#quickNav a[data-nav]').length === 0);
+ok('快捷工具栏提供 3 个全局操作按钮', qActions.length === 3 &&
+  ['btnQuickCopy','btnQuickRefresh','btnQuickTop'].every(id => !!d.getElementById(id)));
 ok('已移除弹出式导航按钮与面板（点击不再被遮挡）',
   !d.getElementById('btnNavMenu') && !d.getElementById('navPopover') && !d.getElementById('navMenuWrap'));
-ok('CSS 导航为 flex 横向 + 自动换行', css.includes('display:flex; align-items:center; gap:8px; flex-wrap:wrap'));
-ok('锚点胶囊不挤压不换行（flex:none + nowrap）', css.includes('flex:none; white-space:nowrap'));
-ok('点击锚点高亮当前项且保留 team-only 类', (() => {
-  const a = navLinks.find(n => n.getAttribute('data-nav') === 'sec-team');
-  a.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-  return a.classList.contains('active') && a.classList.contains('team-only') &&
-    navLinks.filter(n => n.classList.contains('active')).length === 1;
-})());
+ok('CSS 工具栏为 flex 横向 + 自动换行', css.includes('display:flex; align-items:center; gap:8px; flex-wrap:wrap'));
+ok('快捷按钮胶囊不挤压不换行（flex:none + nowrap）', css.includes('flex:none; white-space:nowrap'));
+ok('快捷按钮含 SVG 图标 + 文案', qActions.every(b => b.querySelector('svg') && b.querySelector('span')));
 ok('静默开关仍在 nav-status 之前',
   !!(d.getElementById('btnQuiet') && d.querySelector('#quickNav .nav-status') &&
      (d.getElementById('btnQuiet').compareDocumentPosition(d.querySelector('#quickNav .nav-status')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING)));

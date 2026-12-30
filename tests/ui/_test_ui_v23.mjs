@@ -87,7 +87,7 @@ ok('版本开关存在', Boolean(d.getElementById('chkTeamMode')));
 ok('默认个人版（开关未选中）', d.getElementById('chkTeamMode').checked === false);
 ok('默认个人版（文案为个人版）', d.getElementById('editionName').textContent.includes('个人版'));
 ok('团队面板默认隐藏', dom.window.getComputedStyle(d.getElementById('sec-team')).display === 'none');
-ok('团队导航默认隐藏', dom.window.getComputedStyle(d.querySelector('[data-nav="sec-team"]')).display === 'none');
+ok('团队版专属样式规则保留（.team-only）', html.includes('.team-only { display:none !important; }') && html.includes('body.team-mode .team-only'));
 
 // ---------- 切到团队版 ----------
 const sw = d.getElementById('chkTeamMode');
@@ -95,7 +95,7 @@ sw.checked = true; change(sw);
 await new Promise((r) => setTimeout(r, 150));
 ok('切换后文案为团队版', d.getElementById('editionName').textContent.includes('团队版'));
 ok('切换后团队面板显示', dom.window.getComputedStyle(d.getElementById('sec-team')).display !== 'none');
-ok('切换后团队导航显示', dom.window.getComputedStyle(d.querySelector('[data-nav="sec-team"]')).display !== 'none');
+ok('切换后 body 带 team-mode 类', d.body.classList.contains('team-mode'));
 ok('团队成员已渲染', (d.getElementById('memberList').textContent || '').includes('核心团队'));
 ok('成员配额显示', (d.getElementById('memberList').textContent || '').includes('500'));
 ok('状态已持久化到 localStorage', dom.window.localStorage.getItem('cfn_edition') === 'team');

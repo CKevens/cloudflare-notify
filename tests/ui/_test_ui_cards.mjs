@@ -56,7 +56,7 @@ const css = html;
 // 1. v2.7 布局骨架回归
 ok('恢复 v2.7 双列面板', !!d.querySelector('.panel-cols .panel-side') && !!d.querySelector('.panel-cols .panel-main'));
 ok('保留顶部快捷导航', !!d.querySelector('#quickNav .nav-status'));
-ok('快捷导航 9 个锚点', d.querySelectorAll('#quickNav a[data-nav]').length === 9, String(d.querySelectorAll('#quickNav a[data-nav]').length));
+ok('快捷工具栏 3 个全局按钮（无重复分区锚点）', d.querySelectorAll('#quickNav a[data-nav]').length === 0 && d.querySelectorAll('#quickNav .quick-action').length === 3);
 ok('面板外层不再是整体大卡片', css.includes('.panel { background: transparent; border: 0; box-shadow: none'));
 ok('全宽单列平铺 + 主区统计与通知左右并排', /\.panel-cols\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: 18px/.test(css) && /\.panel-main\s*\{[^}]*display: grid;[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*gap: 18px/.test(css));
 
@@ -79,8 +79,8 @@ const accents = new Set((css.match(/--accent:\s*#[0-9a-f]{6}/gi) || []).map(s =>
 ok('强调色互不重复', accents.size === 10, String(accents.size));
 
 // 4. 快捷导航也卡片化
-ok('快捷导航带卡片阴影', css.includes('.quick-nav a {') && css.includes('border-radius:14px; box-shadow:var(--card-shadow)'));
-ok('快捷导航项有背景底色', css.includes('border-radius:999px; padding:6px 12px; background:var(--bg)'));
+ok('快捷工具栏带卡片阴影', css.includes('.quick-nav {') && css.includes('border-radius:14px; box-shadow:var(--card-shadow)'));
+ok('快捷按钮有背景底色', css.includes('border-radius:999px; padding:6px 12px; background:var(--bg)'));
 
 // 5. 旧范式彻底移除
 ok('无顶部主标签栏', !d.querySelector('#tabbar, #mainTabs'));

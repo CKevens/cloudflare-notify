@@ -61,7 +61,7 @@ ok('顶栏 status 内无连接状态', !d.querySelector('header.top .status .nav
 // 2. 导航行无 API 文档链接
 const navLinks = [...d.querySelectorAll('#quickNav a')].map(a => (a.getAttribute('href') || ''));
 ok('导航行无 /docs 链接', !navLinks.includes('/docs'), navLinks.join(','));
-ok('导航行仍含主要分区', navLinks.filter(h => h.startsWith('#sec-')).length >= 8);
+ok('导航行改为全局快捷按钮（不再有重复分区锚点）', navLinks.filter(h => h.startsWith('#sec-')).length === 0 && d.querySelectorAll('#quickNav .quick-action').length === 3);
 
 // 3. API 文档在顶栏「更多」下拉内
 const moreMenu = d.querySelector('#moreMenu');

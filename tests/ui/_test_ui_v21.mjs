@@ -84,14 +84,14 @@ ok('语言字典已注入', Boolean(dict && dict.zh && dict.en));
 const zhKeys = Object.keys(dict.zh).sort().join(',');
 const enKeys = Object.keys(dict.en).sort().join(',');
 ok('中英文字典键完全一致', zhKeys === enKeys, zhKeys === enKeys ? '' : 'zh=' + zhKeys.length + ' en=' + enKeys.length);
-ok('默认中文导航', d.querySelector('[data-nav="sec-stats"]').textContent === '统计');
+ok('默认中文快捷工具栏', d.querySelector('#btnQuickRefresh span').textContent === '刷新');
 click(d.getElementById('btnLang'));
-ok('切换到英文导航', d.querySelector('[data-nav="sec-stats"]').textContent === 'Stats');
+ok('切换到英文快捷工具栏', d.querySelector('#btnQuickRefresh span').textContent === 'Refresh');
 ok('html lang 同步为 en', d.documentElement.lang === 'en');
 ok('语言偏好写入 localStorage', dom.window.localStorage.getItem('cfn_lang') === 'en');
 ok('按钮文案切换为中文提示', d.getElementById('btnLang').textContent === '中文');
 click(d.getElementById('btnLang'));
-ok('可切回中文', d.querySelector('[data-nav="sec-stats"]').textContent === '统计');
+ok('可切回中文', d.querySelector('#btnQuickRefresh span').textContent === '刷新');
 
 // ---------- U4 ----------
 const hl = dom.window.highlightCode('const x = "hi" # note <b>');
@@ -125,6 +125,8 @@ ok('JSON 导出可解析', (() => { try { return JSON.parse(jsonText).count === 
 ok('统计卡片渲染 4 项', d.querySelectorAll('#statsCards .stat-card').length === 4);
 ok('统计总量正确', d.querySelector('#statsCards .stat-card .v').textContent === '12');
 ok('14 天柱状图渲染', d.querySelectorAll('#statsDaily .stat-bar').length === 14);
+ok('24 小时活跃柱状图渲染 24 根柱子', d.querySelectorAll('#statsHourly .stat-bar').length === 24);
+ok('24 小时轴标签均匀分布 5 个 span', d.querySelectorAll('#statsHourlyAxis span').length === 5);
 ok('来源分布渲染', d.querySelectorAll('#statsSources .stat-row').length === 2);
 ok('渠道成功率渲染', d.querySelectorAll('#statsChannels .stat-row').length === 2);
 ok('渠道成功率含 83%', d.getElementById('statsChannels').textContent.includes('83%'));

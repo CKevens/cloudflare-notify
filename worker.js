@@ -899,21 +899,22 @@ const UI_CSS = `
     --primary:#0A84FF; --primary-hover:#409CFF; --danger:#FF453A; --ok:#30D158; --orange:#FF9F0A;
   }
 
-  /* ---------- v3.4：快捷导航做成独立卡片；v3.8.8 Apple 横向平铺胶囊 ---------- */
+  /* ---------- v3.4：快捷工具栏；v3.8.12 去掉重复分区导航，改为全局快捷操作 ---------- */
   .quick-nav {
     display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 18px;
     padding:10px 12px; background:var(--card); border:var(--line);
     border-radius:14px; box-shadow:var(--card-shadow);
     -webkit-backdrop-filter:var(--blur-glass); backdrop-filter:var(--blur-glass);
   }
-  .quick-nav a {
-    display:inline-flex; align-items:center; flex:none; white-space:nowrap;
-    font-size:11.5px; color:var(--muted); text-decoration:none; border:1px solid transparent;
-    border-radius:999px; padding:6px 12px; background:var(--bg);
+  .quick-nav .quick-action {
+    display:inline-flex; align-items:center; gap:6px; flex:none; white-space:nowrap;
+    font-size:11.5px; font-weight:550; color:var(--muted-strong); cursor:pointer;
+    border:1px solid var(--border); border-radius:999px; padding:6px 12px; background:var(--bg);
     transition:background .15s, color .15s, border-color .15s, transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out;
   }
-  .quick-nav a:hover, .quick-nav a.active { color:var(--primary); border-color:var(--primary); background:var(--card); }
-  .quick-nav a:active { transform:scale(.96); opacity:.72; }
+  .quick-nav .quick-action svg { width:13px; height:13px; flex:none; }
+  .quick-nav .quick-action:hover { color:var(--primary); border-color:var(--primary); background:var(--card); }
+  .quick-nav .quick-action:active { transform:scale(.96); opacity:.72; }
   /* 连接状态移到导航行最右侧；窄屏独占一行，避免挤压导航项 */
   /* 静默时段快捷开关：位于「已连接」状态前，一键切换并即时保存 */
   .quick-nav .quiet-toggle {
@@ -1150,11 +1151,15 @@ const UI_CSS = `
   @media (prefers-reduced-motion: reduce) { .sk::after { animation:none; } }
   .stat-card .v { font-size:22px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; letter-spacing:-.3px; }
   .stat-card .k { font-size:12px; color:var(--muted-strong); margin-top:5px; font-weight:500; }
+  /* v3.8.12：统计看板纵向 flex，柱状图区块弹性撑满右侧通知等高，消除下方大片空白 */
+  #sec-stats { display:flex; flex-direction:column; }
+  #sec-stats .stat-block.grow { flex:1 1 0; display:flex; flex-direction:column; min-height:0; }
+  #sec-stats .stat-block.grow .stat-bars { flex:1 1 auto; min-height:64px; height:auto; }
   .stat-block { margin-top:16px; }
   .stat-block h3 { font-size:12.5px; margin:0 0 9px; color:var(--muted-strong); font-weight:650; }
-  /* 近 14 天柱状图：加基线/峰值高亮/日期轴，悬浮可读具体数值 */
+  /* 近 14 天 / 24 小时柱状图：加基线/峰值高亮/日期轴，悬浮可读具体数值 */
   .stat-bars { display:flex; align-items:flex-end; gap:3px; height:60px; border-bottom:1px solid var(--border); padding-bottom:0; }
-  .stat-bar { flex:1 1 0; min-width:2px; background:var(--primary); opacity:.55; border-radius:3px 3px 0 0; position:relative; transition:opacity .15s; }
+  .stat-bar { flex:1 1 0; min-width:2px; height:var(--bar-h, 6%); background:var(--primary); opacity:.55; border-radius:3px 3px 0 0; position:relative; transition:opacity .15s; }
   .stat-bar.peak { opacity:1; }
   .stat-bar:hover { opacity:1; }
   .stat-bar:hover::after {
@@ -1418,6 +1423,11 @@ const I18N_JS = `
       'empty.filter': '没有匹配的通知，试试调整搜索词或来源过滤。',
       'stats.total': '累计消息', 'stats.today': '今日消息', 'stats.sources': '来源分布',
       'stats.channels': '渠道投递', 'stats.rate': '成功率', 'stats.sample': '基于最近 {n} 条统计',
+      'stats.hourly': '24 小时活跃 / UTC+8',
+      'quick.copy': '复制接入地址', 'quick.copy.tip': '复制当前站点的发送接口地址',
+      'quick.copied': '已复制接入地址：{url}',
+      'quick.refresh': '刷新', 'quick.refresh.tip': '刷新消息、统计与连接状态', 'quick.refreshed': '已刷新',
+      'quick.top': '顶部', 'quick.top.tip': '回到页面顶部',
       'login.title': '访问验证', 'login.lead': '该通知服务已开启查看验证。请输入查看密钥（READ_TOKEN）以查看通知与接入地址。',
       'login.token': '查看密钥', 'login.enter': '进入通知中心', 'login.err': '验证失败',
       'login.badge': '私密访问 · 端到端保护', 'login.token.tip': 'READ_TOKEN', 'login.token.ph': '请输入查看密钥',
@@ -1487,6 +1497,11 @@ const I18N_JS = `
       'empty.filter': 'No matching messages. Try another keyword or source filter.',
       'stats.total': 'Total messages', 'stats.today': 'Today', 'stats.sources': 'Sources',
       'stats.channels': 'Delivery', 'stats.rate': 'Success rate', 'stats.sample': 'Based on the latest {n} messages',
+      'stats.hourly': 'Last 24 hours / UTC+8',
+      'quick.copy': 'Copy URL', 'quick.copy.tip': 'Copy the send endpoint URL of this site',
+      'quick.copied': 'Copied send URL: {url}',
+      'quick.refresh': 'Refresh', 'quick.refresh.tip': 'Refresh messages, stats and status', 'quick.refreshed': 'Refreshed',
+      'quick.top': 'Top', 'quick.top.tip': 'Back to top',
       'login.title': 'Access verification', 'login.lead': 'This notification service requires verification. Enter READ_TOKEN to view messages and integration URLs.',
       'login.token': 'Read token', 'login.enter': 'Enter notification center', 'login.err': 'Verification failed',
       'login.badge': 'Private access · Protected', 'login.token.tip': 'READ_TOKEN', 'login.token.ph': 'Enter your read token',
@@ -1640,16 +1655,19 @@ ${FAVICON_LINK}
     </div>
   </header>
 
-  <nav class="quick-nav" id="quickNav" aria-label="快捷导航">
-    <a href="#sec-integration" data-nav="sec-integration" data-i18n="nav.integration">接入</a>
-    <a href="#sec-channels" data-nav="sec-channels" data-i18n="nav.channels">渠道</a>
-    <a href="#sec-reach" data-nav="sec-reach" data-i18n="nav.reach">直达</a>
-    <a href="#sec-rules" data-nav="sec-rules" data-i18n="nav.rules">规则</a>
-    <a href="#sec-key" data-nav="sec-key" data-i18n="nav.keys">密钥</a>
-    <a href="#sec-send" data-nav="sec-send" data-i18n="nav.send">发送</a>
-    <a href="#sec-team" data-nav="sec-team" data-i18n="nav.team" class="team-only">团队</a>
-    <a href="#sec-list" data-nav="sec-list" data-i18n="nav.list">通知</a>
-    <a href="#sec-stats" data-nav="sec-stats" data-i18n="nav.stats">统计</a>
+  <nav class="quick-nav" id="quickNav" aria-label="快捷工具栏">
+    <button type="button" class="quick-action" id="btnQuickCopy" data-i18n-title="quick.copy.tip" title="复制当前站点的发送接口地址">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M10.5 5.5V3.6A1.6 1.6 0 0 0 8.9 2H3.6A1.6 1.6 0 0 0 2 3.6v5.3a1.6 1.6 0 0 0 1.6 1.6h1.9"/></svg>
+      <span data-i18n="quick.copy">复制接入地址</span>
+    </button>
+    <button type="button" class="quick-action" id="btnQuickRefresh" data-i18n-title="quick.refresh.tip" title="刷新消息、统计与连接状态">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.8v2.6h-2.6"/></svg>
+      <span data-i18n="quick.refresh">刷新</span>
+    </button>
+    <button type="button" class="quick-action" id="btnQuickTop" data-i18n-title="quick.top.tip" title="回到页面顶部">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3.5"/><path d="M4 7.5 8 3.5l4 4"/></svg>
+      <span data-i18n="quick.top">顶部</span>
+    </button>
     <button type="button" class="quiet-toggle" id="btnQuiet" role="switch" aria-checked="false" data-i18n-title="quiet.tip" title="启用或关闭静默时段（消息仍存入通知中心，只暂停外部推送）">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg>
       <span data-i18n="nav.quiet">静默</span>
@@ -1950,7 +1968,8 @@ ${FAVICON_LINK}
           <div class="stats-grid" id="statsCards"><div class="stat-card sk" aria-busy="true" aria-label="统计加载中"><div class="sk-line wide"></div><div class="sk-line" style="margin-top:9px;width:52%"></div></div></div>
           <div class="stat-block"><h3 data-i18n="stats.sources">来源分布</h3><div id="statsSources"></div></div>
           <div class="stat-block"><h3 data-i18n="stats.channels">渠道投递</h3><div id="statsChannels"></div></div>
-          <div class="stat-block"><h3>近 14 天 / UTC+8</h3><div class="stat-bars" id="statsDaily"></div><div class="stat-axis" id="statsAxis"></div><div class="stat-foot" id="statsNote"></div></div>
+          <div class="stat-block grow"><h3 data-i18n="stats.hourly">24 小时活跃 / UTC+8</h3><div class="stat-bars" id="statsHourly"></div><div class="stat-axis" id="statsHourlyAxis"></div></div>
+          <div class="stat-block grow"><h3>近 14 天 / UTC+8</h3><div class="stat-bars" id="statsDaily"></div><div class="stat-axis" id="statsAxis"></div><div class="stat-foot" id="statsNote"></div></div>
         </section>
 
         <section class="section" id="sec-list">
@@ -2749,11 +2768,25 @@ ${SITE_FOOTER_HTML}
           '<span class="c">' + (c.rate == null ? '—' : c.rate + '%') + '</span></div>';
       }).join('');
       $('statsDaily').innerHTML = s.daily.map(function (d) {
-        var h = Math.max(2, Math.round(d.count * 56 / maxDay));
+        var h = Math.max(3, Math.round(d.count * 100 / maxDay));
         var isPeak = d.count === maxDay && d.count > 0;
         var tip = d.date + ' · ' + d.count + ' 条';
-        return '<span class="stat-bar' + (isPeak ? ' peak' : '') + '" style="height:' + h + 'px" data-tip="' + esc(tip) + '" title="' + esc(tip) + '"></span>';
+        return '<span class="stat-bar' + (isPeak ? ' peak' : '') + '" style="--bar-h:' + h + '%" data-tip="' + esc(tip) + '" title="' + esc(tip) + '"></span>';
       }).join('');
+      // v3.8.12：24 小时活跃分布（填充统计看板，利用 /api/stats 已返回的 hourly）
+      var hourly = s.hourly || [];
+      var maxHour = 1;
+      for (var k = 0; k < hourly.length; k++) maxHour = Math.max(maxHour, hourly[k]);
+      var hourBox = $('statsHourly');
+      if (hourBox) {
+        hourBox.innerHTML = hourly.map(function (c, h) {
+          var hp = Math.max(3, Math.round(c * 100 / maxHour));
+          var tip = (h < 10 ? '0' + h : h) + ':00 · ' + c + ' 条';
+          return '<span class="stat-bar' + (c === maxHour && c > 0 ? ' peak' : '') + '" style="--bar-h:' + hp + '%" data-tip="' + esc(tip) + '" title="' + esc(tip) + '"></span>';
+        }).join('');
+        var hAxis = $('statsHourlyAxis');
+        if (hAxis) hAxis.innerHTML = '<span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>';
+      }
       var axis = $('statsAxis');
       if (axis && s.daily.length) {
         var first = s.daily[0].date, last = s.daily[s.daily.length - 1].date;
@@ -3292,20 +3325,23 @@ ${SITE_FOOTER_HTML}
     if (e.key === 'Escape' && activePopup) closeSidePopup();
   });
 
-  // 横向平铺分区导航：左侧 7 个模块改为弹出对应功能窗，右侧模块平滑滚动
-  $('quickNav').addEventListener('click', function (e) {
-    var a = e.target.closest && e.target.closest('a[data-nav]');
-    if (!a) return;
-    var id = a.getAttribute('data-nav');
-    if (POPUP_SECTIONS.indexOf(id) >= 0) openSidePopup(id);
-    else {
-      var el = $(id);
-      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (n) {
-      n.classList.toggle('active', n === a);
+  // v3.8.12 快捷工具栏：分区入口已在左侧功能菜单，白框改为全局快捷操作
+  // 复制接入地址（当前站点 /send），刷新消息+统计，回到顶部
+  (function bindQuickActions() {
+    var btnCopy = $('btnQuickCopy'), btnRefresh = $('btnQuickRefresh'), btnTop = $('btnQuickTop');
+    if (btnCopy) btnCopy.addEventListener('click', function () {
+      var url = location.origin + '/send';
+      if (!navigator.clipboard) { toast('当前环境不支持自动复制，请手动复制地址：' + url); return; }
+      navigator.clipboard.writeText(url).then(function () {
+        toast(T('quick.copied', { url: url }));
+      }).catch(function () { toast('复制失败，请手动复制：' + url); });
     });
-  });
+    if (btnRefresh) btnRefresh.addEventListener('click', function () {
+      state.idlePolls = 0;
+      loadMessages().then(function () { loadStats(); }).then(function () { toast(T('quick.refreshed')); });
+    });
+    if (btnTop) btnTop.addEventListener('click', scrollTop);
+  })();
 
   // 更多菜单：展开/收起，点击外部或选择菜单项后关闭
   (function bindMoreMenu() {
@@ -7024,7 +7060,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.11';
+const VERSION = '3.8.12';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
