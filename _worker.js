@@ -769,8 +769,22 @@ const UI_CSS = `
   }
   .quick-nav a:hover, .quick-nav a.active { color:var(--primary); border-color:var(--primary); background:var(--card); }
   /* 连接状态移到导航行最右侧；窄屏独占一行，避免挤压导航项 */
-  .quick-nav .nav-status { display:inline-flex; align-items:center; gap:7px; margin-left:auto; font-size:11.5px; color:var(--muted); white-space:nowrap; }
-  @media (max-width: 600px) { .quick-nav .nav-status { flex:1 1 100%; margin-left:0; padding-left:2px; } }
+  /* 静默时段快捷开关：位于「已连接」状态前，一键切换并即时保存 */
+  .quick-nav .quiet-toggle {
+    display:inline-flex; align-items:center; gap:6px; margin-left:auto;
+    font-size:11.5px; color:var(--muted); border:1px solid var(--border);
+    border-radius:999px; padding:6px 11px; background:var(--bg); cursor:pointer;
+    transition:background .15s, color .15s, border-color .15s;
+  }
+  .quick-nav .quiet-toggle:hover { border-color:var(--primary); color:var(--primary); }
+  .quick-nav .quiet-toggle.on { color:#b45309; border-color:#f59e0b; background:rgba(245,158,11,.12); }
+  .quick-nav .quiet-toggle svg { width:13px; height:13px; flex:none; }
+  .quick-nav .quiet-toggle .q-state { font-weight:600; opacity:.9; }
+  .quick-nav .nav-status { display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted); white-space:nowrap; }
+  @media (max-width: 600px) {
+    .quick-nav .quiet-toggle { margin-left:0; }
+    .quick-nav .nav-status { flex:1 1 100%; margin-left:0; padding-left:2px; }
+  }
 
   /* ---------- 服务状态横条：与配置自检同款，顶部按钮点击显示 ---------- */
   .health-strip { border-bottom: var(--line); background: rgba(34,197,94,.06); }
@@ -1161,7 +1175,8 @@ const I18N_JS = `
       'app.name': 'Cloudflare Notify',
       'app.sub': 'Cloudflare Notify 消息推送中心 · 开源 · 免费 · 免服务器的消息通知服务',
       'nav.integration': '接入', 'nav.channels': '渠道', 'nav.rules': '规则', 'nav.keys': '密钥',
-      'nav.send': '发送', 'nav.list': '通知', 'nav.stats': '统计', 'nav.docs': 'API 文档',
+      'nav.send': '发送', 'nav.list': '通知', 'nav.stats': '统计', 'nav.docs': 'API 文档', 'nav.quiet': '静默',
+      'quiet.on': '开', 'quiet.off': '关', 'quiet.tip': '启用或关闭静默时段（消息仍存入通知中心，只暂停外部推送）',
       'header.theme': '主题', 'header.diag': '配置自检', 'header.health': '服务状态', 'header.logout': '退出', 'header.lang': 'EN', 'header.more': '更多',
       'header.github': 'GitHub 项目主页', 'header.backTop': '回到顶部',
       'tips.title': '使用小贴士', 'tips.badge': '快速上手', 'tips.selfhost': '单文件 · 自托管',
@@ -1175,7 +1190,7 @@ const I18N_JS = `
       'badge.ways': '10 种方式', 'badge.optional': '可选',
       'note.integration': '点标签查看示例，复制后把示例里的密钥换成下方生成的轮换推送密钥即可。',
       'note.channels': '企微 / 钉钉 / 飞书可同时启用。Webhook 只保存在你自己的 KV，面板展示时自动脱敏。',
-      'note.rules': '静默时段内的消息仍会存入通知中心，只是不推送到外部渠道。',
+      'note.rules': '静默时段开关已移到顶部导航栏「已连接」前；时段内的消息仍会存入通知中心，只是不推送到外部渠道。',
       'note.keys': '软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，仅用于下方操作，不要填进软件。',
       'label.rememberMaster': '记住主密钥（仅存本机浏览器）',
       'hint.masterSaved': '已保存：下次打开会自动填入。公共电脑上请勿勾选。',
@@ -1224,7 +1239,8 @@ const I18N_JS = `
       'app.name': 'Cloudflare Notify',
       'app.sub': 'Cloudflare Notify · Open source · Free · Serverless message notification service',
       'nav.integration': 'Integrations', 'nav.channels': 'Channels', 'nav.rules': 'Rules', 'nav.keys': 'Keys',
-      'nav.send': 'Send', 'nav.list': 'Messages', 'nav.stats': 'Stats', 'nav.docs': 'API Docs',
+      'nav.send': 'Send', 'nav.list': 'Messages', 'nav.stats': 'Stats', 'nav.docs': 'API Docs', 'nav.quiet': 'Quiet',
+      'quiet.on': 'On', 'quiet.off': 'Off', 'quiet.tip': 'Toggle quiet hours (messages are still stored, only outbound pushes pause)',
       'header.theme': 'Theme', 'header.diag': 'Diagnostics', 'header.health': 'Service status', 'header.logout': 'Sign out', 'header.lang': '中文', 'header.more': 'More',
       'header.github': 'GitHub repository', 'header.backTop': 'Back to top',
       'tips.title': 'Quick tips', 'tips.badge': 'Getting started', 'tips.selfhost': 'Single file · Self-hosted',
@@ -1238,7 +1254,7 @@ const I18N_JS = `
       'badge.ways': '10 ways', 'badge.optional': 'Optional',
       'note.integration': 'Pick a tab, copy the sample, then replace the key with the rotating key generated below.',
       'note.channels': 'WeCom / DingTalk / Feishu can be enabled together. Webhooks stay in your own KV and are masked in the panel.',
-      'note.rules': 'Messages during quiet hours are still stored, only outbound pushes are skipped.',
+      'note.rules': 'The quiet-hours switch is now in the top bar before "Connected". Messages during quiet hours are still stored, only outbound pushes are skipped.',
       'note.keys': 'Put only the rotating key in your apps. SEND_TOKEN is the admin key — never paste it into clients.',
       'label.rememberMaster': 'Remember admin key (this browser only)',
       'hint.masterSaved': 'Saved: it will be filled in next time. Do not enable on a shared computer.',
@@ -1421,6 +1437,11 @@ ${FAVICON_LINK}
     <a href="#sec-team" data-nav="sec-team" data-i18n="nav.team" class="team-only">团队</a>
     <a href="#sec-list" data-nav="sec-list" data-i18n="nav.list">通知</a>
     <a href="#sec-stats" data-nav="sec-stats" data-i18n="nav.stats">统计</a>
+    <button type="button" class="quiet-toggle" id="btnQuiet" role="switch" aria-checked="false" data-i18n-title="quiet.tip" title="启用或关闭静默时段（消息仍存入通知中心，只暂停外部推送）">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg>
+      <span data-i18n="nav.quiet">静默</span>
+      <span class="q-state" id="quietState">关</span>
+    </button>
     <span class="nav-status" role="status">
       <span class="dot" id="dot"></span>
       <span id="statusText">正在连接…</span>
@@ -1589,8 +1610,8 @@ ${FAVICON_LINK}
             <h2 data-i18n="sec.rules">规则与模板</h2>
             <span class="tool-badge" id="ruleBadge" data-i18n="badge.optional">可选</span>
           </div>
-          <p class="tool-note" data-i18n="note.rules">静默时段内的消息仍会存入通知中心，只是不推送到外部渠道。</p>
-          <label><input type="checkbox" id="fQuietEnabled" style="width:auto;margin-right:6px" />启用静默时段</label>
+          <p class="tool-note" data-i18n="note.rules">静默时段开关已移到顶部导航栏「已连接」前；时段内的消息仍会存入通知中心，只是不推送到外部渠道。</p>
+          <label>静默时段起止（GMT+8）</label>
           <div class="row" style="margin-top:8px">
             <input type="time" id="fQuietStart" value="23:00" style="flex:1" />
             <input type="time" id="fQuietEnd" value="07:00" style="flex:1" />
@@ -2932,6 +2953,7 @@ ${SITE_FOOTER_HTML}
     this.textContent = next === 'en' ? '中文' : 'EN';
     render();
     renderIntegrations();
+    renderQuietToggle();
     toast(next === 'en' ? 'Switched to English' : '已切换为中文');
   });
 
@@ -3194,14 +3216,48 @@ ${SITE_FOOTER_HTML}
     }).finally(function () { btn.disabled = false; });
   });
 
+  // 顶部静默时段快捷开关：与 state.settings.quietEnabled 同步，一键切换并即时保存
+  function renderQuietToggle() {
+    var on = Boolean(state.settings && state.settings.quietEnabled);
+    var btn = $('btnQuiet');
+    if (!btn) return;
+    btn.classList.toggle('on', on);
+    btn.setAttribute('aria-checked', on ? 'true' : 'false');
+    var label = $('quietState');
+    if (label) label.textContent = T(on ? 'quiet.on' : 'quiet.off');
+  }
+
+  $('btnQuiet').addEventListener('click', function () {
+    var mt = masterToken();
+    if (!mt) { toast('请先填入管理主密钥 SEND_TOKEN。'); return; }
+    var cur = state.settings || {};
+    var settings = {
+      quietEnabled: !cur.quietEnabled,
+      quietStart: ($('fQuietStart') && $('fQuietStart').value) || cur.quietStart || '23:00',
+      quietEnd: ($('fQuietEnd') && $('fQuietEnd').value) || cur.quietEnd || '07:00',
+      quietChannels: cur.quietChannels || ['wecom', 'dingtalk', 'feishu'],
+    };
+    var btn = this;
+    btn.disabled = true;
+    api('/api/settings', {
+      method: 'PUT', headers: { 'X-Token': mt }, body: JSON.stringify({ settings: settings }),
+    }).then(function () {
+      state.settings = settings;
+      renderQuietToggle();
+      toast(settings.quietEnabled ? '静默时段已启用' : '静默时段已关闭');
+    }).catch(function (err) {
+      toast('保存失败：' + err.message);
+    }).finally(function () { btn.disabled = false; });
+  });
+
   function loadRules() {
     return api('/api/settings').then(function (data) {
       state.settings = data.settings || null;
       if (state.settings) {
-        $('fQuietEnabled').checked = Boolean(state.settings.quietEnabled);
         $('fQuietStart').value = state.settings.quietStart || '23:00';
         $('fQuietEnd').value = state.settings.quietEnd || '07:00';
       }
+      renderQuietToggle();
       return api('/api/templates');
     }).then(function (data) {
       state.templates = data.templates || {};
@@ -3220,7 +3276,7 @@ ${SITE_FOOTER_HTML}
     var mt = masterToken();
     if (!mt) { setInline('ruleStatus', 'err', '请先填入管理主密钥 SEND_TOKEN。'); return; }
     var settings = {
-      quietEnabled: $('fQuietEnabled').checked,
+      quietEnabled: Boolean(state.settings && state.settings.quietEnabled),
       quietStart: $('fQuietStart').value,
       quietEnd: $('fQuietEnd').value,
       quietChannels: ['wecom', 'dingtalk', 'feishu'],
@@ -6629,7 +6685,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.1';
+const VERSION = '3.8.2';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
