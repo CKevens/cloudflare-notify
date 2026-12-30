@@ -857,10 +857,12 @@ const UI_CSS = `
     .login-scene { padding: 20px; align-items: flex-start; }
     .login-card { margin: auto 0; padding: 32px 24px 24px; border-radius: var(--radius-card); }
     .login-card .brand .logo { width: 40px; height: 40px; border-radius: 11px; }
-    .login-card .brand { gap: 9px; }
+    /* 窄屏：安全徽章独立成行、保留胶囊宽度，与 logo 左对齐，避免与标题挤压/重叠 */
+    .login-card .brand { gap: 9px; flex-wrap: wrap; margin-bottom: 24px; }
+    .login-card .brand .brand-text { flex: 1 1 calc(100% - 49px); }
     .login-card h1 { font-size: 17px; white-space: nowrap; }
     .login-card .sub { font-size: 12px; }
-    .login-badge { font-size: 11px; padding: 3px 8px; }
+    .login-badge { flex: 0 0 auto; margin: 3px 0 0; font-size: 11px; padding: 3px 8px; }
     .login-title { font-size: 28px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -6996,7 +6998,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.18';
+const VERSION = '3.8.19';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
