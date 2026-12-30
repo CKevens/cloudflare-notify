@@ -64,8 +64,8 @@ function ok(name, cond, extra = '') {
   else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); }
 }
 
-ok('模块徽标显示 9 种方式', $('#sec-integration .tool-badge')?.textContent === '9 种方式');
-ok('接入标签为 9 个', d.querySelectorAll('#intgTabs > *').length === 9, 'got ' + d.querySelectorAll('#intgTabs > *').length);
+ok('模块徽标显示 10 种方式', $('#sec-integration .tool-badge')?.textContent === '10 种方式');
+ok('接入标签为 10 个', d.querySelectorAll('#intgTabs > *').length === 10, 'got ' + d.querySelectorAll('#intgTabs > *').length);
 ok('标签使用对齐网格', $('#intgTabs')?.classList.contains('intg-tabs'));
 ok('标题不含重复序号', !/[①②③④⑤⑥⑦⑧⑨]/.test($('#intgName')?.textContent || ''));
 ok('方糖专用地址默认隐藏', $('#scQuick')?.style.display === 'none');

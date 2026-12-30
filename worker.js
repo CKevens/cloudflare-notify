@@ -1172,7 +1172,7 @@ const I18N_JS = `
       'status.connecting': '正在连接…', 'status.live': '已连接', 'status.error': '连接失败',
       'sec.integration': '推送接入', 'sec.channels': '通知渠道', 'sec.rules': '规则与模板',
       'sec.keys': '密钥与轮换', 'sec.send': '发送测试通知', 'sec.list': '最近通知', 'sec.stats': '统计看板',
-      'badge.ways': '9 种方式', 'badge.optional': '可选',
+      'badge.ways': '10 种方式', 'badge.optional': '可选',
       'note.integration': '点标签查看示例，复制后把示例里的密钥换成下方生成的轮换推送密钥即可。',
       'note.channels': '企微 / 钉钉 / 飞书可同时启用。Webhook 只保存在你自己的 KV，面板展示时自动脱敏。',
       'note.rules': '静默时段内的消息仍会存入通知中心，只是不推送到外部渠道。',
@@ -1235,7 +1235,7 @@ const I18N_JS = `
       'status.connecting': 'Connecting…', 'status.live': 'Connected', 'status.error': 'Connection failed',
       'sec.integration': 'Push integrations', 'sec.channels': 'Channels', 'sec.rules': 'Rules & templates',
       'sec.keys': 'Keys & rotation', 'sec.send': 'Send a test', 'sec.list': 'Recent messages', 'sec.stats': 'Statistics',
-      'badge.ways': '9 ways', 'badge.optional': 'Optional',
+      'badge.ways': '10 ways', 'badge.optional': 'Optional',
       'note.integration': 'Pick a tab, copy the sample, then replace the key with the rotating key generated below.',
       'note.channels': 'WeCom / DingTalk / Feishu can be enabled together. Webhooks stay in your own KV and are masked in the panel.',
       'note.rules': 'Messages during quiet hours are still stored, only outbound pushes are skipped.',
@@ -1443,7 +1443,7 @@ ${FAVICON_LINK}
         <section class="section" id="sec-integration">
           <div class="tool-head">
             <h2 data-i18n="sec.integration">推送接入</h2>
-            <span class="tool-badge" data-i18n="badge.ways">9 种方式</span>
+            <span class="tool-badge" data-i18n="badge.ways">10 种方式</span>
           </div>
           <p class="tool-note" data-i18n="note.integration">点标签查看示例，复制后把示例里的密钥换成下方生成的轮换推送密钥即可。</p>
           <div class="intg-tabs" id="intgTabs"></div>
@@ -1951,6 +1951,18 @@ ${SITE_FOOTER_HTML}
           '  -H "Content-Type: application/json" \\\n' +
           '  -H "X-Token: ' + k + '" \\\n' +
           '  -d \\'{"msgTYPE":"manuINFO","desc":"WAN 重拨完成"}\\'';
+      }
+    },
+    {
+      id: 'vohive2', label: 'VoHive2',
+      name: 'VoHive2 Webhook：固定报文自动映射（入站来源适配器）',
+      scene: '适用：VoHive2 等报文格式固定、发端无法修改字段的 Webhook；正文全在 text、没有 title，需配适配器拆分标题与正文，避免推送因标题长度被截断。',
+      note: '先在「规则与模板 → 入站来源适配器」保存下方 JSON 并保存；发端把 Webhook 地址填成下面第一行即可，无需改动发端格式。match.fields 按报文特征（event/text/meta、无 title）自动识别，也可用 ?adapter=vohive2 精确指定（优先级最高）。映射支持 {{字段路径}}（如 {{text}}、{{meta.device_label}}）与 {内置变量}。',
+      code: function (o, k) {
+        return '# 1) VoHive2 发端 Webhook 地址（填到 VoHive2 的通知设置）\\n' +
+          o + '/send?token=' + k + '&adapter=vohive2\\n\\n' +
+          '# 2) 面板「规则与模板 → 入站来源适配器」保存以下 JSON（发端无需改动）\\n' +
+          '{ "vohive2": { "name": "VoHive2", "match": { "fields": ["event", "text", "meta"], "hasNoTitle": true }, "map": { "title": "[{{meta.device_label}}] {{event}}", "content": "{{text}}", "type": "text", "source": "vohive2" } } }';
       }
     },
     {
@@ -6617,7 +6629,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.0';
+const VERSION = '3.8.1';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

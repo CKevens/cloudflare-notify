@@ -57,9 +57,10 @@ let pass = 0, fail = 0;
 function ok(name, cond) { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name); } }
 
 const tabs = d.querySelectorAll('#intgTabs > *');
-ok('接入标签已渲染 (9 个)', tabs.length === 9, 'got ' + tabs.length);
+ok('接入标签已渲染 (10 个)', tabs.length === 10, 'got ' + tabs.length);
 ok('标签文本含 URL 直发', d.querySelector('#intgTabs')?.textContent.includes('URL 直发'));
 ok('标签文本含 RouterHook', d.querySelector('#intgTabs')?.textContent.includes('RouterHook'));
+ok('标签文本含 VoHive2', d.querySelector('#intgTabs')?.textContent.includes('VoHive2'));
 ok('代码容器存在', !!d.querySelector('#intgCode'));
 ok('轮询/加载接口被调用', called.length > 0, 'calls=' + called.length);
 ok('无 JS 运行时错误', errors.length === 0, errors.join(' | '));

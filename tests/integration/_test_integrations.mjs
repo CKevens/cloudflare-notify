@@ -45,8 +45,8 @@ try { catalog = extractCatalog(src); ok('INTEGRATIONS 可解析', true); }
 catch (err) { ok('INTEGRATIONS 可解析', false, err.message); catalog = []; }
 
 section('2. 接入方式目录完整性');
-const expectedIds = ['urlget', 'json', 'form', 'serverchan', 'python', 'node', 'ci', 'routerhook', 'vars'];
-ok('共 9 种接入方式', catalog.length === 9, `实际 ${catalog.length}`);
+const expectedIds = ['urlget', 'json', 'form', 'serverchan', 'python', 'node', 'ci', 'routerhook', 'vohive2', 'vars'];
+ok('共 10 种接入方式', catalog.length === 10, `实际 ${catalog.length}`);
 for (const id of expectedIds) {
   ok(`包含 ${id}`, catalog.some(x => x.id === id));
 }
@@ -97,6 +97,13 @@ ok('RouterHook 示例使用 /api/routerhook/{event}?device=', (() => {
   const c = codeOf('routerhook');
   return c.includes(O + '/api/routerhook/manuINFO?device=MyRouter') &&
     c.includes('X-Token: ' + K) && c.includes('"msgTYPE"');
+})());
+ok('VoHive2 示例含 /send?token=&adapter=vohive2 与适配器 JSON', (() => {
+  const c = codeOf('vohive2');
+  return c.includes(O + '/send?token=' + K + '&adapter=vohive2') &&
+    c.includes('"vohive2"') && c.includes('"hasNoTitle": true') &&
+    c.includes('"title": "[{{meta.device_label}}] {{event}}"') &&
+    c.includes('"content": "{{text}}"');
 })());
 
 // 服务端确实存在这些路由
