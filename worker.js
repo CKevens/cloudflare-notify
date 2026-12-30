@@ -252,7 +252,8 @@ const UI_CSS = `
     --fs-body: 15px;
     --fs-aux: 13px;
     --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-                  "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+                  "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --font-mono: "SF Mono", SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas, monospace;
     --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
     --ease-press: cubic-bezier(0.25, 0.1, 0.25, 1);
     --dur-press: 200ms;
@@ -376,6 +377,14 @@ const UI_CSS = `
   #sec-send { --accent: #34C759; }
   #sec-tips { --accent: #8E8E93; }
   #sec-team { --accent: #5856D6; }
+  /* v3.8.16：团队成员版块字号整体收敛，与其他卡片更和谐 */
+  #sec-team .tool-head h2 { font-size: 16px; }
+  #sec-team .tool-badge { font-size: 10.5px; }
+  #sec-team .tool-note { font-size: 11px; margin: 6px 0 12px; }
+  #sec-team input { font-size: 12.5px; padding: 8px 11px; }
+  #sec-team button.primary { height: 36px; font-size: 12.5px; padding: 0 14px; }
+  #sec-team .hint, #sec-team .inline-status { font-size: 10.5px; }
+  #sec-team .member-row { font-size: 11.5px; }
   #sec-stats { --accent: #32ADE6; }
   #sec-list { --accent: #30B0C7; }
 
@@ -484,11 +493,11 @@ const UI_CSS = `
   }
   .hint.box.dashed { border-style: dashed; cursor: pointer; }
   .hint.box.dashed:hover { border-color: var(--primary); }
-  .hint.box.ok { border-color: var(--ok); color: var(--ok); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .hint.box.ok { border-color: var(--ok); color: var(--ok); font-family: var(--font-mono); }
   .key-box { cursor: pointer; }
   .key-box:hover { border-color: var(--primary); }
   .key-box::after {
-    content: ' · 点击复制'; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    content: ' · 点击复制'; font-family: var(--font-apple);
     font-size: 10px; opacity: .7;
   }
 
@@ -593,8 +602,11 @@ const UI_CSS = `
     padding-bottom: 12px; margin-bottom: 14px; border-bottom: var(--line);
   }
   .list-head h2 { margin: 0 0 0; }
-  .list-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .count { font-size: 12px; color: var(--muted); }
+  .list-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .list-actions button {
+    font-size: 11.5px; padding: 4px 9px; min-height: 28px; border-radius: 8px; line-height: 1.2;
+  }
+  .count { font-size: 11.5px; color: var(--muted); }
 
   .msg {
     border: var(--line); border-radius: 16px;
@@ -669,7 +681,7 @@ const UI_CSS = `
   }
   .msg .m-body.rich a:hover { border-bottom-style: solid; }
   .msg .m-body.rich code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-family: var(--font-mono);
     font-size: 12px; background: rgba(127,127,127,.14);
     padding: 1px 5px; border-radius: 4px;
   }
@@ -997,7 +1009,7 @@ const UI_CSS = `
     display:flex; align-items:center; justify-content:space-between; gap:8px;
     border:var(--line); border-radius:9px; padding:9px 11px; margin-bottom:7px; font-size:12px;
   }
-  .member-row .m-id { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:11px; color:var(--muted); }
+  .member-row .m-id { font-family:var(--font-mono); font-size:11px; color:var(--muted); }
   .member-row .m-quota { font-size:11px; color:var(--muted); }
   .member-form { border:var(--line); border-radius:10px; padding:12px; background:var(--bg); margin-bottom:10px; }
   .member-form .row { margin-top:10px; }
@@ -1069,6 +1081,7 @@ const UI_CSS = `
     .row { flex-direction:column; align-items:stretch; }
     .row button { width:100%; }
     input, textarea { font-size:16px; }
+    #sec-team input { font-size:16px; }
     .msg-head { padding:9px 10px; gap:7px; }
     .msg .m-title { font-size:13px; }
     .msg-detail { padding:0 10px 10px 10px; }
@@ -1107,7 +1120,7 @@ const UI_CSS = `
   /* v3.8.7：代码自动换行（pre-wrap 保留缩进、按词边界折行、超长 URL 才断行），去掉行号列避免折行错位 */
   .code-body { overflow:auto; max-height:230px;
     border-radius:8px; border:var(--line); background:rgba(127,127,127,.08);
-    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-family:var(--font-mono);
     font-size:11px; line-height:1.65; }
   .intg-code { margin:0; padding:10px 34px 10px 11px;
     white-space:pre-wrap; word-break:normal; overflow-wrap:anywhere; }
@@ -1122,8 +1135,8 @@ const UI_CSS = `
   .code-more { display:inline-block; margin-top:6px; font-size:11px; color:var(--primary); cursor:pointer; }
   .code-more:hover { text-decoration:underline; }
 
-  .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
-  .stat-card { background:var(--bg); border:var(--line); border-radius:10px; padding:13px 14px; }
+  .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:10px; }
+  .stat-card { background:var(--bg); border:var(--line); border-radius:10px; padding:11px 13px; }
   /* 首屏骨架占位：与统计卡片同形，避免裸「加载中…」文字 */
   .sk { position:relative; overflow:hidden; }
   .sk::after { content:""; position:absolute; inset:0; transform:translateX(-100%);
@@ -1132,29 +1145,17 @@ const UI_CSS = `
   .sk-line.wide { width:72%; }
   @keyframes sk-shimmer { 100% { transform:translateX(100%); } }
   @media (prefers-reduced-motion: reduce) { .sk::after { animation:none; } }
-  .stat-card .v { font-size:22px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; letter-spacing:-.3px; }
-  .stat-card .k { font-size:12px; color:var(--muted-strong); margin-top:5px; font-weight:500; }
-  /* v3.8.15：统计看板独占一行全宽，柱状图固定高度铺满整行，不再依赖与通知列等高拉伸 */
-  #sec-stats .stat-block.grow .stat-bars { height:84px; }
-  .stat-block { margin-top:16px; }
-  .stat-block h3 { font-size:12.5px; margin:0 0 9px; color:var(--muted-strong); font-weight:650; }
-  /* 近 14 天 / 24 小时柱状图：加基线/峰值高亮/日期轴，悬浮可读具体数值 */
-  .stat-bars { display:flex; align-items:flex-end; gap:3px; height:60px; border-bottom:1px solid var(--border); padding-bottom:0; }
-  .stat-bar { flex:1 1 0; min-width:2px; height:var(--bar-h, 6%); background:var(--primary); opacity:.55; border-radius:3px 3px 0 0; position:relative; transition:opacity .15s; }
-  .stat-bar.peak { opacity:1; }
-  .stat-bar:hover { opacity:1; }
-  .stat-bar:hover::after {
-    content:attr(data-tip); position:absolute; left:50%; bottom:calc(100% + 5px); transform:translateX(-50%);
-    background:var(--text); color:var(--card); font-size:10.5px; line-height:1.4; white-space:nowrap;
-    padding:3px 7px; border-radius:5px; z-index:2; pointer-events:none;
-  }
-  .stat-axis { display:flex; justify-content:space-between; margin-top:5px; font-size:10.5px; color:var(--muted-strong); }
-  .stat-row { display:flex; align-items:center; gap:9px; font-size:12px; margin:7px 0; }
+  .stat-card .v { font-size:20px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; letter-spacing:-.3px; }
+  .stat-card .k { font-size:11.5px; color:var(--muted-strong); margin-top:4px; font-weight:500; }
+  /* v3.8.16：去掉两个柱状图后压缩统计看板占用，保留来源分布/渠道投递与采样脚注 */
+  .stat-block { margin-top:10px; }
+  .stat-block h3 { font-size:12px; margin:0 0 6px; color:var(--muted-strong); font-weight:650; }
+  .stat-row { display:flex; align-items:center; gap:9px; font-size:12px; margin:5px 0; }
   .stat-row .n { flex:0 1 auto; min-width:0; max-width:60%; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
   .stat-row .track { flex:1 1 auto; min-width:40px; height:8px; background:var(--bg); border-radius:4px; overflow:hidden; }
   .stat-row .fill { height:100%; background:var(--primary); border-radius:4px; }
   .stat-row .c { flex:0 0 46px; text-align:right; color:var(--muted-strong); font-variant-numeric:tabular-nums; font-weight:600; }
-  .stat-foot { font-size:11.5px; color:var(--muted-strong); margin-top:10px; line-height:1.6; }
+  .stat-foot { font-size:11px; color:var(--muted-strong); margin-top:8px; line-height:1.5; }
 
   .doc-table { overflow-x:auto; }
   .doc-table table { width:100%; border-collapse:collapse; font-size:12px; }
@@ -1945,8 +1946,7 @@ ${FAVICON_LINK}
           <div class="stats-grid" id="statsCards"><div class="stat-card sk" aria-busy="true" aria-label="统计加载中"><div class="sk-line wide"></div><div class="sk-line" style="margin-top:9px;width:52%"></div></div></div>
           <div class="stat-block"><h3 data-i18n="stats.sources">来源分布</h3><div id="statsSources"></div></div>
           <div class="stat-block"><h3 data-i18n="stats.channels">渠道投递</h3><div id="statsChannels"></div></div>
-          <div class="stat-block grow"><h3 data-i18n="stats.hourly">24 小时活跃 / UTC+8</h3><div class="stat-bars" id="statsHourly"></div><div class="stat-axis" id="statsHourlyAxis"></div></div>
-          <div class="stat-block grow"><h3>近 14 天 / UTC+8</h3><div class="stat-bars" id="statsDaily"></div><div class="stat-axis" id="statsAxis"></div><div class="stat-foot" id="statsNote"></div></div>
+          <div class="stat-foot" id="statsNote"></div>
         </section>
 
         <section class="section" id="sec-list">
@@ -1970,8 +1970,8 @@ ${FAVICON_LINK}
           <div class="pager" id="pager">
             <label class="pager-size">每页
               <select id="pageSize" aria-label="每页显示条数">
-                <option value="8" selected>8 条</option>
-                <option value="10">10 条</option>
+                <option value="10" selected>10 条</option>
+                <option value="8">8 条</option>
                 <option value="20">20 条</option>
                 <option value="50">50 条</option>
                 <option value="0">全部</option>
@@ -2054,7 +2054,7 @@ ${SITE_FOOTER_HTML}
     expanded: {},
     allExpanded: false,
     // v3.8.11 通知分页：默认每页 8 条（与统计看板等高对齐），0 表示显示全部；total 为服务端总数
-    pageSize: 8,
+    pageSize: 10,
     page: 1,
     total: 0,
     version: '',
@@ -2732,8 +2732,6 @@ ${SITE_FOOTER_HTML}
       badge.textContent = s.total + ' 条';
       badge.className = 'tool-badge' + (s.total ? ' on' : '');
       var NL = String.fromCharCode(10);
-      var maxDay = 1;
-      for (var i = 0; i < s.daily.length; i++) maxDay = Math.max(maxDay, s.daily[i].count);
       $('statsCards').innerHTML =
         '<div class="stat-card"><div class="v">' + s.total + '</div><div class="k">' + esc(T('stats.total')) + '</div></div>' +
         '<div class="stat-card"><div class="v">' + (s.daily.length ? s.daily[s.daily.length - 1].count : 0) + '</div><div class="k">' + esc(T('stats.today')) + '</div></div>' +
@@ -2753,32 +2751,6 @@ ${SITE_FOOTER_HTML}
           '<span class="track"><span class="fill" style="width:' + (c.rate == null ? 0 : c.rate) + '%"></span></span>' +
           '<span class="c">' + (c.rate == null ? '—' : c.rate + '%') + '</span></div>';
       }).join('');
-      $('statsDaily').innerHTML = s.daily.map(function (d) {
-        var h = Math.max(3, Math.round(d.count * 100 / maxDay));
-        var isPeak = d.count === maxDay && d.count > 0;
-        var tip = d.date + ' · ' + d.count + ' 条';
-        return '<span class="stat-bar' + (isPeak ? ' peak' : '') + '" style="--bar-h:' + h + '%" data-tip="' + esc(tip) + '" title="' + esc(tip) + '"></span>';
-      }).join('');
-      // v3.8.12：24 小时活跃分布（填充统计看板，利用 /api/stats 已返回的 hourly）
-      var hourly = s.hourly || [];
-      var maxHour = 1;
-      for (var k = 0; k < hourly.length; k++) maxHour = Math.max(maxHour, hourly[k]);
-      var hourBox = $('statsHourly');
-      if (hourBox) {
-        hourBox.innerHTML = hourly.map(function (c, h) {
-          var hp = Math.max(3, Math.round(c * 100 / maxHour));
-          var tip = (h < 10 ? '0' + h : h) + ':00 · ' + c + ' 条';
-          return '<span class="stat-bar' + (c === maxHour && c > 0 ? ' peak' : '') + '" style="--bar-h:' + hp + '%" data-tip="' + esc(tip) + '" title="' + esc(tip) + '"></span>';
-        }).join('');
-        var hAxis = $('statsHourlyAxis');
-        if (hAxis) hAxis.innerHTML = '<span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:00</span>';
-      }
-      var axis = $('statsAxis');
-      if (axis && s.daily.length) {
-        var first = s.daily[0].date, last = s.daily[s.daily.length - 1].date;
-        var short = function (x) { return x.length >= 10 ? x.slice(5).replace('-', '/') : x; };
-        axis.textContent = short(first) + ' — ' + short(last);
-      }
       $('statsNote').textContent = T('stats.sample', { n: s.sampled });
     }).catch(function () {
       $('statsBadge').textContent = '—';
@@ -7017,7 +6989,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.15';
+const VERSION = '3.8.16';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

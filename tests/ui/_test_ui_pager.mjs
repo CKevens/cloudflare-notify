@@ -99,8 +99,8 @@ const src = fs.readFileSync(new URL('../../worker.js', import.meta.url), 'utf8')
 ok('分页控件 DOM 存在', html.includes('id="pager"') && html.includes('id="pageSize"') &&
   html.includes('id="pagePrev"') && html.includes('id="pageNext"') && html.includes('id="pageNow"'));
 ok('每页条数选项齐全', ['value="8"', 'value="10"', 'value="20"', 'value="50"', 'value="0"'].every(v => html.includes(v)));
-ok('默认每页 8 条（与统计看板等高对齐）', src.includes('pageSize: 8') && src.includes('page: 1'));
-ok('下拉默认选中 8 条', html.includes('<option value="8" selected>8 条</option>'));
+ok('v3.8.16 默认每页 10 条', src.includes('pageSize: 10') && src.includes('page: 1'));
+ok('下拉默认选中 10 条', html.includes('<option value="10" selected>10 条</option>'));
 ok('render 不重复本地切片', src.includes('var list = filtered;') && !src.includes('filtered.slice((state.page - 1) * state.pageSize'));
 ok('总页数用服务端 total 计算', src.includes('var pageCount = filtering ? filtered.length : (state.total || filtered.length);') &&
   src.includes('Math.ceil(pageCount / state.pageSize)'));

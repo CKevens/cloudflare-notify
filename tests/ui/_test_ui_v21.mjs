@@ -124,9 +124,7 @@ ok('JSON 导出可解析', (() => { try { return JSON.parse(jsonText).count === 
 // ---------- L4 ----------
 ok('统计卡片渲染 4 项', d.querySelectorAll('#statsCards .stat-card').length === 4);
 ok('统计总量正确', d.querySelector('#statsCards .stat-card .v').textContent === '12');
-ok('14 天柱状图渲染', d.querySelectorAll('#statsDaily .stat-bar').length === 14);
-ok('24 小时活跃柱状图渲染 24 根柱子', d.querySelectorAll('#statsHourly .stat-bar').length === 24);
-ok('24 小时轴标签均匀分布 5 个 span', d.querySelectorAll('#statsHourlyAxis span').length === 5);
+ok('v3.8.16 已移除两个竖状图', !d.getElementById('statsDaily') && !d.getElementById('statsHourly') && !d.getElementById('statsHourlyAxis') && !d.getElementById('statsAxis'));
 ok('来源分布渲染', d.querySelectorAll('#statsSources .stat-row').length === 2);
 ok('渠道成功率渲染', d.querySelectorAll('#statsChannels .stat-row').length === 2);
 ok('渠道成功率含 83%', d.getElementById('statsChannels').textContent.includes('83%'));
