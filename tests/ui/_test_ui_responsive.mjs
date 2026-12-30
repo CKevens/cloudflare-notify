@@ -58,7 +58,7 @@ ok('微屏收紧间距', css.includes('.section { padding:18px 16px; }'));
 // 6. 版本与兼容
 const VERSION = (fs.readFileSync(new URL('../../worker.js', import.meta.url), 'utf8').match(/const VERSION\s*=\s*'([^']+)'/) || [])[1] || '';
 ok('版本号与源码一致', !!VERSION && html.includes(VERSION), VERSION);
-ok('全宽平铺骨架（菜单横排 + 统计/通知并排）', /\.panel-cols\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: 16px/.test(css) && /\.panel-main\s*\{[^}]*display: grid;[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*gap: 16px/.test(css));
+ok('全宽平铺骨架（菜单/统计/通知各独占一行）', /\.panel-cols\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: 16px/.test(css) && /\.panel-main\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: 16px/.test(css));
 ok('保留方片卡片阴影（Apple 20px 圆角）', css.includes('border-radius: var(--radius-card); box-shadow: var(--card-shadow)') && css.includes('--radius-card: 20px'));
 
 console.log('result: pass=' + pass + ' fail=' + fail);

@@ -319,8 +319,8 @@ const UI_CSS = `
 
   /* ---------- v3.4 方片卡片：每个模块独立成卡，带柔和阴影 ---------- */
   .panel { background: transparent; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
-  /* v3.8.10：全宽横向平铺。功能菜单横铺一整行，统计看板与最近通知左右并排铺开，
-     页面自然滚动、无内部滚动条，窄屏自动回退单列。 */
+  /* v3.8.15：功能菜单、统计看板、最近通知均独占一行全宽铺开，
+     页面自然滚动、无内部滚动条，视觉统一、易读易用。 */
   .panel-cols {
     display: grid; grid-template-columns: minmax(0, 1fr);
     gap: 16px; align-items: start;
@@ -330,8 +330,8 @@ const UI_CSS = `
     min-width: 0;
   }
   .panel-main {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px; align-items: stretch;
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    gap: 16px; align-items: start;
     min-width: 0;
   }
   .panel-main > #sec-team { grid-column: 1 / -1; }
@@ -1134,10 +1134,8 @@ const UI_CSS = `
   @media (prefers-reduced-motion: reduce) { .sk::after { animation:none; } }
   .stat-card .v { font-size:22px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; letter-spacing:-.3px; }
   .stat-card .k { font-size:12px; color:var(--muted-strong); margin-top:5px; font-weight:500; }
-  /* v3.8.12：统计看板纵向 flex，柱状图区块弹性撑满右侧通知等高，消除下方大片空白 */
-  #sec-stats { display:flex; flex-direction:column; }
-  #sec-stats .stat-block.grow { flex:1 1 0; display:flex; flex-direction:column; min-height:0; }
-  #sec-stats .stat-block.grow .stat-bars { flex:1 1 auto; min-height:64px; height:auto; }
+  /* v3.8.15：统计看板独占一行全宽，柱状图固定高度铺满整行，不再依赖与通知列等高拉伸 */
+  #sec-stats .stat-block.grow .stat-bars { height:84px; }
   .stat-block { margin-top:16px; }
   .stat-block h3 { font-size:12.5px; margin:0 0 9px; color:var(--muted-strong); font-weight:650; }
   /* 近 14 天 / 24 小时柱状图：加基线/峰值高亮/日期轴，悬浮可读具体数值 */
@@ -7019,7 +7017,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.14';
+const VERSION = '3.8.15';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

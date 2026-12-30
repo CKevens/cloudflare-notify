@@ -87,7 +87,7 @@ async function login(env) {
 }
 
 section('0. 静态约束');
-ok('版本为 3.8.14', src.includes("const VERSION = '3.8.14';"));
+ok('版本为 3.8.15', src.includes("const VERSION = '3.8.15';"));
 ok('消息 key 含全局序号', src.includes("String(order).padStart(12, '0')"));
 ok('计数缓存改为失效标记', src.includes("dirty: true") && !src.includes('await writeCountCache(env, cached + delta)'));
 ok('DO 提供 sequence/claim/settle/release/delivery',

@@ -118,9 +118,8 @@ ok('服务端短路不依赖 limit', src.includes('offset === 0 && clientVersion
   && !src.includes('offset === 0 && limit === 50'));
 ok('切换每页条数清 version', src.includes("state.version = '';") && src.includes('render();'));
 // v3.6.3 回归：页面自然滚动、两列等高、无内部滚动条、末卡填充、消息均匀铺开
-ok('两列 grid 等高', src.includes('align-items: stretch') && !src.includes('height: calc(100vh - 240px)'));
-ok('去除两列内部滚动条', !/\.panel-side, \.panel-main \{[\s\S]{0,160}overflow-y: auto/.test(src));
-ok('主区两卡 stretch 等高齐平', src.includes('.panel-main {\n    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 16px; align-items: stretch;'));
+ok('单列 grid 无内部滚动条', !src.includes('height: calc(100vh - 240px)') && !/\.panel-side, \.panel-main \{[\s\S]{0,160}overflow-y: auto/.test(src));
+ok('主区统计与通知各独占一行全宽', src.includes('.panel-main {\n    display: grid; grid-template-columns: minmax(0, 1fr);\n    gap: 16px; align-items: start;'));
 ok('消息从卡片顶部开始排列', src.includes('#list { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; }'));
 // v3.7.0：左列顺序改为 接入/密钥/渠道/发送测试/直达/规则/贴士，发送测试仍在左列（panel-main 之前）
 ok('发送测试与使用贴士在左列', /id="sec-send"[\s\S]{0,9000}class="panel-main"/.test(html)
