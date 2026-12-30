@@ -23,8 +23,8 @@ ok('无悬停适配', css.includes('@media (hover: none)'));
 ok('减少动效适配', css.includes('@media (prefers-reduced-motion: reduce)'));
 
 // 2. 弹性布局与限宽
-ok('超宽屏解除限宽', css.includes('.wrap { width:100%; max-width: min(1440px, 100%); }'));
-ok('超宽屏 1440 上限', css.includes('.wrap { max-width:1440px; }'));
+ok('页面内容限宽 var(--max-w) = 960px', css.includes('.wrap { width:100%; max-width: var(--max-w); }') && css.includes('--max-w: 960px'));
+ok('超宽屏保持 960px 居中限宽', /@media \(min-width: 1600px\)\s*\{[^}]*\.wrap \{ max-width: var\(--max-w\); \}/.test(css));
 ok('笔记本统计卡片收窄为两列', css.includes('.stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }'));
 ok('平板单列', css.includes('.panel-cols { grid-template-columns:1fr; }'));
 ok('统计卡片自适应', css.includes('grid-template-columns:repeat(auto-fit,minmax(150px,1fr))'));
@@ -53,13 +53,13 @@ ok('底部安全区', css.includes('env(safe-area-inset-bottom)'));
 ok('左右安全区', css.includes('env(safe-area-inset-left)') && css.includes('env(safe-area-inset-right)'));
 ok('登录页 flex 贴底首屏可见', css.includes('body.login-body { display: flex; flex-direction: column; min-height: 100vh; }'));
 ok('横屏压缩纵向间距', css.includes('.section { padding:14px 16px; }'));
-ok('微屏收紧间距', css.includes('.section { padding:16px 12px; }'));
+ok('微屏收紧间距', css.includes('.section { padding:18px 16px; }'));
 
 // 6. 版本与兼容
 const VERSION = (fs.readFileSync(new URL('../../worker.js', import.meta.url), 'utf8').match(/const VERSION\s*=\s*'([^']+)'/) || [])[1] || '';
 ok('版本号与源码一致', !!VERSION && html.includes(VERSION), VERSION);
-ok('全宽平铺骨架（菜单横排 + 统计/通知并排）', /\.panel-cols\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: 18px/.test(css) && /\.panel-main\s*\{[^}]*display: grid;[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*gap: 18px/.test(css));
-ok('保留方片卡片阴影（Apple 22px 圆角）', css.includes('border-radius: 22px; box-shadow: var(--card-shadow)'));
+ok('全宽平铺骨架（菜单横排 + 统计/通知并排）', /\.panel-cols\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: 16px/.test(css) && /\.panel-main\s*\{[^}]*display: grid;[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*gap: 16px/.test(css));
+ok('保留方片卡片阴影（Apple 20px 圆角）', css.includes('border-radius: var(--radius-card); box-shadow: var(--card-shadow)') && css.includes('--radius-card: 20px'));
 
 console.log('result: pass=' + pass + ' fail=' + fail);
 if (fail) process.exit(1);

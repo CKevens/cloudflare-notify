@@ -36,14 +36,27 @@ let pass = 0, fail = 0;
 function ok(name, cond, extra) { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } }
 
 console.log('\n=== 1. Apple 设计令牌 ===');
-ok('主色 Apple 系统蓝 #007AFF', css.includes('--primary: #007AFF'));
-ok('浅色背景 #F5F5F7', css.includes('--bg: #F5F5F7'));
-ok('辅助色系统红/绿/橙', css.includes('--danger: #FF3B30') && css.includes('--ok: #34C759') && css.includes('--orange: #FF9500'));
-ok('字体优先 SF Pro Display / -apple-system / Inter',
-  css.includes('"SF Pro Display"') && css.includes('-apple-system') && css.includes('"Inter"'));
-ok('标题字重 700 / 正文 400-500', css.includes('font-weight: 700') && css.includes('font-weight: 400') && css.includes('font-weight: 500'));
-ok('卡片圆角 22px（20-28px 区间）', css.includes('--radius-card: 22px') && css.includes('border-radius: 22px; box-shadow: var(--card-shadow)'));
-ok('低透明度边框与柔和扩散阴影', css.includes('--border: rgba(0,0,0,.09)') && css.includes('0 18px 48px rgba(0,0,0,.055)'));
+ok('主色 Apple 系统蓝 #007AFF / 成功 #34C759 / 警告 #FF9500 / 危险 #FF3B30',
+  css.includes('--primary: #007AFF') && css.includes('--ok: #34C759') && css.includes('--orange: #FF9500') && css.includes('--danger: #FF3B30'));
+ok('浅色背景 #F5F5F7 与输入框浅灰 #F2F2F7', css.includes('--bg: #F5F5F7') && css.includes('--fill: #F2F2F7'));
+ok('字体栈严格遵循 Apple 规范',
+  css.includes('-apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text"') &&
+  css.includes('"Helvetica Neue"') && css.includes('"PingFang SC"') && css.includes('"Microsoft YaHei"'));
+ok('文字层级令牌 32/18/15/13px 与字重 700/500/400',
+  css.includes('--fs-title: 32px') && css.includes('--fs-sub: 18px') && css.includes('--fs-body: 15px') && css.includes('--fs-aux: 13px') &&
+  css.includes('font-weight: 700') && css.includes('font-weight: 500') && css.includes('font-weight: 400'));
+ok('圆角统一：卡片 20px / 按钮 12px / 输入框 10px / 弹窗 24px',
+  css.includes('--radius-card: 20px') && css.includes('--radius-ctrl: 12px') &&
+  css.includes('--radius-input: 10px') && css.includes('--radius-modal: 24px') &&
+  css.includes('border-radius: var(--radius-card); box-shadow: var(--card-shadow)'));
+ok('最大内容宽度 960px + 手机端内边距 20px', css.includes('--max-w: 960px') && css.includes('--page-pad: 20px'));
+ok('柔和阴影 0 8px 30px rgba(0,0,0,.08) 与低透明度边框',
+  css.includes('--card-shadow: 0 8px 30px rgba(0,0,0,.08)') && css.includes('--border: rgba(0,0,0,.09)'));
+ok('克制无花哨渐变：body 纯色背景、logo/登录按钮无渐变、弹窗圆角 24px',
+  !/body \{[\s\S]{0,260}background-image:/.test(css) &&
+  !/\.brand \.logo \{[\s\S]{0,200}linear-gradient/.test(css) &&
+  /\.login-submit \{[\s\S]{0,260}background: var\(--primary\);/.test(css) &&
+  css.includes('border-radius: var(--radius-modal);'));
 
 console.log('\n=== 2. 毛玻璃与弹簧动画 ===');
 ok('毛玻璃 backdrop-filter 与 blur', css.includes('backdrop-filter: var(--blur-glass)') && css.includes('saturate(180%) blur(20px)'));
@@ -60,8 +73,13 @@ ok('卡片入场仅用 transform/opacity/filter（避免重排）', (() => {
 })());
 
 console.log('\n=== 3. 按压反馈与交互状态 ===');
-ok('按钮按下 scale(.96) + opacity 降低', css.includes('button:active:not(:disabled) { transform: scale(.96); opacity: .72; }'));
-ok('按钮过渡 180ms ease-out', css.includes('--dur-press: 180ms') && css.includes('transform var(--dur-press) ease-out'));
+ok('按钮按下 scale(.98) + opacity 降低', css.includes('button:active:not(:disabled) { transform: scale(.98); opacity: .8; }'));
+ok('按钮过渡 200ms cubic-bezier(0.25, 0.1, 0.25, 1)',
+  css.includes('--dur-press: 200ms') && css.includes('--ease-press: cubic-bezier(0.25, 0.1, 0.25, 1)') &&
+  css.includes('transform var(--dur-press) var(--ease-press)'));
+ok('主按钮蓝色填充/白字/12px/44px，输入框浅灰无边框聚焦蓝色外发光',
+  css.includes('button.primary { height: 44px; background: var(--primary); border-color: transparent; color: #fff; font-weight: 600; }') &&
+  css.includes('input:focus, textarea:focus {\n    border-color: transparent;\n    box-shadow: 0 0 0 3px rgba(0,122,255,.28);\n  }'));
 ok('禁用态 disabled 有专门样式', css.includes('button:disabled { opacity: .45; cursor: not-allowed;'));
 ok('hover 态覆盖按钮/标签/菜单项', css.includes('button:hover') && css.includes('.intg-tab:hover') && css.includes('.more-menu .more-item:hover'));
 ok('无障碍键盘焦点环 :focus-visible', css.includes('a:focus-visible, button:focus-visible, [role="switch"]:focus-visible'));
@@ -81,7 +99,10 @@ ok('静默开关仍在 nav-status 之前',
      (d.getElementById('btnQuiet').compareDocumentPosition(d.querySelector('#quickNav .nav-status')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING)));
 
 console.log('\n=== 5. 深色模式与组件化 ===');
-ok('深色系统背景 #000000 / 卡片 #2C2C2E', css.includes('--bg: #000000') && css.includes('--card-solid: #2C2C2E') && css.includes('background: #2C2C2E'));
+ok('深色系统背景 #000000 / 次级 #1C1C1E / 卡片 #2C2C2E / 文字 #F5F5F7',
+  css.includes('--bg: #000000') && css.includes('--fill: #1C1C1E') &&
+  css.includes('--card-solid: #2C2C2E') && css.includes('--text: #F5F5F7') && css.includes('background: #2C2C2E'));
+ok('顶部 Toast 与接口超时保护', css.includes('.toast {\n    position: fixed; left: 50%; top: 20px;') && css.includes('ctrl.abort(); }, 15000'));
 ok('手动主题覆盖同步 Apple 令牌', css.includes(':root[data-theme="light"]') && css.includes(':root[data-theme="dark"]') && css.includes('--primary:#007AFF'));
 ok('减少动效适配', css.includes('@media (prefers-reduced-motion: reduce)') && css.includes('animation: none !important'));
 ok('组件化分层注释齐全',

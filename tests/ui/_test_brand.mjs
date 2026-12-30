@@ -32,7 +32,7 @@ ok('介绍整句正确', main.includes('Cloudflare Notify 消息推送中心 · 
 ok('中文 i18n app.name', /'app\.name': 'Cloudflare Notify'/.test(src));
 ok('中文 i18n app.sub', /'app\.sub': 'Cloudflare Notify 消息推送中心 · 开源 · 免费 · 免服务器的消息通知服务'/.test(src));
 ok('英文 i18n app.name', /'app\.name': 'Cloudflare Notify'/.test(src));
-ok('紫色渐变 logo', /\.brand \.logo \{[\s\S]{0,200}linear-gradient\(135deg, #8b6cf6, #5b3fd6\)/.test(src));
+ok('Apple 蓝纯色 logo（无花哨渐变）', /\.brand \.logo \{[\s\S]{0,200}background: var\(--primary\);/.test(src));
 ok('四角星 SVG path', src.includes('M12 1.5c.7 5.1 4.4 8.8 9.5 9.5-5.1.7-8.8 4.4-9.5 9.5-.7-5.1-4.4-8.8-9.5-9.5C7.6 10.3 11.3 6.6 12 1.5z'));
 ok('主界面 logo 用 SVG', /class="logo" aria-hidden="true"><svg/.test(main));
 ok('登录页 logo 用 SVG', /class="logo" aria-hidden="true"><svg/.test(login));

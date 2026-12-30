@@ -1,4 +1,4 @@
-// v3.8.12 分页交互端到端测试：用 jsdom 跑真实前端脚本，验证默认 8 条与上一页/下一页。
+// v3.8.13 分页交互端到端测试：用 jsdom 跑真实前端脚本，验证默认 8 条与上一页/下一页。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
 const require = createRequire('file:///C:/Users/Administrator/.workbuddy/binaries/node/workspace/');

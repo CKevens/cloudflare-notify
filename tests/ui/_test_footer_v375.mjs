@@ -27,7 +27,7 @@ ok('项目仓库链接存在', footer.includes('href="https://github.com/CKevens
 ok('项目说明文案存在', footer.includes('<span class="foot-based">本项目基于</span>')
   && footer.includes('<span class="foot-based">搭建</span>'));
 ok('项目说明包裹项目链接', /foot-project-wrap[\s\S]*?foot-project[\s\S]*?foot-based">搭建/.test(footer));
-ok('版本为 3.8.12', src.includes("const VERSION = '3.8.12';"));
+ok('版本为 3.8.13', src.includes("const VERSION = '3.8.13';"));
 ok('两个 GitHub 图标', (footer.match(/class="foot-gh"/g) || []).length === 2);
 ok('项目链接使用 foot-project 类', footer.includes('class="foot-brand foot-project"'));
 ok('授权入口文案保留', footer.includes('商用授权') && footer.includes('个人搭建'));

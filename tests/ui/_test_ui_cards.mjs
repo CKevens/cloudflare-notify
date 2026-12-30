@@ -58,7 +58,7 @@ ok('恢复 v2.7 双列面板', !!d.querySelector('.panel-cols .panel-side') && !
 ok('保留顶部快捷导航', !!d.querySelector('#quickNav .nav-status'));
 ok('快捷工具栏 3 个全局按钮（无重复分区锚点）', d.querySelectorAll('#quickNav a[data-nav]').length === 0 && d.querySelectorAll('#quickNav .quick-action').length === 3);
 ok('面板外层不再是整体大卡片', css.includes('.panel { background: transparent; border: 0; box-shadow: none'));
-ok('全宽单列平铺 + 主区统计与通知左右并排', /\.panel-cols\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: 18px/.test(css) && /\.panel-main\s*\{[^}]*display: grid;[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*gap: 18px/.test(css));
+ok('全宽单列平铺 + 主区统计与通知左右并排', /\.panel-cols\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: 16px/.test(css) && /\.panel-main\s*\{[^}]*display: grid;[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*gap: 16px/.test(css));
 
 // 2. 全部模块仍是独立卡片
 const sections = Array.from(d.querySelectorAll('.section'));
@@ -66,7 +66,7 @@ ok('10 个功能区块齐全', ALL_IDS.every(id => !!d.getElementById(id)), ALL_
 ok('每个区块都带 section 类', ALL_IDS.every(id => d.getElementById(id).classList.contains('section')));
 ok('所有区块位于面板两列内', sections.every(s => !!s.closest('.panel-side, .panel-main')));
 ok('区块不再用 border-top 相连', !css.includes('.section + .section { border-top'));
-ok('区块使用圆角 22px（Apple 卡片）', css.includes('border-radius: 22px; box-shadow: var(--card-shadow)'));
+ok('区块使用圆角 20px（Apple 卡片）', css.includes('border-radius: var(--radius-card); box-shadow: var(--card-shadow)') && css.includes('--radius-card: 20px'));
 ok('区块定义独立阴影变量', (css.match(/--card-shadow:/g) || []).length >= 2);
 ok('区块悬停加深阴影', css.includes('.section:hover { box-shadow: var(--card-shadow-hover); }'));
 ok('卡片顶部有强调色条', css.includes('.section::before'));
