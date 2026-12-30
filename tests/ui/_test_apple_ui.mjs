@@ -55,7 +55,7 @@ ok('柔和阴影 0 8px 30px rgba(0,0,0,.08) 与低透明度边框',
 ok('克制无花哨渐变：body 纯色背景、logo/登录按钮无渐变、弹窗圆角 24px',
   !/body \{[\s\S]{0,260}background-image:/.test(css) &&
   !/\.brand \.logo \{[\s\S]{0,200}linear-gradient/.test(css) &&
-  /\.login-submit \{[\s\S]{0,260}background: var\(--primary\);/.test(css) &&
+  /\.login-submit \{[\s\S]{0,260}background: var\(--lg-blue\);/.test(css) &&
   css.includes('border-radius: var(--radius-modal);'));
 
 console.log('\n=== 2. 毛玻璃与弹簧动画 ===');

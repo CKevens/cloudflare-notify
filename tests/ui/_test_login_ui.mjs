@@ -66,13 +66,13 @@ section('1. 登录页结构');
   ok('输入框保留可访问名称', page.includes('aria-label="查看密钥"'));
   ok('说明句 1 单行展示', page.includes('该通知服务已开启查看验证。请输入查看密钥（READ_TOKEN）以查看通知与接入地址。'));
   ok('说明句 2 单行展示', page.includes('验证通过后签发 HttpOnly 会话 Cookie，密钥不会保存在浏览器本地，请放心使用。'));
-  ok('登录页遵循 Apple 规范：卡片 20px 圆角、标题 32px、纯色主按钮 44px',
-    /\.login-card \{[\s\S]{0,260}border-radius: var\(--radius-card\);/.test(src) &&
-    src.includes('.login-title { font-size: var(--fs-title); font-weight: 700;') &&
-    /\.login-submit \{[\s\S]{0,260}height: 44px;[\s\S]{0,160}background: var\(--primary\);/.test(src));
-  ok('登录说明句自然换行（正文字号 15px / 辅助 13px，不强制 nowrap）',
-    /\.login-lead\s*\{[\s\S]{0,160}font-size:\s*var\(--fs-body\)/.test(src) &&
-    /\.login-trust\s*\{[\s\S]{0,160}font-size:\s*var\(--fs-aux\)/.test(src) &&
+  ok('登录页遵循 Apple/macOS 规范：卡片 24px 圆角、标题 34px、纯色主按钮 50px',
+    /\.login-card \{[\s\S]{0,260}border-radius: var\(--lg-radius-card\);/.test(src) &&
+    /\.login-title \{[\s\S]{0,120}font-size: 34px; font-weight: 700;/.test(src) &&
+    /\.login-submit \{[\s\S]{0,320}height: 50px;[\s\S]{0,260}background: var\(--lg-blue\);/.test(src));
+  ok('登录说明句自然换行（正文 15px / 辅助 13px，不强制 nowrap）',
+    /\.login-lead\s*\{[\s\S]{0,160}font-size:\s*15px/.test(src) &&
+    /\.login-trust\s*\{[\s\S]{0,160}font-size:\s*13px/.test(src) &&
     !/\.login-lead\s*\{[\s\S]{0,240}white-space:\s*nowrap/.test(src));
   ok('CSS 移除 login-foot 样式', !/\.login-foot\s*\{/.test(src));
   ok('登录成功后从 /docs 返回原页', src.includes("location.replace(location.pathname === '/docs' ? '/docs' : '/')"));

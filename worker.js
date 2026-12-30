@@ -757,44 +757,116 @@ const UI_CSS = `
   }
   .auth-err.show { display: block; }
 
-  /* ---------- 独立登录页：商业级视觉（仅作用于 .login-*，不影响主界面） ---------- */
-  /* v3.7.1：body 纵向 flex，登录场景吃掉剩余高度，页脚自然贴底、首屏可见，不再多一行需下拉 */
-  body.login-body { display: flex; flex-direction: column; min-height: 100vh; }
+  /* ---------- 独立登录页：Apple / macOS 风格（作用域限定 body.login-body / .login-*，不影响主界面） ---------- */
+  /* v3.8.20：整体重构访问验证页；颜色/圆角/间距/阴影集中到 --lg-* 变量，4px 栅格，深色自动适配 */
+  body.login-body { display: flex; flex-direction: column; min-height: 100vh;
+    --lg-bg: #F5F5F7;
+    --lg-bg-2: #EFEFF2;
+    --lg-card: rgba(255,255,255,.72);
+    --lg-card-border: rgba(0,0,0,.06);
+    --lg-shadow: 0 12px 40px rgba(0,0,0,.08), 0 2px 8px rgba(0,0,0,.04);
+    --lg-text: #1D1D1F;
+    --lg-muted: #6E6E73;
+    --lg-subtle: #86868B;
+    --lg-placeholder: #AEAEB2;
+    --lg-fill: #F5F5F7;
+    --lg-fill-hover: #ECECF0;
+    --lg-blue: #007AFF;
+    --lg-blue-hover: #0077ED;
+    --lg-focus-ring: rgba(0,122,255,.18);
+    --lg-focus-border: rgba(0,122,255,.35);
+    --lg-ok-bg: rgba(52,199,89,.14);
+    --lg-ok-text: #248A3D;
+    --lg-ok-dot: #34C759;
+    --lg-err-bg: rgba(255,59,48,.10);
+    --lg-err-text: #FF3B30;
+    --lg-err-ring: rgba(255,59,48,.18);
+    --lg-foot-bg: rgba(255,255,255,.65);
+    --lg-foot-border: rgba(0,0,0,.06);
+    --lg-foot-shadow: 0 4px 16px rgba(0,0,0,.04);
+    --lg-radius-card: 24px;
+    --lg-radius-ctrl: 12px;
+    --lg-ease: cubic-bezier(.25,.1,.25,1);
+    background: linear-gradient(180deg, var(--lg-bg) 0%, var(--lg-bg-2) 100%);
+    color: var(--lg-text);
+  }
+  @media (prefers-color-scheme: dark) {
+    body.login-body {
+      --lg-bg: #000000;
+      --lg-bg-2: #1C1C1E;
+      --lg-card: rgba(44,44,46,.72);
+      --lg-card-border: rgba(255,255,255,.10);
+      --lg-shadow: 0 16px 48px rgba(0,0,0,.55), 0 2px 10px rgba(0,0,0,.35);
+      --lg-text: #F5F5F7;
+      --lg-muted: #98989D;
+      --lg-subtle: #98989D;
+      --lg-placeholder: #636366;
+      --lg-fill: #2C2C2E;
+      --lg-fill-hover: #3A3A3C;
+      --lg-blue: #0A84FF;
+      --lg-blue-hover: #409CFF;
+      --lg-focus-ring: rgba(10,132,255,.22);
+      --lg-focus-border: rgba(10,132,255,.45);
+      --lg-ok-bg: rgba(48,209,88,.16);
+      --lg-ok-text: #30D158;
+      --lg-ok-dot: #30D158;
+      --lg-err-bg: rgba(255,69,58,.14);
+      --lg-err-text: #FF6961;
+      --lg-err-ring: rgba(255,69,58,.22);
+      --lg-foot-bg: rgba(44,44,46,.65);
+      --lg-foot-border: rgba(255,255,255,.10);
+      --lg-foot-shadow: 0 4px 16px rgba(0,0,0,.30);
+    }
+  }
   body.login-body .login-scene { flex: 1 1 auto; }
   body.login-body .site-foot { margin-top: 0; }
   .login-scene {
     min-height: 0; display: flex; align-items: center; justify-content: center;
-    padding: 24px; position: relative; overflow: hidden;
+    padding: 32px 20px; position: relative; overflow: hidden;
   }
   .login-card {
-    position: relative; width: 100%; max-width: 440px;
-    background: var(--card); border: var(--line); border-radius: var(--radius-card);
-    box-shadow: var(--card-shadow);
-    -webkit-backdrop-filter: var(--blur-glass); backdrop-filter: var(--blur-glass);
-    padding: 40px 32px 32px; animation: loginRise .45s var(--ease-spring) both;
+    position: relative; width: 100%; max-width: 460px;
+    background: var(--lg-card); border: 1px solid var(--lg-card-border);
+    border-radius: var(--lg-radius-card); box-shadow: var(--lg-shadow);
+    -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    padding: 40px; animation: loginRise 280ms var(--lg-ease) both;
   }
-  @keyframes loginRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-  /* 品牌行：徽标贴右侧，与标题同处一行；副标题过长时省略，绝不撑破卡片 */
-  .login-card .brand { align-items: flex-start; margin-bottom: 32px; }
-  .login-card .brand .logo { width: 44px; height: 44px; border-radius: 12px; }
-  .login-card .brand .brand-text { flex: 1; min-width: 0; }
-  .login-card h1 { font-size: var(--fs-sub); font-weight: 600; letter-spacing: -.3px; }
+  @keyframes loginRise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes loginErrIn { from { opacity: 0; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+  /* 品牌行：48px 蓝色圆角 Logo + 名称/副标题；胶囊标签独立成行、与 logo 左对齐，绝不挤压标题 */
+  .login-card .brand {
+    display: flex; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 28px;
+  }
+  .login-card .brand .logo {
+    width: 48px; height: 48px; border-radius: 12px; flex: none;
+    background: var(--lg-blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px rgba(0,122,255,.24);
+  }
+  .login-card .brand .logo svg { width: 26px; height: 26px; display: block; }
+  .login-card .brand .brand-text { flex: 1 1 calc(100% - 60px); min-width: 0; }
+  .login-card h1 {
+    font-size: 20px; font-weight: 600; margin: 0; letter-spacing: -.3px;
+    line-height: 1.3; color: var(--lg-text);
+  }
   .login-card .sub {
-    font-size: var(--fs-aux); color: var(--muted); letter-spacing: 0;
+    font-size: 13px; color: var(--lg-muted); margin-top: 2px; letter-spacing: 0;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .login-badge {
-    flex: none; margin: 2px 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 500;
-    color: var(--ok); background: rgba(52,199,89,.12); border: none;
+    flex: 0 0 auto; margin: 0; display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+    color: var(--lg-ok-text); background: var(--lg-ok-bg); border: none;
     white-space: nowrap;
   }
-  .login-badge .dot { width: 6px; height: 6px; background: var(--ok); flex: none; border-radius: 50%; }
-  .login-title { font-size: var(--fs-title); font-weight: 700; line-height: 1.25; margin: 0 0 10px; letter-spacing: -.6px; }
+  .login-badge .dot { width: 6px; height: 6px; background: var(--lg-ok-dot); flex: none; border-radius: 50%; }
+  .login-title {
+    font-size: 34px; font-weight: 700; line-height: 1.2; margin: 0 0 12px;
+    letter-spacing: -.7px; color: var(--lg-text);
+  }
   /* 说明文字：正文层级、自然换行、辅助灰色，克制留白 */
   .login-lead {
-    font-size: var(--fs-body); color: var(--muted); margin: 0 0 24px;
-    line-height: 1.6;
+    font-size: 15px; color: var(--lg-muted); margin: 0 0 28px; line-height: 1.6;
   }
   .login-field { margin-top: 0; }
   .login-field label {
@@ -804,41 +876,48 @@ const UI_CSS = `
   .login-field label .tip { font-weight: 400; color: var(--muted); font-size: var(--fs-aux); }
   .login-input-wrap { position: relative; }
   .login-input-wrap input {
-    width: 100%; padding: 12px 14px; height: 48px; font-size: var(--fs-body);
-    border-radius: var(--radius-input); border: 1px solid transparent; background: var(--fill);
-    transition: box-shadow var(--dur-press) var(--ease-press), background var(--dur-press) var(--ease-press);
+    width: 100%; height: 50px; padding: 0 76px 0 16px; font-size: 16px;
+    font-family: var(--font-apple); color: var(--lg-text); background: var(--lg-fill);
+    border: 1px solid transparent; border-radius: var(--lg-radius-ctrl);
+    transition: box-shadow 200ms var(--lg-ease), background 200ms var(--lg-ease), border-color 200ms var(--lg-ease);
   }
-  .login-input-wrap input::placeholder { color: var(--muted); opacity: .65; }
+  .login-input-wrap input::placeholder { color: var(--lg-placeholder); opacity: 1; }
+  .login-input-wrap input:hover { background: var(--lg-fill-hover); }
   .login-input-wrap input:focus {
-    border-color: transparent;
-    box-shadow: 0 0 0 3px rgba(0,122,255,.28); outline: none;
+    background: var(--lg-fill); border-color: var(--lg-focus-border);
+    box-shadow: 0 0 0 4px var(--lg-focus-ring); outline: none;
   }
-  .login-input-wrap input[aria-invalid="true"] { box-shadow: 0 0 0 3px rgba(255,59,48,.28); }
+  .login-input-wrap input[aria-invalid="true"] {
+    border-color: var(--lg-err-text); box-shadow: 0 0 0 4px var(--lg-err-ring);
+  }
   .login-input-wrap .eye {
-    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-    border: none; background: transparent; color: var(--muted); padding: 7px 9px;
-    border-radius: 8px; font-size: var(--fs-aux); line-height: 1;
-    transition: color var(--dur-press) var(--ease-press), background var(--dur-press) var(--ease-press);
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    border: none; background: transparent; color: var(--lg-subtle); padding: 8px 10px;
+    border-radius: 8px; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer;
+    transition: color 180ms var(--lg-ease), background 180ms var(--lg-ease);
   }
-  .login-input-wrap .eye:hover { color: var(--primary); background: rgba(0,122,255,.08); }
-  .login-input-wrap .eye:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+  .login-input-wrap .eye:hover { color: var(--lg-text); background: rgba(0,0,0,.05); }
+  .login-input-wrap .eye:focus-visible { outline: 2px solid var(--lg-blue); outline-offset: 1px; }
   .login-err {
-    display: none; align-items: flex-start; gap: 8px; margin-top: 14px; padding: 11px 13px;
-    border-radius: var(--radius-input); background: rgba(255,59,48,.10); border: none;
-    color: var(--danger); font-size: var(--fs-aux); line-height: 1.55;
+    display: none; align-items: flex-start; gap: 8px; margin-top: 12px; padding: 11px 13px;
+    border-radius: var(--lg-radius-ctrl); background: var(--lg-err-bg); border: none;
+    color: var(--lg-err-text); font-size: 13px; line-height: 1.5;
+    animation: loginErrIn 180ms var(--lg-ease) both;
   }
   .login-err.show { display: flex; }
-  .login-err .ico { flex: none; font-weight: 700; }
+  .login-err .ico { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+  .login-err .ico svg { width: 16px; height: 16px; display: block; }
   .login-submit {
-    width: 100%; height: 44px; margin-top: 20px; font-size: var(--fs-body); font-weight: 600;
-    border-radius: var(--radius-ctrl); border: none; color: #fff; letter-spacing: 0;
-    background: var(--primary); position: relative;
-    transition: background var(--dur-press) var(--ease-press), transform var(--dur-press) var(--ease-press), opacity var(--dur-press) var(--ease-press);
+    width: 100%; height: 50px; margin-top: 20px; font-size: 16px; font-weight: 600;
+    font-family: var(--font-apple); border-radius: var(--lg-radius-ctrl); border: none;
+    color: #fff; letter-spacing: 0; background: var(--lg-blue); position: relative; cursor: pointer;
+    transition: background 200ms var(--lg-ease), transform 200ms var(--lg-ease),
+                opacity 200ms var(--lg-ease), box-shadow 200ms var(--lg-ease);
   }
-  .login-submit:hover { background: var(--primary-hover); }
-  .login-submit:active:not(:disabled) { transform: scale(.98); opacity: .8; }
-  .login-submit:focus-visible { outline: 3px solid rgba(0,122,255,.35); outline-offset: 2px; }
-  .login-submit:disabled { opacity: .75; cursor: wait; transform: none; }
+  .login-submit:hover { background: var(--lg-blue-hover); }
+  .login-submit:active:not(:disabled) { transform: scale(.98); opacity: .85; }
+  .login-submit:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--lg-focus-ring); }
+  .login-submit:disabled { opacity: .7; cursor: wait; transform: none; }
   .login-submit .spinner {
     display: none; width: 16px; height: 16px; margin-right: 9px; vertical-align: -3px;
     border: 2px solid rgba(255,255,255,.4); border-top-color: #fff; border-radius: 50%;
@@ -847,27 +926,76 @@ const UI_CSS = `
   .login-submit.loading .spinner { display: inline-block; }
   @keyframes loginSpin { to { transform: rotate(360deg); } }
   .login-trust {
-    margin-top: 20px; display: flex; align-items: center; justify-content: center;
-    font-size: var(--fs-aux); color: var(--muted); line-height: 1.55;
+    margin-top: 20px; display: flex; align-items: flex-start; justify-content: center; text-align: center;
+    font-size: 13px; color: var(--lg-subtle); line-height: 1.65;
   }
-  /* 登录页 Turnstile：与输入框严格同宽，上下间距对称（仅作用于登录卡片，主界面弹层不受影响） */
-  .login-card .ts-widget { width: 100%; margin: 16px 0 0; }
+  .login-trust .trust-key { color: var(--lg-muted); font-weight: 500; }
+  /* 登录页 Turnstile：浅灰圆角容器、居中验证组件、hover 反馈（仅作用于登录卡片，主界面弹层不受影响） */
+  .login-card .ts-widget {
+    width: 100%; min-height: 76px; margin: 16px 0 0; padding: 8px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--lg-fill); border: 1px solid var(--lg-card-border);
+    border-radius: var(--lg-radius-ctrl);
+    transition: background 180ms var(--lg-ease), border-color 180ms var(--lg-ease);
+  }
+  .login-card .ts-widget:hover { border-color: var(--lg-focus-border); }
   .login-card .ts-widget ~ .login-submit { margin-top: 16px; }
+  /* 登录页底部信息栏：半透明毛玻璃胶囊栏，移动端自动换行避免横向溢出 */
+  body.login-body .site-foot {
+    margin: 0 auto; padding: 0 20px calc(16px + env(safe-area-inset-bottom));
+    width: 100%; max-width: 720px;
+  }
+  body.login-body .site-foot .foot-card {
+    display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 16px;
+    padding: 10px 18px; background: var(--lg-foot-bg); border: 1px solid var(--lg-foot-border);
+    border-radius: 18px; box-shadow: var(--lg-foot-shadow);
+    -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+    font-size: 12px; line-height: 1.6; color: var(--lg-muted); text-align: center;
+  }
+  body.login-body .site-foot .foot-group { gap: 5px 9px; }
+  body.login-body .site-foot .foot-main,
+  body.login-body .site-foot .foot-project-wrap,
+  body.login-body .site-foot .foot-thanks { flex-wrap: wrap; white-space: normal; }
+  body.login-body .site-foot .foot-label,
+  body.login-body .site-foot .foot-based { color: var(--lg-muted); }
+  body.login-body .site-foot .foot-brand { color: var(--lg-text); }
+  body.login-body .site-foot .foot-pill {
+    background: transparent; border-color: var(--lg-foot-border); color: var(--lg-blue);
+  }
+  body.login-body .site-foot a { color: var(--lg-blue); text-decoration: none; border-bottom: none; }
+  body.login-body .site-foot a:hover,
+  body.login-body .site-foot a:focus-visible { text-decoration: underline; border-bottom-color: transparent; }
+  body.login-body .site-foot .foot-pill:hover { border-color: var(--lg-blue); text-decoration: underline; }
+  body.login-body .site-foot .foot-dot { background: #34C759; box-shadow: 0 0 0 3px rgba(52,199,89,.14); }
   @media (max-width: 520px) {
-    .login-scene { padding: 20px; align-items: flex-start; }
-    .login-card { margin: auto 0; padding: 32px 24px 24px; border-radius: var(--radius-card); }
-    .login-card .brand .logo { width: 40px; height: 40px; border-radius: 11px; }
-    /* 窄屏：安全徽章独立成行、保留胶囊宽度，与 logo 左对齐，避免与标题挤压/重叠 */
-    .login-card .brand { gap: 9px; flex-wrap: wrap; margin-bottom: 24px; }
-    .login-card .brand .brand-text { flex: 1 1 calc(100% - 49px); }
-    .login-card h1 { font-size: 17px; white-space: nowrap; }
-    .login-card .sub { font-size: 12px; }
-    .login-badge { flex: 0 0 auto; margin: 3px 0 0; font-size: 11px; padding: 3px 8px; }
+    .login-scene { padding: 20px 16px; align-items: flex-start; }
+    .login-card { margin: auto 0; padding: 32px 24px; border-radius: var(--lg-radius-card); }
+    .login-card .brand { gap: 10px; margin-bottom: 24px; }
+    .login-card .brand .logo { width: 44px; height: 44px; border-radius: 11px; }
+    .login-card .brand .brand-text { flex: 1 1 calc(100% - 54px); }
+    .login-card h1 { font-size: 19px; }
+    .login-card .sub { font-size: 12.5px; }
+    .login-badge { font-size: 12px; padding: 4px 10px; }
+    .login-title { font-size: 30px; }
+    .login-lead { font-size: 14.5px; margin-bottom: 24px; }
+  }
+  @media (max-width: 380px) {
+    .login-card { padding: 26px 20px; }
     .login-title { font-size: 28px; }
   }
+  @media (max-height: 560px) and (orientation: landscape) {
+    .login-scene { align-items: flex-start; padding: 12px; }
+    .login-card { margin: auto 0; padding: 24px 28px; }
+    .login-card .brand { margin-bottom: 16px; }
+    .login-title { font-size: 26px; }
+    .login-lead { margin-bottom: 16px; }
+  }
+  @media (prefers-color-scheme: dark) {
+    .login-input-wrap .eye:hover { background: rgba(255,255,255,.08); }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .login-card { animation: none; }
-    .login-submit, .login-input-wrap input { transition: none; }
+    .login-card, .login-err { animation: none; }
+    .login-submit, .login-input-wrap input, .login-input-wrap .eye, .login-card .ts-widget { transition: none; }
   }
 
   /* ---------- Turnstile 人机验证 ---------- */
@@ -1263,8 +1391,6 @@ const UI_CSS = `
     .msg .m-source { max-width:90px; }
     .member-row { flex-wrap:wrap; }
     .health-inner, .diag-inner { padding-left:14px; padding-right:14px; }
-    .login-scene { padding:20px; }
-    .login-card { padding:32px 24px 24px; }
   }
   /* 手机：长文本换行，操作条与提示避让底部导航 */
   @media (max-width: 600px) {
@@ -1280,9 +1406,6 @@ const UI_CSS = `
     .doc-table table { min-width:480px; }
     .toast { top:calc(12px + env(safe-area-inset-top)); max-width:calc(100% - 24px); text-align:center; }
     .bottom-bar { padding-left:max(8px, env(safe-area-inset-left)); padding-right:max(8px, env(safe-area-inset-right)); }
-    .login-scene { padding:20px; min-height:0; }
-    .login-card { padding:26px 20px 20px; }
-    .login-title { font-size:clamp(26px, 7vw, 32px); }
   }
   /* 超小屏：更紧的间距与字号，仍保留两列统计 */
   @media (max-width: 380px) {
@@ -1292,7 +1415,6 @@ const UI_CSS = `
     .stat-card .v { font-size:18px; }
     .stat-row .n { max-width:48%; }
     .bottom-bar button { font-size:11px; }
-    .login-card { padding:22px 16px 18px; border-radius:var(--radius-card); }
   }
   /* 横屏矮屏（手机横屏 / 平板分屏）：压缩纵向间距，登录卡片可滚动 */
   @media (max-height: 560px) and (orientation: landscape) {
@@ -1304,12 +1426,6 @@ const UI_CSS = `
     .tool-note { margin:4px 0 10px; }
     .row { margin-top:10px; }
     .bottom-bar { padding-top:5px; padding-bottom:calc(5px + env(safe-area-inset-bottom)); }
-    .login-scene { align-items:flex-start; padding:12px; min-height:0; }
-    .login-card { margin:auto 0; padding:20px 22px 18px; }
-    .login-card .brand { margin-bottom:14px; }
-    .login-title { font-size:20px; }
-    .login-lead { margin-bottom:12px; }
-    .login-field { margin-top:10px; }
   }
 
   /* ---------- Apple UI：组件化交互层（press / hover / focus / disabled + 卡片错峰入场） ---------- */
@@ -3982,7 +4098,7 @@ ${FAVICON_LINK}
           <button class="eye" id="btnEye" type="button" aria-label="显示密钥" title="显示密钥">显示</button>
         </div>
       </div>
-      <div class="login-err" id="loginErr" role="alert" aria-live="assertive"><span class="ico">!</span><span class="msg"></span></div>
+      <div class="login-err" id="loginErr" role="alert" aria-live="assertive"><span class="ico" aria-hidden="true"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zm0 3a.85.85 0 0 1 .85.85v3.3a.85.85 0 0 1-1.7 0V5.35A.85.85 0 0 1 8 4.5zm0 7.1a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/></svg></span><span class="msg"></span></div>
       <!--@TS_WIDGET@-->
       <button class="login-submit" id="btnLogin" type="submit"><span class="spinner" aria-hidden="true"></span><span class="label" data-i18n="login.enter">进入通知中心</span></button>
     </form>
@@ -4002,6 +4118,21 @@ ${SITE_FOOTER_HTML}
   if (window.I18N) window.I18N.apply();
   var ver = document.getElementById('loginVersion');
   if (ver && window.CFN_VERSION) ver.textContent = 'v' + window.CFN_VERSION;
+
+  // 安全说明关键词轻量强调（先整体 HTML 转义，再包裹受控关键词，防 XSS）
+  function escHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function emphasizeTrust() {
+    var el = document.querySelector('.login-trust [data-i18n="login.trust"]');
+    if (!el) return;
+    var html = escHtml(el.textContent || '');
+    var keys = ['HttpOnly 会话 Cookie', '密钥不会保存在浏览器本地', 'HttpOnly session cookie', 'never stored in the browser'];
+    for (var i = 0; i < keys.length; i++) {
+      var k = escHtml(keys[i]);
+      html = html.split(k).join('<span class="trust-key">' + k + '</span>');
+    }
+    el.innerHTML = html;
+  }
+  emphasizeTrust();
 
   function toast(msg) {
     var el = $('toast');
@@ -6998,7 +7129,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.19';
+const VERSION = '3.8.20';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
