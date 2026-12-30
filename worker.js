@@ -803,35 +803,15 @@ const UI_CSS = `
     --primary:#0A84FF; --primary-hover:#409CFF; --danger:#FF453A; --ok:#30D158; --orange:#FF9F0A;
   }
 
-  /* ---------- v3.4：快捷导航做成独立卡片；v3.8.7 Apple 弹出式菜单 ---------- */
+  /* ---------- v3.4：快捷导航做成独立卡片；v3.8.8 Apple 横向平铺胶囊 ---------- */
   .quick-nav {
     display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 18px;
     padding:10px 12px; background:var(--card); border:var(--line);
     border-radius:14px; box-shadow:var(--card-shadow);
     -webkit-backdrop-filter:var(--blur-glass); backdrop-filter:var(--blur-glass);
   }
-  .nav-menu-wrap { position:relative; display:inline-flex; }
-  .nav-menu-btn {
-    display:inline-flex; align-items:center; gap:6px;
-    font-size:12px; font-weight:600; color:var(--primary);
-    border:1px solid var(--border); border-radius:var(--radius-ctrl);
-    padding:7px 12px; background:rgba(0,122,255,.08);
-    transition:background var(--dur-press) ease-out, opacity var(--dur-press) ease-out, transform var(--dur-press) ease-out;
-  }
-  .nav-menu-btn::after { content:'▾'; font-size:9px; opacity:.75; transition:transform var(--dur-press) var(--ease-spring); }
-  .nav-menu-wrap.open .nav-menu-btn::after { transform:rotate(180deg); }
-  .nav-popover {
-    position:absolute; top:calc(100% + 8px); left:0; z-index:60;
-    display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:5px;
-    min-width:230px; padding:8px;
-    background:var(--card); border:var(--line); border-radius:20px;
-    box-shadow:var(--card-shadow-hover);
-    -webkit-backdrop-filter:var(--blur-glass); backdrop-filter:var(--blur-glass);
-    transform-origin:top left;
-    animation:apple-pop-in .26s var(--ease-spring) both;
-  }
-  .nav-popover[hidden] { display:none; }
   .quick-nav a {
+    display:inline-flex; align-items:center; flex:none; white-space:nowrap;
     font-size:11.5px; color:var(--muted); text-decoration:none; border:1px solid transparent;
     border-radius:999px; padding:6px 12px; background:var(--bg);
     transition:background .15s, color .15s, border-color .15s, transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out;
@@ -1289,7 +1269,7 @@ const UI_CSS = `
   :root[data-theme="dark"] .hint.box, :root[data-theme="dark"] .confirm-box { background: #2C2C2E; }
   /* 减少动效：尊重系统无障碍偏好，禁用入场与弹簧动画 */
   @media (prefers-reduced-motion: reduce) {
-    .section, .nav-popover, .more-menu, .confirm-box, .toast, .back-to-top { animation: none !important; }
+    .section, .more-menu, .confirm-box, .toast, .back-to-top { animation: none !important; }
   }
 `;
 
@@ -1555,20 +1535,15 @@ ${FAVICON_LINK}
   </header>
 
   <nav class="quick-nav" id="quickNav" aria-label="快捷导航">
-    <span class="nav-menu-wrap" id="navMenuWrap">
-      <button type="button" class="nav-menu-btn" id="btnNavMenu" aria-haspopup="true" aria-expanded="false" aria-controls="navPopover" data-i18n="nav.menu" title="打开分区导航">导航</button>
-      <span class="nav-popover" id="navPopover" role="menu" hidden>
-        <a href="#sec-integration" data-nav="sec-integration" role="menuitem" data-i18n="nav.integration">接入</a>
-        <a href="#sec-channels" data-nav="sec-channels" role="menuitem" data-i18n="nav.channels">渠道</a>
-        <a href="#sec-reach" data-nav="sec-reach" role="menuitem" data-i18n="nav.reach">直达</a>
-        <a href="#sec-rules" data-nav="sec-rules" role="menuitem" data-i18n="nav.rules">规则</a>
-        <a href="#sec-key" data-nav="sec-key" role="menuitem" data-i18n="nav.keys">密钥</a>
-        <a href="#sec-send" data-nav="sec-send" role="menuitem" data-i18n="nav.send">发送</a>
-        <a href="#sec-team" data-nav="sec-team" role="menuitem" data-i18n="nav.team" class="team-only">团队</a>
-        <a href="#sec-list" data-nav="sec-list" role="menuitem" data-i18n="nav.list">通知</a>
-        <a href="#sec-stats" data-nav="sec-stats" role="menuitem" data-i18n="nav.stats">统计</a>
-      </span>
-    </span>
+    <a href="#sec-integration" data-nav="sec-integration" data-i18n="nav.integration">接入</a>
+    <a href="#sec-channels" data-nav="sec-channels" data-i18n="nav.channels">渠道</a>
+    <a href="#sec-reach" data-nav="sec-reach" data-i18n="nav.reach">直达</a>
+    <a href="#sec-rules" data-nav="sec-rules" data-i18n="nav.rules">规则</a>
+    <a href="#sec-key" data-nav="sec-key" data-i18n="nav.keys">密钥</a>
+    <a href="#sec-send" data-nav="sec-send" data-i18n="nav.send">发送</a>
+    <a href="#sec-team" data-nav="sec-team" data-i18n="nav.team" class="team-only">团队</a>
+    <a href="#sec-list" data-nav="sec-list" data-i18n="nav.list">通知</a>
+    <a href="#sec-stats" data-nav="sec-stats" data-i18n="nav.stats">统计</a>
     <button type="button" class="quiet-toggle" id="btnQuiet" role="switch" aria-checked="false" data-i18n-title="quiet.tip" title="启用或关闭静默时段（消息仍存入通知中心，只暂停外部推送）">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg>
       <span data-i18n="nav.quiet">静默</span>
@@ -3105,43 +3080,16 @@ ${SITE_FOOTER_HTML}
     toast(next === 'en' ? 'Switched to English' : '已切换为中文');
   });
 
+  // 横向平铺分区导航：点击锚点平滑滚动到对应分区并高亮当前项
   $('quickNav').addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-nav]');
-    if (a) {
-      var el = $(a.getAttribute('data-nav'));
-      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (n) {
-        n.className = n === a ? 'active' : '';
-      });
-      closeNavMenu();
-      return;
-    }
-    var btn = e.target.closest && e.target.closest('#btnNavMenu');
-    if (btn) { e.stopPropagation(); toggleNavMenu(); }
-  });
-
-  // 弹出式分区导航：点击展开 / 收起，选择菜单项或点击外部、Esc 后关闭
-  function closeNavMenu() {
-    var wrap = $('navMenuWrap'), btn = $('btnNavMenu'), pop = $('navPopover');
-    if (!wrap || !btn || !pop) return;
-    wrap.classList.remove('open'); pop.hidden = true; btn.setAttribute('aria-expanded', 'false');
-  }
-  function toggleNavMenu() {
-    var wrap = $('navMenuWrap'), btn = $('btnNavMenu'), pop = $('navPopover');
-    if (!wrap || !btn || !pop) return;
-    var willOpen = pop.hidden;
-    wrap.classList.toggle('open', willOpen);
-    pop.hidden = !willOpen;
-    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-  }
-  (function bindNavMenu() {
-    var wrap = $('navMenuWrap'), btn = $('btnNavMenu'), pop = $('navPopover');
-    if (!wrap || !btn || !pop) return;
-    document.addEventListener('click', function (e) {
-      if (!pop.hidden && !wrap.contains(e.target)) closeNavMenu();
+    if (!a) return;
+    var el = $(a.getAttribute('data-nav'));
+    if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (n) {
+      n.classList.toggle('active', n === a);
     });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNavMenu(); });
-  })();
+  });
 
   // 更多菜单：展开/收起，点击外部或选择菜单项后关闭
   (function bindMoreMenu() {
@@ -6860,7 +6808,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.7';
+const VERSION = '3.8.8';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

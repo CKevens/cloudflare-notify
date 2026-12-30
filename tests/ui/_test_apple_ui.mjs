@@ -1,4 +1,4 @@
-// Apple UI 设计系统专项测试：设计令牌、毛玻璃、弹簧动画、弹出式菜单、按压反馈、深色模式、无障碍。
+// Apple UI 设计系统专项测试：设计令牌、毛玻璃、弹簧动画、横向平铺导航、按压反馈、深色模式、无障碍。
 import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -66,20 +66,19 @@ ok('禁用态 disabled 有专门样式', css.includes('button:disabled { opacity
 ok('hover 态覆盖按钮/标签/菜单项', css.includes('button:hover') && css.includes('.intg-tab:hover') && css.includes('.more-menu .more-item:hover'));
 ok('无障碍键盘焦点环 :focus-visible', css.includes('a:focus-visible, button:focus-visible, [role="switch"]:focus-visible'));
 
-console.log('\n=== 4. 弹出式菜单（DOM + 交互） ===');
-const btnNav = d.getElementById('btnNavMenu');
-const navPop = d.getElementById('navPopover');
-const navWrap = d.getElementById('navMenuWrap');
-ok('导航触发按钮存在且 role 正确', !!btnNav && btnNav.getAttribute('aria-haspopup') === 'true' && btnNav.getAttribute('aria-controls') === 'navPopover');
-ok('9 个分区锚点仍在 #quickNav 内的弹出面板中', navPop && d.querySelectorAll('#quickNav a[data-nav]').length === 9);
-ok('弹出面板默认隐藏', navPop?.hidden === true && btnNav?.getAttribute('aria-expanded') === 'false');
-btnNav.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-ok('点击后弹出面板展开', navPop.hidden === false && btnNav.getAttribute('aria-expanded') === 'true' && navWrap.classList.contains('open'));
-btnNav.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-ok('再次点击收起', navPop.hidden === true && btnNav.getAttribute('aria-expanded') === 'false');
-btnNav.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-d.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-ok('Esc 关闭弹出菜单', navPop.hidden === true);
+console.log('\n=== 4. 横向平铺导航（DOM + 交互） ===');
+const navLinks = Array.from(d.querySelectorAll('#quickNav a[data-nav]'));
+ok('9 个分区锚点横向平铺在 #quickNav 中', navLinks.length === 9);
+ok('已移除弹出式导航按钮与面板（点击不再被遮挡）',
+  !d.getElementById('btnNavMenu') && !d.getElementById('navPopover') && !d.getElementById('navMenuWrap'));
+ok('CSS 导航为 flex 横向 + 自动换行', css.includes('display:flex; align-items:center; gap:8px; flex-wrap:wrap'));
+ok('锚点胶囊不挤压不换行（flex:none + nowrap）', css.includes('flex:none; white-space:nowrap'));
+ok('点击锚点高亮当前项且保留 team-only 类', (() => {
+  const a = navLinks.find(n => n.getAttribute('data-nav') === 'sec-team');
+  a.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+  return a.classList.contains('active') && a.classList.contains('team-only') &&
+    navLinks.filter(n => n.classList.contains('active')).length === 1;
+})());
 ok('静默开关仍在 nav-status 之前',
   !!(d.getElementById('btnQuiet') && d.querySelector('#quickNav .nav-status') &&
      (d.getElementById('btnQuiet').compareDocumentPosition(d.querySelector('#quickNav .nav-status')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING)));
