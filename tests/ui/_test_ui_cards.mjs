@@ -66,7 +66,7 @@ ok('10 个功能区块齐全', ALL_IDS.every(id => !!d.getElementById(id)), ALL_
 ok('每个区块都带 section 类', ALL_IDS.every(id => d.getElementById(id).classList.contains('section')));
 ok('所有区块位于面板两列内', sections.every(s => !!s.closest('.panel-side, .panel-main')));
 ok('区块不再用 border-top 相连', !css.includes('.section + .section { border-top'));
-ok('区块使用圆角 16px', css.includes('border-radius: 16px; box-shadow: var(--card-shadow)'));
+ok('区块使用圆角 22px（Apple 卡片）', css.includes('border-radius: 22px; box-shadow: var(--card-shadow)'));
 ok('区块定义独立阴影变量', (css.match(/--card-shadow:/g) || []).length >= 2);
 ok('区块悬停加深阴影', css.includes('.section:hover { box-shadow: var(--card-shadow-hover); }'));
 ok('卡片顶部有强调色条', css.includes('.section::before'));

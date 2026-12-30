@@ -59,7 +59,7 @@ ok('微屏收紧间距', css.includes('.section { padding:16px 12px; }'));
 const VERSION = (fs.readFileSync(new URL('../../worker.js', import.meta.url), 'utf8').match(/const VERSION\s*=\s*'([^']+)'/) || [])[1] || '';
 ok('版本号与源码一致', !!VERSION && html.includes(VERSION), VERSION);
 ok('保留 v2.7 双列骨架', /\.panel-cols\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(320px, 380px\) minmax\(0, 1fr\);[^}]*gap: 18px/.test(css));
-ok('保留方片卡片阴影', css.includes('border-radius: 16px; box-shadow: var(--card-shadow)'));
+ok('保留方片卡片阴影（Apple 22px 圆角）', css.includes('border-radius: 22px; box-shadow: var(--card-shadow)'));
 
 console.log('result: pass=' + pass + ' fail=' + fail);
 if (fail) process.exit(1);

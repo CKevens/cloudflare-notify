@@ -163,8 +163,21 @@ const SITE_FOOTER_HTML = `
 </footer>`;
 
 const UI_CSS = `
+  /* ---------- Apple UI：弹簧 / 物理感动效（优先 transform / opacity，避免重排） ---------- */
+  @keyframes apple-card-in {
+    from { opacity: 0; transform: translate3d(0, 14px, 0); filter: blur(6px); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0); filter: blur(0); }
+  }
+  @keyframes apple-pop-in {
+    from { opacity: 0; transform: translate3d(0, -6px, 0) scale(.96); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
+  @keyframes apple-sheet-in {
+    from { opacity: 0; transform: translate3d(0, 18px, 0) scale(.98); }
+    to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+  }
   /* ---------- v3.7.5 站点页脚：圆角卡片、整行居中，小屏自适应换行，登录页与内页共用 ---------- */
-  /* v3.8.6：与 .wrap 共用 --page-pad 与限宽，保证桌面/移动各断点下页脚横条与上方内容左右严格对齐 */
+  /* v3.8.7：与 .wrap 共用 --page-pad 与限宽，保证桌面/移动各断点下页脚横条与上方内容左右严格对齐 */
   .site-foot {
     margin: 14px auto 0; padding: 0 var(--page-pad) calc(14px + env(safe-area-inset-bottom));
     width: 100%; max-width: min(1440px, 100%); box-sizing: border-box;
@@ -210,51 +223,67 @@ const UI_CSS = `
     .site-foot .foot-card { gap: 4px 6px; font-size: clamp(8.2px, 2.7vw, 9px); }
     .site-foot .foot-pill { padding: 2px 4px; }
   }
+  /* ---------- Apple UI 设计令牌（iOS / macOS Design Language） ---------- */
   :root {
     --page-pad: 20px;
-    --bg: #f4f6fa;
-    --card: #ffffff;
-    --text: #1f2430;
-    --muted: #6b7280;
-    --muted-strong: #4b5563;
-    --border: #e5e7eb;
+    --bg: #F5F5F7;
+    --card: rgba(255,255,255,.78);
+    --card-solid: #ffffff;
+    --glass: rgba(255,255,255,.72);
+    --glass-border: rgba(0,0,0,.08);
+    --text: #1D1D1F;
+    --muted: #6E6E73;
+    --muted-strong: #424245;
+    --border: rgba(0,0,0,.09);
     --line: 1px solid var(--border);
-    --primary: #2563eb;
-    --primary-hover: #1d4ed8;
-    --danger: #dc2626;
-    --ok: #16a34a;
-    --shadow: 0 1px 3px rgba(0,0,0,.08), 0 8px 24px rgba(0,0,0,.04);
-    --card-shadow: 0 10px 30px rgba(15,23,42,.075), 0 2px 6px rgba(15,23,42,.045);
-    --card-shadow-hover: 0 16px 40px rgba(15,23,42,.12), 0 3px 10px rgba(15,23,42,.06);
+    --primary: #007AFF;
+    --primary-hover: #0066D6;
+    --danger: #FF3B30;
+    --ok: #34C759;
+    --orange: #FF9500;
+    --radius-card: 22px;
+    --radius-ctrl: 12px;
+    --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-press: 180ms;
+    --dur-enter: 380ms;
+    --blur-glass: saturate(180%) blur(20px);
+    --shadow: 0 2px 8px rgba(0,0,0,.04), 0 16px 40px rgba(0,0,0,.05);
+    --card-shadow: 0 2px 10px rgba(0,0,0,.035), 0 18px 48px rgba(0,0,0,.055);
+    --card-shadow-hover: 0 4px 14px rgba(0,0,0,.05), 0 24px 60px rgba(0,0,0,.08);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0f1115;
-      --card: #191c23;
-      --text: #e8eaed;
-      --muted: #9aa1ad;
-      --muted-strong: #b6bdc9;
-      --border: #2b303b;
-      --primary: #4f8cff;
-      --primary-hover: #3b74e0;
-      --danger: #f87171;
-      --ok: #4ade80;
-      --shadow: 0 1px 3px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.2);
-      --card-shadow: 0 10px 30px rgba(0,0,0,.34), 0 2px 6px rgba(0,0,0,.22);
-      --card-shadow-hover: 0 16px 40px rgba(0,0,0,.46), 0 3px 10px rgba(0,0,0,.3);
+      --bg: #000000;
+      --card: rgba(44,44,46,.82);
+      --card-solid: #2C2C2E;
+      --glass: rgba(44,44,46,.76);
+      --glass-border: rgba(255,255,255,.12);
+      --text: #F5F5F7;
+      --muted: #98989D;
+      --muted-strong: #D1D1D6;
+      --border: rgba(255,255,255,.12);
+      --primary: #0A84FF;
+      --primary-hover: #409CFF;
+      --danger: #FF453A;
+      --ok: #30D158;
+      --orange: #FF9F0A;
+      --shadow: 0 6px 24px rgba(0,0,0,.45), 0 2px 8px rgba(0,0,0,.3);
+      --card-shadow: 0 8px 32px rgba(0,0,0,.5), 0 2px 8px rgba(0,0,0,.3);
+      --card-shadow-hover: 0 12px 44px rgba(0,0,0,.6), 0 4px 12px rgba(0,0,0,.4);
     }
   }
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-                 "Microsoft YaHei", sans-serif;
+    font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont,
+                 "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
     background: var(--bg);
-    background-image: radial-gradient(1000px 500px at 12% -8%, rgba(79,140,255,.10), transparent 60%),
-                      radial-gradient(800px 400px at 100% 0%, rgba(124,58,237,.08), transparent 55%);
+    background-image: radial-gradient(1000px 520px at 12% -8%, rgba(0,122,255,.07), transparent 60%),
+                      radial-gradient(820px 420px at 100% 0%, rgba(175,82,222,.05), transparent 55%);
     background-attachment: fixed;
     color: var(--text);
     line-height: 1.6;
+    font-weight: 400;
     -webkit-font-smoothing: antialiased;
   }
   .wrap { max-width: 1200px; margin: 0 auto; padding: 28px var(--page-pad) 56px; }
@@ -308,32 +337,34 @@ const UI_CSS = `
     position: relative; overflow: hidden;
     padding: 20px 22px 22px;
     background: var(--card); border: var(--line);
-    border-radius: 16px; box-shadow: var(--card-shadow);
-    transition: box-shadow .2s ease;
+    border-radius: 22px; box-shadow: var(--card-shadow);
+    -webkit-backdrop-filter: var(--blur-glass); backdrop-filter: var(--blur-glass);
+    transition: box-shadow .25s var(--ease-spring), transform var(--dur-enter) var(--ease-spring), opacity var(--dur-enter) var(--ease-spring);
+    animation: apple-card-in var(--dur-enter) var(--ease-spring) both;
   }
   .section:hover { box-shadow: var(--card-shadow-hover); }
   .section::before {
     content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
     background: linear-gradient(90deg, var(--accent, var(--primary)), transparent 78%);
   }
-  .section h2 { margin: 0; font-size: 15px; font-weight: 650; letter-spacing: .2px; display: flex; align-items: center; gap: 9px; }
+  .section h2 { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -.2px; display: flex; align-items: center; gap: 9px; }
   .section h2::before {
     content: ''; width: 10px; height: 10px; flex: none; border-radius: 3px;
     background: var(--accent, var(--primary));
   }
   .sec-desc { font-size: 12px; color: var(--muted); margin: 0 0 14px; line-height: 1.65; }
   .section .tool-head { padding-bottom: 12px; margin-bottom: 14px; border-bottom: var(--line); }
-  /* 每个功能卡片的强调色，便于一眼区分 */
-  #sec-integration { --accent: #4f8cff; }
-  #sec-channels { --accent: #8b5cf6; }
-  #sec-reach { --accent: #06b6d4; }
-  #sec-rules { --accent: #f59e0b; }
-  #sec-key { --accent: #ef4444; }
-  #sec-send { --accent: #22c55e; }
-  #sec-tips { --accent: #64748b; }
-  #sec-team { --accent: #6366f1; }
-  #sec-stats { --accent: #3b82f6; }
-  #sec-list { --accent: #14b8a6; }
+  /* 每个功能卡片的强调色（Apple 系统色系，便于一眼区分） */
+  #sec-integration { --accent: #007AFF; }
+  #sec-channels { --accent: #AF52DE; }
+  #sec-reach { --accent: #5AC8FA; }
+  #sec-rules { --accent: #FF9500; }
+  #sec-key { --accent: #FF3B30; }
+  #sec-send { --accent: #34C759; }
+  #sec-tips { --accent: #8E8E93; }
+  #sec-team { --accent: #5856D6; }
+  #sec-stats { --accent: #32ADE6; }
+  #sec-list { --accent: #30B0C7; }
 
   /* ---------- 表单 ---------- */
   label { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 5px; }
@@ -387,10 +418,13 @@ const UI_CSS = `
     font-size: 11px; padding: 6px 4px; border-radius: 8px;
     border: var(--line); background: transparent; color: var(--muted); cursor: pointer;
     text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: background var(--dur-press) ease-out, color var(--dur-press) ease-out,
+                border-color var(--dur-press) ease-out, transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out;
   }
   .intg-tab:hover { border-color: var(--primary); color: var(--text); }
+  .intg-tab:active { transform: scale(.96); opacity: .72; }
   .intg-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-  .intg-card { border: var(--line); border-radius: 11px; padding: 13px; background: var(--bg); }
+  .intg-card { border: var(--line); border-radius: 16px; padding: 13px; background: var(--glass); }
   .intg-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .intg-copy { flex: none; padding: 4px 9px; font-size: 11px; }
   .intg-name { font-size: 12.5px; font-weight: 600; margin: 0; }
@@ -404,14 +438,19 @@ const UI_CSS = `
   .intg-quick-label { font-size: 11.5px; color: var(--muted); margin-bottom: 6px; }
 
   button {
-    font: inherit; cursor: pointer; border-radius: 9px; border: var(--line);
+    font: inherit; cursor: pointer; border-radius: var(--radius-ctrl); border: var(--line);
     background: var(--card); color: var(--text); padding: 8px 13px; font-size: 13px;
-    transition: background .15s, border-color .15s, opacity .15s;
+    font-weight: 500;
+    transition: background var(--dur-press) ease-out, border-color var(--dur-press) ease-out,
+                opacity var(--dur-press) ease-out, transform var(--dur-press) ease-out;
   }
   button:hover { border-color: var(--primary); }
-  button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  button:active:not(:disabled) { transform: scale(.96); opacity: .72; }
+  button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+  button.primary { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
   button.primary:hover { background: var(--primary-hover); }
   button.ghost { background: transparent; }
+  button.ghost:hover { background: rgba(0,122,255,.08); }
   /* 顶部栏操作按钮：统一高度/圆角/边框/间距，文字按钮与图标按钮严格对齐 */
   .status .ghost, .status .icon-link {
     display: inline-flex; align-items: center; justify-content: center;
@@ -431,18 +470,23 @@ const UI_CSS = `
   .caret { font-size: 9px; line-height: 1; opacity: .7; transition: transform .15s; }
   .more-wrap.open .caret { transform: rotate(180deg); }
   .more-menu {
-    position: absolute; top: calc(100% + 6px); right: 0; z-index: 40;
-    min-width: 132px; display: flex; flex-direction: column; gap: 2px;
-    padding: 6px; border: var(--line); border-radius: 11px;
-    background: var(--card); box-shadow: var(--shadow);
+    position: absolute; top: calc(100% + 8px); right: 0; z-index: 40;
+    min-width: 148px; display: flex; flex-direction: column; gap: 2px;
+    padding: 7px; border: var(--line); border-radius: 18px;
+    background: var(--card); box-shadow: var(--card-shadow-hover);
+    -webkit-backdrop-filter: var(--blur-glass); backdrop-filter: var(--blur-glass);
+    transform-origin: top right;
+    animation: apple-pop-in .24s var(--ease-spring) both;
   }
   .more-menu[hidden] { display: none; }
   .more-menu .more-item {
     display: flex; align-items: center; width: 100%; box-sizing: border-box;
-    padding: 8px 10px; border: none; border-radius: 8px; background: transparent;
+    padding: 8px 10px; border: none; border-radius: 10px; background: transparent;
     color: var(--text); font-size: 12.5px; line-height: 1.4; text-align: left; text-decoration: none;
+    transition: background var(--dur-press) ease-out, color var(--dur-press) ease-out, transform var(--dur-press) ease-out;
   }
-  .more-menu .more-item:hover { background: rgba(79,140,255,.1); color: var(--primary); }
+  .more-menu .more-item:hover { background: rgba(0,122,255,.1); color: var(--primary); }
+  .more-menu .more-item:active { transform: scale(.96); }
   /* 个人版开关与顶部按钮同规格：34px 高 / 9px 圆角 / 同款边框与悬停反馈 */
   .status .edition-toggle {
     align-self: center; vertical-align: middle;
@@ -471,9 +515,9 @@ const UI_CSS = `
   .count { font-size: 12px; color: var(--muted); }
 
   .msg {
-    border: var(--line); border-radius: 11px;
-    margin-bottom: 8px; background: var(--bg); overflow: hidden;
-    transition: border-color .15s, box-shadow .15s;
+    border: var(--line); border-radius: 16px;
+    margin-bottom: 8px; background: var(--glass); overflow: hidden;
+    transition: border-color .2s ease-out, box-shadow .2s ease-out, transform var(--dur-press) ease-out;
   }
   .msg:hover { border-color: var(--primary); }
   .msg.open { box-shadow: 0 2px 10px rgba(0,0,0,.05); }
@@ -747,36 +791,64 @@ const UI_CSS = `
 
   /* ---------- v2.0：手动主题覆盖（优先级高于系统偏好） ---------- */
   :root[data-theme="light"] {
-    color-scheme: light; --bg:#f4f6fa; --card:#ffffff; --text:#1f2430; --muted:#6b7280;
-    --border:#e5e7eb; --primary:#2563eb; --primary-hover:#1d4ed8; --danger:#dc2626; --ok:#16a34a;
+    color-scheme: light; --bg:#F5F5F7; --card:rgba(255,255,255,.78); --card-solid:#ffffff;
+    --glass:rgba(255,255,255,.72); --glass-border:rgba(0,0,0,.08);
+    --text:#1D1D1F; --muted:#6E6E73; --muted-strong:#424245; --border:rgba(0,0,0,.09);
+    --primary:#007AFF; --primary-hover:#0066D6; --danger:#FF3B30; --ok:#34C759; --orange:#FF9500;
   }
   :root[data-theme="dark"] {
-    color-scheme: dark; --bg:#0f1115; --card:#191c23; --text:#e8eaed; --muted:#9aa1ad;
-    --border:#2b303b; --primary:#4f8cff; --primary-hover:#3b74e0; --danger:#f87171; --ok:#4ade80;
+    color-scheme: dark; --bg:#000000; --card:rgba(44,44,46,.82); --card-solid:#2C2C2E;
+    --glass:rgba(44,44,46,.76); --glass-border:rgba(255,255,255,.12);
+    --text:#F5F5F7; --muted:#98989D; --muted-strong:#D1D1D6; --border:rgba(255,255,255,.12);
+    --primary:#0A84FF; --primary-hover:#409CFF; --danger:#FF453A; --ok:#30D158; --orange:#FF9F0A;
   }
 
-  /* ---------- v3.4：快捷导航做成独立卡片 ---------- */
+  /* ---------- v3.4：快捷导航做成独立卡片；v3.8.7 Apple 弹出式菜单 ---------- */
   .quick-nav {
-    display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin:0 0 18px;
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin:0 0 18px;
     padding:10px 12px; background:var(--card); border:var(--line);
     border-radius:14px; box-shadow:var(--card-shadow);
+    -webkit-backdrop-filter:var(--blur-glass); backdrop-filter:var(--blur-glass);
   }
+  .nav-menu-wrap { position:relative; display:inline-flex; }
+  .nav-menu-btn {
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12px; font-weight:600; color:var(--primary);
+    border:1px solid var(--border); border-radius:var(--radius-ctrl);
+    padding:7px 12px; background:rgba(0,122,255,.08);
+    transition:background var(--dur-press) ease-out, opacity var(--dur-press) ease-out, transform var(--dur-press) ease-out;
+  }
+  .nav-menu-btn::after { content:'▾'; font-size:9px; opacity:.75; transition:transform var(--dur-press) var(--ease-spring); }
+  .nav-menu-wrap.open .nav-menu-btn::after { transform:rotate(180deg); }
+  .nav-popover {
+    position:absolute; top:calc(100% + 8px); left:0; z-index:60;
+    display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:5px;
+    min-width:230px; padding:8px;
+    background:var(--card); border:var(--line); border-radius:20px;
+    box-shadow:var(--card-shadow-hover);
+    -webkit-backdrop-filter:var(--blur-glass); backdrop-filter:var(--blur-glass);
+    transform-origin:top left;
+    animation:apple-pop-in .26s var(--ease-spring) both;
+  }
+  .nav-popover[hidden] { display:none; }
   .quick-nav a {
     font-size:11.5px; color:var(--muted); text-decoration:none; border:1px solid transparent;
     border-radius:999px; padding:6px 12px; background:var(--bg);
-    transition:background .15s, color .15s, border-color .15s;
+    transition:background .15s, color .15s, border-color .15s, transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out;
   }
   .quick-nav a:hover, .quick-nav a.active { color:var(--primary); border-color:var(--primary); background:var(--card); }
+  .quick-nav a:active { transform:scale(.96); opacity:.72; }
   /* 连接状态移到导航行最右侧；窄屏独占一行，避免挤压导航项 */
   /* 静默时段快捷开关：位于「已连接」状态前，一键切换并即时保存 */
   .quick-nav .quiet-toggle {
     display:inline-flex; align-items:center; gap:6px; margin-left:auto;
     font-size:11.5px; color:var(--muted); border:1px solid var(--border);
     border-radius:999px; padding:6px 11px; background:var(--bg); cursor:pointer;
-    transition:background .15s, color .15s, border-color .15s;
+    transition:background .15s, color .15s, border-color .15s, transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out;
   }
+  .quick-nav .quiet-toggle:active { transform:scale(.96); opacity:.78; }
   .quick-nav .quiet-toggle:hover { border-color:var(--primary); color:var(--primary); }
-  .quick-nav .quiet-toggle.on { color:#b45309; border-color:#f59e0b; background:rgba(245,158,11,.12); }
+  .quick-nav .quiet-toggle.on { color:var(--orange); border-color:var(--orange); background:rgba(255,149,0,.14); }
   .quick-nav .quiet-toggle svg { width:13px; height:13px; flex:none; }
   .quick-nav .quiet-toggle .q-state { font-weight:600; opacity:.9; }
   .quick-nav .nav-status { display:inline-flex; align-items:center; gap:7px; font-size:11.5px; color:var(--muted); white-space:nowrap; }
@@ -912,7 +984,9 @@ const UI_CSS = `
   /* ---------- v2.0：自定义确认弹窗 ---------- */
   .confirm-box {
     width:100%; max-width:380px; background:var(--card); border:var(--line);
-    border-radius:14px; box-shadow:var(--shadow); padding:22px;
+    border-radius:24px; box-shadow:var(--card-shadow-hover); padding:24px;
+    -webkit-backdrop-filter:var(--blur-glass); backdrop-filter:var(--blur-glass);
+    animation:apple-sheet-in .32s var(--ease-spring) both;
   }
   .confirm-box h3 { margin:0 0 8px; font-size:15px; }
   .confirm-box p { margin:0 0 16px; font-size:12.5px; color:var(--muted); line-height:1.7; }
@@ -970,7 +1044,7 @@ const UI_CSS = `
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
 
   /* ---------- v2.1：U4 语法高亮 / E7 登录页 / L4 统计 / L5 文档 ---------- */
-  /* v3.8.6：代码自动换行（pre-wrap 保留缩进、按词边界折行、超长 URL 才断行），去掉行号列避免折行错位 */
+  /* v3.8.7：代码自动换行（pre-wrap 保留缩进、按词边界折行、超长 URL 才断行），去掉行号列避免折行错位 */
   .code-body { overflow:auto; max-height:230px;
     border-radius:8px; border:var(--line); background:rgba(127,127,127,.08);
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -1167,6 +1241,56 @@ const UI_CSS = `
     .login-lead { margin-bottom:12px; }
     .login-field { margin-top:10px; }
   }
+
+  /* ---------- Apple UI：组件化交互层（press / hover / focus / disabled + 卡片错峰入场） ---------- */
+  /* 卡片逐张淡入上移，30ms 错峰，形成丝滑的层级展开感 */
+  .panel-side > .section:nth-child(2), .panel-main > .section:nth-child(2) { animation-delay: 40ms; }
+  .panel-side > .section:nth-child(3), .panel-main > .section:nth-child(3) { animation-delay: 80ms; }
+  .panel-side > .section:nth-child(4), .panel-main > .section:nth-child(4) { animation-delay: 120ms; }
+  .panel-side > .section:nth-child(5), .panel-main > .section:nth-child(5) { animation-delay: 160ms; }
+  /* 输入控件：柔和聚焦环 + 按压反馈 */
+  input, textarea {
+    background: var(--glass); border-radius: 12px;
+    transition: border-color var(--dur-press) ease-out, box-shadow var(--dur-press) ease-out;
+  }
+  input:focus, textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0,122,255,.16);
+  }
+  input:disabled, textarea:disabled { opacity: .5; cursor: not-allowed; }
+  /* 链接 / 芯片 / 直达类型按钮 / 来源过滤 / 消息操作：统一按压与可访问状态 */
+  .chip, .reach-type-btn, .source-chip, .msg-actions button, .pager-nav button, .status .ghost, .status .icon-link, .status .edition-toggle, .tips-foot a, .site-foot a {
+    transition: background var(--dur-press) ease-out, color var(--dur-press) ease-out,
+                border-color var(--dur-press) ease-out, opacity var(--dur-press) ease-out,
+                transform var(--dur-press) ease-out;
+  }
+  .chip:active, .reach-type-btn:active, .source-chip:active, .msg-actions button:active,
+  .pager-nav button:active, .status .ghost:active, .status .edition-toggle:active {
+    transform: scale(.96); opacity: .72;
+  }
+  .chip:disabled, .reach-type-btn:disabled, .msg-actions button:disabled, .pager-nav button:disabled {
+    opacity: .45; cursor: not-allowed; transform: none;
+  }
+  /* 通用键盘焦点环：无障碍高对比 */
+  a:focus-visible, button:focus-visible, [role="switch"]:focus-visible, [role="menuitem"]:focus-visible {
+    outline: 2px solid var(--primary); outline-offset: 2px;
+  }
+  /* 页脚卡片同步毛玻璃与圆角 */
+  .site-foot .foot-card {
+    -webkit-backdrop-filter: var(--blur-glass); backdrop-filter: var(--blur-glass);
+    border-radius: 20px;
+  }
+  /* 深色模式卡片使用 #2C2C2E（含手动与系统偏好两条路径） */
+  @media (prefers-color-scheme: dark) {
+    .login-box, .channel-card, .tips-item, .health-item, .hint.box, .confirm-box { background: #2C2C2E; }
+  }
+  :root[data-theme="dark"] .login-box, :root[data-theme="dark"] .channel-card,
+  :root[data-theme="dark"] .tips-item, :root[data-theme="dark"] .health-item,
+  :root[data-theme="dark"] .hint.box, :root[data-theme="dark"] .confirm-box { background: #2C2C2E; }
+  /* 减少动效：尊重系统无障碍偏好，禁用入场与弹簧动画 */
+  @media (prefers-reduced-motion: reduce) {
+    .section, .nav-popover, .more-menu, .confirm-box, .toast, .back-to-top { animation: none !important; }
+  }
 `;
 
 // L3：中英文字典随页面下发，不依赖外部资源；模板注入点由 applyTurnstile 统一处理。
@@ -1178,7 +1302,7 @@ const I18N_JS = `
       'app.name': 'Cloudflare Notify',
       'app.sub': 'Cloudflare Notify 消息推送中心 · 开源 · 免费 · 免服务器的消息通知服务',
       'nav.integration': '接入', 'nav.channels': '渠道', 'nav.rules': '规则', 'nav.keys': '密钥',
-      'nav.send': '发送', 'nav.list': '通知', 'nav.stats': '统计', 'nav.docs': 'API 文档', 'nav.quiet': '静默',
+      'nav.send': '发送', 'nav.list': '通知', 'nav.stats': '统计', 'nav.docs': 'API 文档', 'nav.quiet': '静默', 'nav.menu': '导航',
       'quiet.on': '开', 'quiet.off': '关', 'quiet.tip': '启用或关闭静默时段（消息仍存入通知中心，只暂停外部推送）',
       'header.theme': '主题', 'header.diag': '配置自检', 'header.health': '服务状态', 'header.logout': '退出', 'header.lang': 'EN', 'header.more': '更多',
       'header.github': 'GitHub 项目主页', 'header.backTop': '回到顶部',
@@ -1242,7 +1366,7 @@ const I18N_JS = `
       'app.name': 'Cloudflare Notify',
       'app.sub': 'Cloudflare Notify · Open source · Free · Serverless message notification service',
       'nav.integration': 'Integrations', 'nav.channels': 'Channels', 'nav.rules': 'Rules', 'nav.keys': 'Keys',
-      'nav.send': 'Send', 'nav.list': 'Messages', 'nav.stats': 'Stats', 'nav.docs': 'API Docs', 'nav.quiet': 'Quiet',
+      'nav.send': 'Send', 'nav.list': 'Messages', 'nav.stats': 'Stats', 'nav.docs': 'API Docs', 'nav.quiet': 'Quiet', 'nav.menu': 'Menu',
       'quiet.on': 'On', 'quiet.off': 'Off', 'quiet.tip': 'Toggle quiet hours (messages are still stored, only outbound pushes pause)',
       'header.theme': 'Theme', 'header.diag': 'Diagnostics', 'header.health': 'Service status', 'header.logout': 'Sign out', 'header.lang': '中文', 'header.more': 'More',
       'header.github': 'GitHub repository', 'header.backTop': 'Back to top',
@@ -1430,16 +1554,21 @@ ${FAVICON_LINK}
     </div>
   </header>
 
-  <nav class="quick-nav" id="quickNav">
-    <a href="#sec-integration" data-nav="sec-integration" data-i18n="nav.integration">接入</a>
-    <a href="#sec-channels" data-nav="sec-channels" data-i18n="nav.channels">渠道</a>
-    <a href="#sec-reach" data-nav="sec-reach" data-i18n="nav.reach">直达</a>
-    <a href="#sec-rules" data-nav="sec-rules" data-i18n="nav.rules">规则</a>
-    <a href="#sec-key" data-nav="sec-key" data-i18n="nav.keys">密钥</a>
-    <a href="#sec-send" data-nav="sec-send" data-i18n="nav.send">发送</a>
-    <a href="#sec-team" data-nav="sec-team" data-i18n="nav.team" class="team-only">团队</a>
-    <a href="#sec-list" data-nav="sec-list" data-i18n="nav.list">通知</a>
-    <a href="#sec-stats" data-nav="sec-stats" data-i18n="nav.stats">统计</a>
+  <nav class="quick-nav" id="quickNav" aria-label="快捷导航">
+    <span class="nav-menu-wrap" id="navMenuWrap">
+      <button type="button" class="nav-menu-btn" id="btnNavMenu" aria-haspopup="true" aria-expanded="false" aria-controls="navPopover" data-i18n="nav.menu" title="打开分区导航">导航</button>
+      <span class="nav-popover" id="navPopover" role="menu" hidden>
+        <a href="#sec-integration" data-nav="sec-integration" role="menuitem" data-i18n="nav.integration">接入</a>
+        <a href="#sec-channels" data-nav="sec-channels" role="menuitem" data-i18n="nav.channels">渠道</a>
+        <a href="#sec-reach" data-nav="sec-reach" role="menuitem" data-i18n="nav.reach">直达</a>
+        <a href="#sec-rules" data-nav="sec-rules" role="menuitem" data-i18n="nav.rules">规则</a>
+        <a href="#sec-key" data-nav="sec-key" role="menuitem" data-i18n="nav.keys">密钥</a>
+        <a href="#sec-send" data-nav="sec-send" role="menuitem" data-i18n="nav.send">发送</a>
+        <a href="#sec-team" data-nav="sec-team" role="menuitem" data-i18n="nav.team" class="team-only">团队</a>
+        <a href="#sec-list" data-nav="sec-list" role="menuitem" data-i18n="nav.list">通知</a>
+        <a href="#sec-stats" data-nav="sec-stats" role="menuitem" data-i18n="nav.stats">统计</a>
+      </span>
+    </span>
     <button type="button" class="quiet-toggle" id="btnQuiet" role="switch" aria-checked="false" data-i18n-title="quiet.tip" title="启用或关闭静默时段（消息仍存入通知中心，只暂停外部推送）">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg>
       <span data-i18n="nav.quiet">静默</span>
@@ -2978,14 +3107,41 @@ ${SITE_FOOTER_HTML}
 
   $('quickNav').addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[data-nav]');
-    if (!a) return;
-    var el = $(a.getAttribute('data-nav'));
-    if (!el) return;
-    if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (n) {
-      n.className = n === a ? 'active' : '';
-    });
+    if (a) {
+      var el = $(a.getAttribute('data-nav'));
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      Array.prototype.forEach.call($('quickNav').querySelectorAll('a[data-nav]'), function (n) {
+        n.className = n === a ? 'active' : '';
+      });
+      closeNavMenu();
+      return;
+    }
+    var btn = e.target.closest && e.target.closest('#btnNavMenu');
+    if (btn) { e.stopPropagation(); toggleNavMenu(); }
   });
+
+  // 弹出式分区导航：点击展开 / 收起，选择菜单项或点击外部、Esc 后关闭
+  function closeNavMenu() {
+    var wrap = $('navMenuWrap'), btn = $('btnNavMenu'), pop = $('navPopover');
+    if (!wrap || !btn || !pop) return;
+    wrap.classList.remove('open'); pop.hidden = true; btn.setAttribute('aria-expanded', 'false');
+  }
+  function toggleNavMenu() {
+    var wrap = $('navMenuWrap'), btn = $('btnNavMenu'), pop = $('navPopover');
+    if (!wrap || !btn || !pop) return;
+    var willOpen = pop.hidden;
+    wrap.classList.toggle('open', willOpen);
+    pop.hidden = !willOpen;
+    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  }
+  (function bindNavMenu() {
+    var wrap = $('navMenuWrap'), btn = $('btnNavMenu'), pop = $('navPopover');
+    if (!wrap || !btn || !pop) return;
+    document.addEventListener('click', function (e) {
+      if (!pop.hidden && !wrap.contains(e.target)) closeNavMenu();
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNavMenu(); });
+  })();
 
   // 更多菜单：展开/收起，点击外部或选择菜单项后关闭
   (function bindMoreMenu() {
@@ -6704,7 +6860,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.6';
+const VERSION = '3.8.7';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
