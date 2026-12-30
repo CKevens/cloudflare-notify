@@ -58,26 +58,19 @@ ok('statusText 在导航行状态内', !!navStatus?.querySelector('#statusText')
 ok('状态文本已更新为已连接', (navStatus?.querySelector('#statusText')?.textContent || '').includes('已连接'), navStatus?.querySelector('#statusText')?.textContent);
 ok('顶栏 status 内无连接状态', !d.querySelector('header.top .status .nav-status'));
 
-// 2. 导航行无 API 文档链接
+// 2. 导航行含 API 文档链接（原「更多」三项已平铺到白条）
 const navLinks = [...d.querySelectorAll('#quickNav a')].map(a => (a.getAttribute('href') || ''));
-ok('导航行无 /docs 链接', !navLinks.includes('/docs'), navLinks.join(','));
-ok('导航行改为全局快捷按钮（不再有重复分区锚点）', navLinks.filter(h => h.startsWith('#sec-')).length === 0 && d.querySelectorAll('#quickNav .quick-action').length === 3);
+ok('导航行含 /docs 链接', navLinks.includes('/docs'), navLinks.join(','));
+ok('导航行为全局快捷按钮（不再有重复分区锚点）', navLinks.filter(h => h.startsWith('#sec-')).length === 0 && d.querySelectorAll('#quickNav .quick-action').length === 4);
 
-// 3. API 文档在顶栏「更多」下拉内
-const moreMenu = d.querySelector('#moreMenu');
-ok('更多菜单存在', !!moreMenu);
-ok('API 文档在更多菜单内', !!moreMenu?.querySelector('a[href="/docs"]'));
-ok('更多菜单默认隐藏', moreMenu?.hidden === true);
-ok('配置自检在更多菜单内', !!moreMenu?.querySelector('#btnDiag'));
-ok('服务状态在更多菜单内', !!moreMenu?.querySelector('#btnHealth'));
+// 3. 原「更多」三项现平铺在白条
+ok('顶栏「更多」下拉已移除', !d.querySelector('#moreMenu') && !d.querySelector('#btnMore'));
+ok('API 文档在白条内', !!d.querySelector('#quickNav a[href="/docs"]'));
+ok('配置自检在白条内', !!d.querySelector('#quickNav #btnDiag'));
+ok('服务状态在白条内', !!d.querySelector('#quickNav #btnHealth'));
 
-// 4. 更多菜单开合交互
-const btnMore = d.querySelector('#btnMore');
-btnMore.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-ok('点击更多后菜单展开', moreMenu.hidden === false);
-ok('aria-expanded 同步为 true', btnMore.getAttribute('aria-expanded') === 'true');
-btnMore.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-ok('再次点击更多后菜单收起', moreMenu.hidden === true);
+// 4. 「顶部」按钮在右下角
+ok('右下角「顶部」按钮存在', !!d.querySelector('#btnBackTop') && !!d.querySelector('#btnBackTop span[data-i18n="quick.top"]'));
 
 // 5. 骨架屏占位（统计卡片加载较慢仍可见；消息列表骨架在原始 HTML，加载后被替换）
 ok('统计卡片骨架存在', !!d.querySelector('#statsCards .sk'));

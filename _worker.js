@@ -565,29 +565,6 @@ const UI_CSS = `
   }
   .status .icon-link { width: 34px; height: 34px; padding: 0; flex: none; }
   .status .icon-link svg { width: 16px; height: 16px; display: block; fill: currentColor; }
-  /* 更多菜单：收纳次要操作，点击展开；与顶栏按钮同规格 */
-  .more-wrap { position: relative; display: inline-flex; }
-  .more-wrap > .ghost { gap: 5px; }
-  .caret { font-size: 9px; line-height: 1; opacity: .7; transition: transform .15s; }
-  .more-wrap.open .caret { transform: rotate(180deg); }
-  .more-menu {
-    position: absolute; top: calc(100% + 8px); right: 0; z-index: 40;
-    min-width: 148px; display: flex; flex-direction: column; gap: 2px;
-    padding: 7px; border: var(--line); border-radius: 18px;
-    background: var(--card); box-shadow: var(--card-shadow-hover);
-    -webkit-backdrop-filter: var(--blur-glass); backdrop-filter: var(--blur-glass);
-    transform-origin: top right;
-    animation: apple-pop-in .24s var(--ease-spring) both;
-  }
-  .more-menu[hidden] { display: none; }
-  .more-menu .more-item {
-    display: flex; align-items: center; width: 100%; box-sizing: border-box;
-    padding: 8px 10px; border: none; border-radius: 10px; background: transparent;
-    color: var(--text); font-size: 12.5px; line-height: 1.4; text-align: left; text-decoration: none;
-    transition: background var(--dur-press) ease-out, color var(--dur-press) ease-out, transform var(--dur-press) ease-out;
-  }
-  .more-menu .more-item:hover { background: rgba(0,122,255,.1); color: var(--primary); }
-  .more-menu .more-item:active { transform: scale(.96); }
   /* 个人版开关与顶部按钮同规格：34px 高 / 9px 圆角 / 同款边框与悬停反馈 */
   .status .edition-toggle {
     align-self: center; vertical-align: middle;
@@ -913,7 +890,7 @@ const UI_CSS = `
   }
   .quick-nav .quick-action {
     display:inline-flex; align-items:center; gap:6px; flex:none; white-space:nowrap;
-    font-size:11.5px; font-weight:550; color:var(--muted-strong); cursor:pointer;
+    font-size:11.5px; font-weight:550; color:var(--muted-strong); cursor:pointer; text-decoration:none;
     border:1px solid var(--border); border-radius:999px; padding:6px 12px; background:var(--bg);
     transition:background .15s, color .15s, border-color .15s, transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out;
   }
@@ -1109,20 +1086,21 @@ const UI_CSS = `
   }
   @media (min-width: 601px) { .bottom-bar { display:none; } }
 
-  /* ---------- 桌面右下角回到顶部：滚动超过一屏才显示 ---------- */
+  /* ---------- 右下角「顶部」按钮：始终可见，点击平滑回到页面顶部 ---------- */
   .back-to-top {
-    position:fixed; right:26px; bottom:28px; z-index:40; width:46px; height:46px;
-    display:flex; align-items:center; justify-content:center; padding:0;
-    border:var(--line); border-radius:50%; background:var(--card); color:var(--muted-strong);
-    box-shadow:0 6px 20px rgba(0,0,0,.14); cursor:pointer;
-    opacity:0; visibility:hidden; transform:translateY(10px) scale(.92);
-    transition:opacity .22s ease, transform .22s ease, visibility .22s, color .15s, border-color .15s;
+    position:fixed; right:26px; bottom:28px; z-index:40;
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    padding:9px 15px; font-size:12px; font-weight:600;
+    border:var(--line); border-radius:999px; background:var(--card); color:var(--muted-strong);
+    box-shadow:0 8px 30px rgba(0,0,0,.14); cursor:pointer;
+    -webkit-backdrop-filter:var(--blur-glass); backdrop-filter:var(--blur-glass);
+    transition:background .15s ease, color .15s ease, border-color .15s ease, transform var(--dur-press) var(--ease-press);
   }
-  .back-to-top.show { opacity:1; visibility:visible; transform:translateY(0) scale(1); }
-  .back-to-top:hover { color:var(--primary); border-color:var(--primary); transform:translateY(-2px); }
+  .back-to-top:hover { color:var(--primary); border-color:var(--primary); background:var(--card-solid); transform:translateY(-2px); }
+  .back-to-top:active { transform:scale(.96); }
   .back-to-top:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
-  .back-to-top svg { width:20px; height:20px; display:block; }
-  @media (max-width: 600px) { .back-to-top { display:none; } }
+  .back-to-top svg { width:15px; height:15px; display:block; }
+  @media (max-width: 600px) { .back-to-top { right:16px; bottom:calc(66px + env(safe-area-inset-bottom)); } }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
 
   /* ---------- v2.1：U4 语法高亮 / E7 登录页 / L4 统计 / L5 文档 ---------- */
@@ -1375,7 +1353,7 @@ const UI_CSS = `
   :root[data-theme="dark"] .hint.box, :root[data-theme="dark"] .confirm-box { background: #2C2C2E; }
   /* 减少动效：尊重系统无障碍偏好，禁用入场与弹簧动画 */
   @media (prefers-reduced-motion: reduce) {
-    .section, .more-menu, .confirm-box, .toast, .back-to-top { animation: none !important; }
+    .section, .confirm-box, .toast, .back-to-top { animation: none !important; }
   }
 `;
 
@@ -1647,31 +1625,27 @@ ${FAVICON_LINK}
         <a class="icon-link" href="https://github.com/CKevens/cloudflare-notify" target="_blank" rel="noopener noreferrer" title="GitHub 项目主页" data-i18n-title="header.github" aria-label="GitHub 项目主页">
           <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
         </a>
-        <span class="more-wrap" id="moreWrap">
-          <button class="ghost" id="btnMore" data-i18n="header.more" aria-haspopup="true" aria-expanded="false" aria-controls="moreMenu" title="更多操作">更多 <span class="caret" aria-hidden="true">▾</span></button>
-          <span class="more-menu" id="moreMenu" role="menu" hidden>
-            <a class="more-item" href="/docs" role="menuitem" data-i18n="nav.docs">API 文档</a>
-            <button class="more-item" id="btnDiag" role="menuitem" style="display:none" data-i18n="header.diag">配置自检</button>
-            <button class="more-item" id="btnHealth" role="menuitem" style="display:none" data-i18n="header.health">服务状态</button>
-          </span>
-        </span>
         <button class="ghost" id="btnLogout" style="display:none" data-i18n="header.logout">退出</button>
       </span>
     </div>
   </header>
 
   <nav class="quick-nav" id="quickNav" aria-label="快捷工具栏">
-    <button type="button" class="quick-action" id="btnQuickCopy" data-i18n-title="quick.copy.tip" title="复制当前站点的发送接口地址">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.6"/><path d="M10.5 5.5V3.6A1.6 1.6 0 0 0 8.9 2H3.6A1.6 1.6 0 0 0 2 3.6v5.3a1.6 1.6 0 0 0 1.6 1.6h1.9"/></svg>
-      <span data-i18n="quick.copy">复制接入地址</span>
+    <a class="quick-action" href="/docs" data-i18n-title="nav.docs" title="API 文档" role="menuitem">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 2.2h5.4L12.5 5.3v8.5H4z"/><path d="M9.4 2.2v3.1h3.1"/><path d="M6 8.5h4.5M6 11h3.2"/></svg>
+      <span data-i18n="nav.docs">API 文档</span>
+    </a>
+    <button type="button" class="quick-action" id="btnDiag" style="display:none" data-i18n-title="header.diag" title="配置自检" role="menuitem">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2 13 4v3.6c0 3-2.1 5.2-5 6.4-2.9-1.2-5-3.4-5-6.4V4z"/><path d="m5.8 7.9 1.5 1.5 3-3.1"/></svg>
+      <span data-i18n="header.diag">配置自检</span>
+    </button>
+    <button type="button" class="quick-action" id="btnHealth" style="display:none" data-i18n-title="header.health" title="服务状态" role="menuitem">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h2.3l1.7-4 2.2 8 1.7-4H14"/></svg>
+      <span data-i18n="header.health">服务状态</span>
     </button>
     <button type="button" class="quick-action" id="btnQuickRefresh" data-i18n-title="quick.refresh.tip" title="刷新消息、统计与连接状态">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 8a5.5 5.5 0 1 1-1.6-3.9"/><path d="M13.5 2.8v2.6h-2.6"/></svg>
       <span data-i18n="quick.refresh">刷新</span>
-    </button>
-    <button type="button" class="quick-action" id="btnQuickTop" data-i18n-title="quick.top.tip" title="回到页面顶部">
-      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3.5"/><path d="M4 7.5 8 3.5l4 4"/></svg>
-      <span data-i18n="quick.top">顶部</span>
     </button>
     <button type="button" class="quiet-toggle" id="btnQuiet" role="switch" aria-checked="false" data-i18n-title="quiet.tip" title="启用或关闭静默时段（消息仍存入通知中心，只暂停外部推送）">
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 9.5A5.5 5.5 0 0 1 6.5 3a5.5 5.5 0 1 0 6.5 6.5z"/></svg>
@@ -2059,7 +2033,8 @@ ${SITE_FOOTER_HTML}
 </div>
 
 <button class="back-to-top" id="btnBackTop" type="button" title="回到顶部" data-i18n-title="header.backTop" aria-label="回到顶部">
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5m0 0-7 7m7-7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 13V3.5"/><path d="M4 7.5 8 3.5l4 4"/></svg>
+  <span data-i18n="quick.top">顶部</span>
 </button>
 
 <div class="toast" id="toast"></div>
@@ -3338,42 +3313,12 @@ ${SITE_FOOTER_HTML}
     if (e.key === 'Escape' && activePopup) closeSidePopup();
   });
 
-  // v3.8.12 快捷工具栏：分区入口已在左侧功能菜单，白框改为全局快捷操作
-  // 复制接入地址（当前站点 /send），刷新消息+统计，回到顶部
+  // v3.8.14 快捷工具栏：API 文档 / 配置自检 / 服务状态 / 刷新；「顶部」移至右下角悬浮按钮
   (function bindQuickActions() {
-    var btnCopy = $('btnQuickCopy'), btnRefresh = $('btnQuickRefresh'), btnTop = $('btnQuickTop');
-    if (btnCopy) btnCopy.addEventListener('click', function () {
-      var url = location.origin + '/send';
-      if (!navigator.clipboard) { toast('当前环境不支持自动复制，请手动复制地址：' + url); return; }
-      navigator.clipboard.writeText(url).then(function () {
-        toast(T('quick.copied', { url: url }));
-      }).catch(function () { toast('复制失败，请手动复制：' + url); });
-    });
+    var btnRefresh = $('btnQuickRefresh');
     if (btnRefresh) btnRefresh.addEventListener('click', function () {
       state.idlePolls = 0;
       loadMessages().then(function () { loadStats(); }).then(function () { toast(T('quick.refreshed')); });
-    });
-    if (btnTop) btnTop.addEventListener('click', scrollTop);
-  })();
-
-  // 更多菜单：展开/收起，点击外部或选择菜单项后关闭
-  (function bindMoreMenu() {
-    var wrap = $('moreWrap'), btn = $('btnMore'), menu = $('moreMenu');
-    if (!wrap || !btn || !menu) return;
-    function close() { wrap.classList.remove('open'); menu.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
-    btn.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var willOpen = menu.hidden;
-      wrap.classList.toggle('open', willOpen);
-      menu.hidden = !willOpen;
-      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    });
-    document.addEventListener('click', function (e) {
-      if (!menu.hidden && !wrap.contains(e.target)) close();
-    });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
-    Array.prototype.forEach.call(menu.querySelectorAll('.more-item'), function (item) {
-      item.addEventListener('click', close);
     });
   })();
 
@@ -3499,12 +3444,7 @@ ${SITE_FOOTER_HTML}
   }
   if ($('btnMobileTop')) $('btnMobileTop').addEventListener('click', scrollTop);
   var backTop = $('btnBackTop');
-  if (backTop) {
-    var onScroll = function () { backTop.classList.toggle('show', window.scrollY > 400); };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    backTop.addEventListener('click', scrollTop);
-  }
+  if (backTop) backTop.addEventListener('click', scrollTop);
   $('btnCodeMore').addEventListener('click', function () {
     stateCodeExpanded = !stateCodeExpanded;
     renderIntegrations();
@@ -7079,7 +7019,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.13';
+const VERSION = '3.8.14';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

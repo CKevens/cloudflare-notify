@@ -81,14 +81,20 @@ ok('主按钮蓝色填充/白字/12px/44px，输入框浅灰无边框聚焦蓝�
   css.includes('button.primary { height: 44px; background: var(--primary); border-color: transparent; color: #fff; font-weight: 600; }') &&
   css.includes('input:focus, textarea:focus {\n    border-color: transparent;\n    box-shadow: 0 0 0 3px rgba(0,122,255,.28);\n  }'));
 ok('禁用态 disabled 有专门样式', css.includes('button:disabled { opacity: .45; cursor: not-allowed;'));
-ok('hover 态覆盖按钮/标签/菜单项', css.includes('button:hover') && css.includes('.intg-tab:hover') && css.includes('.more-menu .more-item:hover'));
+ok('hover 态覆盖按钮/标签/快捷胶囊', css.includes('button:hover') && css.includes('.intg-tab:hover') && css.includes('.quick-nav .quick-action:hover'));
 ok('无障碍键盘焦点环 :focus-visible', css.includes('a:focus-visible, button:focus-visible, [role="switch"]:focus-visible'));
 
 console.log('\n=== 4. 快捷工具栏（DOM + 交互） ===');
 const qActions = Array.from(d.querySelectorAll('#quickNav .quick-action'));
 ok('已移除重复的 9 个分区锚点', d.querySelectorAll('#quickNav a[data-nav]').length === 0);
-ok('快捷工具栏提供 3 个全局操作按钮', qActions.length === 3 &&
-  ['btnQuickCopy','btnQuickRefresh','btnQuickTop'].every(id => !!d.getElementById(id)));
+ok('快捷工具栏提供 API 文档/配置自检/服务状态/刷新 4 个入口', qActions.length === 4 &&
+  ['btnDiag','btnHealth','btnQuickRefresh'].every(id => !!d.getElementById(id)) &&
+  !!d.querySelector('#quickNav a[href="/docs"]'));
+ok('已移除「复制接入地址」「顶部」与顶栏「更多」下拉',
+  !d.getElementById('btnQuickCopy') && !d.getElementById('btnQuickTop') &&
+  !d.getElementById('btnMore') && !d.getElementById('moreMenu'));
+ok('「顶部」按钮移至右下角悬浮胶囊', !!(d.getElementById('btnBackTop') &&
+  d.querySelector('#btnBackTop span[data-i18n="quick.top"]')));
 ok('已移除弹出式导航按钮与面板（点击不再被遮挡）',
   !d.getElementById('btnNavMenu') && !d.getElementById('navPopover') && !d.getElementById('navMenuWrap'));
 ok('CSS 工具栏为 flex 横向 + 自动换行', css.includes('display:flex; align-items:center; gap:8px; flex-wrap:wrap'));

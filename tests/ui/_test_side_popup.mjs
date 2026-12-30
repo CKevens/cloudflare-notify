@@ -1,4 +1,4 @@
-// v3.8.13 左侧功能菜单 + DUX 风格点击弹出窗专项测试（DOM + 交互 + i18n）。
+// v3.8.14 左侧功能菜单 + DUX 风格点击弹出窗专项测试（DOM + 交互 + i18n）。
 import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -90,7 +90,8 @@ ok('Esc 关闭弹窗', pop.hidden === true);
 
 console.log('\n=== 4. 快捷工具栏（已移除重复分区导航） ===');
 ok('顶部白框不再有重复分区锚点', d.querySelectorAll('#quickNav a[data-nav]').length === 0);
-ok('顶部白框提供 3 个全局快捷按钮', ['btnQuickCopy','btnQuickRefresh','btnQuickTop'].every(id => !!d.getElementById(id)));
+ok('顶部白框提供 API 文档/配置自检/服务状态/刷新入口', ['btnDiag','btnHealth','btnQuickRefresh'].every(id => !!d.getElementById(id)) && !!d.querySelector('#quickNav a[href="/docs"]'));
+ok('「更多」下拉已移除，「顶部」在右下角', !d.getElementById('btnMore') && !!d.getElementById('btnBackTop'));
 ok('左侧功能菜单 7 个入口仍可打开弹窗', d.querySelectorAll('#sideMenuGrid .side-item[data-popup]').length === 7);
 
 console.log('\n=== 5. i18n 与业务完整性 ===');
@@ -101,7 +102,7 @@ ok('全部业务表单仍在 DOM 中', ['fTitle','fContent','fAdapters','fTempla
 ok('静默开关仍在 nav-status 前',
   !!(d.getElementById('btnQuiet') && d.querySelector('#quickNav .nav-status') &&
      (d.getElementById('btnQuiet').compareDocumentPosition(d.querySelector('#quickNav .nav-status')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING)));
-ok('版本号 3.8.13', src.includes("const VERSION = '3.8.13';"));
+ok('版本号 3.8.14', src.includes("const VERSION = '3.8.14';"));
 ok('无 JS 运行时错误', errors.length === 0, errors.join(' | '));
 
 console.log('\nresult: pass=' + pass + ' fail=' + fail);

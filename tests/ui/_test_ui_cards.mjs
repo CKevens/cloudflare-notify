@@ -56,7 +56,7 @@ const css = html;
 // 1. v2.7 布局骨架回归
 ok('恢复 v2.7 双列面板', !!d.querySelector('.panel-cols .panel-side') && !!d.querySelector('.panel-cols .panel-main'));
 ok('保留顶部快捷导航', !!d.querySelector('#quickNav .nav-status'));
-ok('快捷工具栏 3 个全局按钮（无重复分区锚点）', d.querySelectorAll('#quickNav a[data-nav]').length === 0 && d.querySelectorAll('#quickNav .quick-action').length === 3);
+ok('快捷工具栏 4 个全局入口（无重复分区锚点）', d.querySelectorAll('#quickNav a[data-nav]').length === 0 && d.querySelectorAll('#quickNav .quick-action').length === 4);
 ok('面板外层不再是整体大卡片', css.includes('.panel { background: transparent; border: 0; box-shadow: none'));
 ok('全宽单列平铺 + 主区统计与通知左右并排', /\.panel-cols\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: 16px/.test(css) && /\.panel-main\s*\{[^}]*display: grid;[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*gap: 16px/.test(css));
 
