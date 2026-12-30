@@ -164,7 +164,7 @@ const SITE_FOOTER_HTML = `
 
 const UI_CSS = `
   /* ---------- v3.7.5 站点页脚：圆角卡片、整行居中，小屏自适应换行，登录页与内页共用 ---------- */
-  /* v3.8.5：与 .wrap 共用 --page-pad 与限宽，保证桌面/移动各断点下页脚横条与上方内容左右严格对齐 */
+  /* v3.8.6：与 .wrap 共用 --page-pad 与限宽，保证桌面/移动各断点下页脚横条与上方内容左右严格对齐 */
   .site-foot {
     margin: 14px auto 0; padding: 0 var(--page-pad) calc(14px + env(safe-area-inset-bottom));
     width: 100%; max-width: min(1440px, 100%); box-sizing: border-box;
@@ -970,7 +970,7 @@ const UI_CSS = `
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
 
   /* ---------- v2.1：U4 语法高亮 / E7 登录页 / L4 统计 / L5 文档 ---------- */
-  /* v3.8.5：代码自动换行（pre-wrap 保留缩进、按词边界折行、超长 URL 才断行），去掉行号列避免折行错位 */
+  /* v3.8.6：代码自动换行（pre-wrap 保留缩进、按词边界折行、超长 URL 才断行），去掉行号列避免折行错位 */
   .code-body { overflow:auto; max-height:230px;
     border-radius:8px; border:var(--line); background:rgba(127,127,127,.08);
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -1190,7 +1190,7 @@ const I18N_JS = `
       'status.connecting': '正在连接…', 'status.live': '已连接', 'status.error': '连接失败',
       'sec.integration': '推送接入', 'sec.channels': '通知渠道', 'sec.rules': '规则与模板',
       'sec.keys': '密钥与轮换', 'sec.send': '发送测试通知', 'sec.list': '最近通知', 'sec.stats': '统计看板',
-      'badge.ways': '10 种方式', 'badge.optional': '可选',
+      'badge.ways': '11 种方式', 'badge.optional': '可选',
       'note.integration': '点标签查看示例，复制后把示例里的密钥换成下方生成的轮换推送密钥即可。',
       'note.channels': '企微 / 钉钉 / 飞书可同时启用。Webhook 只保存在你自己的 KV，面板展示时自动脱敏。',
       'note.rules': '静默时段开关已移到顶部导航栏「已连接」前；时段内的消息仍会存入通知中心，只是不推送到外部渠道。',
@@ -1254,7 +1254,7 @@ const I18N_JS = `
       'status.connecting': 'Connecting…', 'status.live': 'Connected', 'status.error': 'Connection failed',
       'sec.integration': 'Push integrations', 'sec.channels': 'Channels', 'sec.rules': 'Rules & templates',
       'sec.keys': 'Keys & rotation', 'sec.send': 'Send a test', 'sec.list': 'Recent messages', 'sec.stats': 'Statistics',
-      'badge.ways': '10 ways', 'badge.optional': 'Optional',
+      'badge.ways': '11 ways', 'badge.optional': 'Optional',
       'note.integration': 'Pick a tab, copy the sample, then replace the key with the rotating key generated below.',
       'note.channels': 'WeCom / DingTalk / Feishu can be enabled together. Webhooks stay in your own KV and are masked in the panel.',
       'note.rules': 'The quiet-hours switch is now in the top bar before "Connected". Messages during quiet hours are still stored, only outbound pushes are skipped.',
@@ -1467,7 +1467,7 @@ ${FAVICON_LINK}
         <section class="section" id="sec-integration">
           <div class="tool-head">
             <h2 data-i18n="sec.integration">推送接入</h2>
-            <span class="tool-badge" data-i18n="badge.ways">10 种方式</span>
+            <span class="tool-badge" data-i18n="badge.ways">11 种方式</span>
           </div>
           <p class="tool-note" data-i18n="note.integration">点标签查看示例，复制后把示例里的密钥换成下方生成的轮换推送密钥即可。</p>
           <div class="intg-tabs" id="intgTabs"></div>
@@ -1620,9 +1620,9 @@ ${FAVICON_LINK}
           </div>
           <label for="fTemplates">通知模板（JSON）</label>
           <textarea id="fTemplates" style="min-height:76px;font-size:11px" placeholder='{"deploy":{"title":"{title}","content":"{content}"}}'></textarea>
-          <label for="fAdapters">入站来源适配器（JSON）</label>
+          <label for="fAdapters">JSON报文适配器（入站来源，JSON）</label>
           <textarea id="fAdapters" style="min-height:96px;font-size:11px" placeholder='{"vohive2":{"name":"VoHive2","match":{"fields":["event","text","meta"],"hasNoTitle":true},"map":{"title":"[{{meta.device_label}}] {{event}}","content":"{{text}}","type":"text","source":"vohive2"}}}'></textarea>
-          <div class="hint">面向 VoHive2 等报文格式固定的 Webhook：按来源把字段映射到标题与正文，避免正文全进标题被截断。<code>match.fields</code> 按报文特征自动识别（无需改发端），也可用 <code>match.source</code> 或发送时 URL 加 <code>?adapter=名称</code> 精确指定；映射支持 <code>{{字段路径}}</code>（如 <code>{{text}}</code>、<code>{{meta.device_label}}</code>）与 <code>{内置变量}</code>。</div>
+          <div class="hint">通用 JSON 报文适配器：面向 VoHive2 / GitHub / Grafana / NAS 等报文格式固定、发端改不了字段的 Webhook，按来源把字段映射到标题与正文，避免正文全进标题被截断（详见「推送接入 → JSON报文适配器」）。<code>match.fields</code> 按报文特征自动识别（无需改发端），也可用 <code>match.source</code> 或发送时 URL 加 <code>?adapter=名称</code> 精确指定；映射支持 <code>{{字段路径}}</code>（如 <code>{{text}}</code>、<code>{{meta.device_label}}</code>）与 <code>{内置变量}</code>。</div>
           <div class="row">
             <button class="primary" id="btnSaveRules">保存规则</button>
             <button class="ghost" id="btnPreviewVars">预览变量</button>
@@ -1978,14 +1978,32 @@ ${SITE_FOOTER_HTML}
     },
     {
       id: 'vohive2', label: 'VoHive2',
-      name: 'VoHive2 Webhook：固定报文自动映射（入站来源适配器）',
-      scene: '适用：VoHive2 等报文格式固定、发端无法修改字段的 Webhook；正文全在 text、没有 title，需配适配器拆分标题与正文，避免推送因标题长度被截断。',
-      note: '先在「规则与模板 → 入站来源适配器」保存下方 JSON 并保存；发端把 Webhook 地址填成下面第一行即可，无需改动发端格式。match.fields 按报文特征（event/text/meta、无 title）自动识别，也可用 ?adapter=vohive2 精确指定（优先级最高）。映射支持 {{字段路径}}（如 {{text}}、{{meta.device_label}}）与 {内置变量}。',
+      name: 'VoHive2 Webhook：固定报文自动映射（JSON报文适配器预设）',
+      scene: '适用：VoHive2（短信/来电/IP 轮换等事件 → POST 固定 JSON 到本服务 → 企微群机器人/自建应用）。发端只出不进、只能配 urls 与 text_template，外层 JSON 固定为 event/timestamp/text/meta，不会发 title/content/desp，正文全在 text；需配适配器拆分，避免整段短信进标题被 200 字符截断。',
+      note: '先在「规则与模板 → JSON报文适配器」保存下方 JSON；发端把 Webhook 地址填成下面第一行即可，无需改动发端格式。事件类型：sms_received / incoming_call / ip_rotated / notification / raw / webhook_test；text_template 仅支持 text/event/timestamp/device_id/device_name/device_label。match.fields 按报文特征（event/text/meta、无 title）自动识别，也可用 ?adapter=vohive2 精确指定（优先级最高）。映射支持 {{字段路径}} 与 {内置变量}。',
       code: function (o, k) {
-        return '# 1) VoHive2 发端 Webhook 地址（填到 VoHive2 的通知设置）\\n' +
+        return '# 1) VoHive2 发端 Webhook 地址（填到 VoHive2 通知设置的 urls，text_template 无需改动）\\n' +
           o + '/send?token=' + k + '&adapter=vohive2\\n\\n' +
-          '# 2) 面板「规则与模板 → 入站来源适配器」保存以下 JSON（发端无需改动）\\n' +
-          '{ "vohive2": { "name": "VoHive2", "match": { "fields": ["event", "text", "meta"], "hasNoTitle": true }, "map": { "title": "[{{meta.device_label}}] {{event}}", "content": "{{text}}", "type": "text", "source": "vohive2" } } }';
+          '# 2) 面板「规则与模板 → JSON报文适配器」保存以下 JSON（发端无需改动）\\n' +
+          '{ "vohive2": { "name": "VoHive2", "match": { "fields": ["event", "text", "meta"], "hasNoTitle": true }, "map": { "title": "[{{meta.device_label}}] {{event}}", "content": "{{text}}", "type": "text", "source": "vohive2" } } }\\n\\n' +
+          '# 效果：标题为 [设备] 事件码（简短），正文为完整 text（上限 20000 字符，不再被标题长度截断）';
+      }
+    },
+    {
+      id: 'jsonadapter', label: 'JSON报文适配器',
+      name: '通用 JSON 报文适配器：固定格式 Webhook 零改代码接入',
+      scene: '适用：GitHub / Grafana / NAS / 各类设备那些报文格式固定、发端改不了字段的 Webhook；按来源自定义字段映射与标题模板，把任意 JSON 重排为标题与正文，无需改发端或写代码。',
+      note: '在「规则与模板 → JSON报文适配器」按来源配置多条规则。match 支持 fields（按报文特征自动识别）、source（按来源标识）、hasNoTitle（无 title 时命中）；发端地址加 ?adapter=规则名 可精确指定（优先级最高）。map 支持 {{字段路径}}（点号嵌套如 {{meta.device_label}}，兼容扁平点号键）与 {内置变量} 混用，单次替换、控制字符清洗、防原型链、限长。未命中任何规则时按默认 title/text、content/desp/body 处理，完全向后兼容。',
+      code: function (o, k) {
+        return '# 1) 发端 Webhook 地址（加 ?adapter=规则名 精确命中；也可省略靠 match.fields 自动识别）\\n' +
+          o + '/api/send?token=' + k + '&adapter=github\\n\\n' +
+          '# 2) 面板「规则与模板 → JSON报文适配器」保存多条规则（示例：GitHub / Grafana / NAS）\\n' +
+          '{\\n' +
+          '  "github": { "name": "GitHub", "match": { "source": "github" }, "map": { "title": "[GitHub] {{repository.full_name}} {{action}}", "content": "{{issue.title}} · {{issue.body}}", "source": "github" } },\\n' +
+          '  "grafana": { "name": "Grafana", "match": { "fields": ["title", "state", "alerts"] }, "map": { "title": "[Grafana {{state}}] {{title}}", "content": "{{message}}", "type": "markdown", "source": "grafana" } },\\n' +
+          '  "nas": { "name": "NAS", "match": { "fields": ["hostname", "event", "message"], "hasNoTitle": true }, "map": { "title": "[{{hostname}}] {{event}}", "content": "{{message}}", "source": "nas" } }\\n' +
+          '}\\n\\n' +
+          '# 3) 各发端把 Webhook 指向对应地址（?adapter=github / grafana / nas），均无需改报文';
       }
     },
     {
@@ -6241,8 +6259,8 @@ function renderVars(text, data, now) {
   });
 }
 
-// ==================== 入站来源适配器（按来源自定义字段映射） ====================
-// 解决 VoHive2 等「报文固定、发端改不了格式」的 webhook：其正文全在 text 字段，
+// ==================== JSON报文适配器（入站来源适配器，按来源自定义字段映射） ====================
+// 解决 VoHive2 / GitHub / Grafana / NAS 等「报文固定、发端改不了格式」的 webhook：其正文全在 text 字段，
 // 旧逻辑把 text 当标题（title 上限 200、推送侧标题更短），导致内容截断。
 // 适配器在落库前按来源把原始报文重排为 title / content / type / source，
 // 让正文进 content（上限 20000），标题只放简短摘要。
@@ -6686,7 +6704,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.5';
+const VERSION = '3.8.6';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
@@ -6771,8 +6789,8 @@ const OPENAPI_SPEC = {
       put: apiOp('保存通知模板（管理主密钥）', [H_TENANT]),
     },
     '/api/adapters': {
-      get: apiOp('读取入站来源适配器（按来源自定义字段映射）', [H_TENANT]),
-      put: apiOp('保存入站来源适配器（管理主密钥，支持 {{field.path}} 字段映射）', [H_TENANT]),
+      get: apiOp('读取 JSON报文适配器（按来源自定义字段映射）', [H_TENANT]),
+      put: apiOp('保存 JSON报文适配器（管理主密钥，支持 {{field.path}} 字段映射）', [H_TENANT]),
     },
     '/api/settings': {
       get: apiOp('读取静默时段等设置', [H_TENANT]),

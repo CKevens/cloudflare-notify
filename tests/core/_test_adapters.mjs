@@ -285,6 +285,66 @@ section('E. 配置接口与鉴权');
   ok('校验拒绝无匹配条件的适配器', r5.status === 400, String(r5.status));
 }
 
+// ---------- F 通用 JSON报文适配器（GitHub / Grafana / NAS 固定报文） ----------
+section('F. 通用 JSON报文适配器：多来源固定报文零改代码接入');
+{
+  const GENERIC = {
+    github: { name: 'GitHub', match: { source: 'github' },
+      map: { title: '[GitHub] {{repository.full_name}} {{action}}', content: '{{issue.title}} · {{issue.body}}', source: 'github' } },
+    grafana: { name: 'Grafana', match: { fields: ['title', 'state', 'alerts'] },
+      map: { title: '[Grafana {{state}}] {{title}}', content: '{{message}}', type: 'markdown', source: 'grafana' } },
+    nas: { name: 'NAS', match: { fields: ['hostname', 'event', 'message'], hasNoTitle: true },
+      map: { title: '[{{hostname}}] {{event}}', content: '{{message}}', source: 'nas' } },
+  };
+  const env = makeEnv();
+  setAdapters(env, GENERIC);
+
+  // GitHub Webhook：无 title/content，靠 ?adapter=github 精确指定
+  const rGh = await call(env, `${BASE}/api/send?token=${KEY}&adapter=github`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'opened', repository: { full_name: 'CKevens/cloudflare-notify' },
+      issue: { title: 'Issue #1', body: '希望增加通用 JSON 报文适配器' } }),
+  });
+  const mGh = rGh.body.data || {};
+  ok('GitHub 报文映射为标题 + 正文',
+    rGh.status === 200 && mGh.title === '[GitHub] CKevens/cloudflare-notify opened' &&
+    mGh.content === 'Issue #1 · 希望增加通用 JSON 报文适配器' && mGh.source === 'github',
+    mGh.title + '/' + mGh.content);
+
+  // Grafana Alert：靠 match.fields 自动识别，无需改发端
+  const rGr = await call(env, `${BASE}/api/send?token=${KEY}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title: 'CPU 高负载', state: 'alerting', message: 'CPU 92% 持续 5 分钟',
+      alerts: [{ labels: { instance: 'node-1' } }] }),
+  });
+  const mGr = rGr.body.data || {};
+  ok('Grafana 报文按 fields 自动识别并映射',
+    rGr.status === 200 && mGr.title === '[Grafana alerting] CPU 高负载' &&
+    mGr.content === 'CPU 92% 持续 5 分钟' && mGr.type === 'markdown' && mGr.source === 'grafana',
+    mGr.title + '/' + mGr.content);
+
+  // NAS 设备固定报文：有 message 但无 title，靠 match.fields + hasNoTitle
+  const rNas = await call(env, `${BASE}/api/send?token=${KEY}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ hostname: 'NAS-01', event: 'disk_warning', message: '卷 1 剩余空间低于 10%' }),
+  });
+  const mNas = rNas.body.data || {};
+  ok('NAS 设备报文按 fields + hasNoTitle 映射',
+    rNas.status === 200 && mNas.title === '[NAS-01] disk_warning' &&
+    mNas.content === '卷 1 剩余空间低于 10%' && mNas.source === 'nas',
+    mNas.title + '/' + mNas.content);
+
+  // 未命中任何规则时保持默认行为（向后兼容）
+  const rPlain = await call(env, `${BASE}/api/send?token=${KEY}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title: '普通通知', content: '不触发任何适配器' }),
+  });
+  const mPlain = rPlain.body.data || {};
+  ok('未命中规则时保持默认行为（向后兼容）',
+    rPlain.status === 200 && mPlain.title === '普通通知' && mPlain.content === '不触发任何适配器',
+    mPlain.title + '/' + mPlain.content);
+}
+
 console.log('\n========================================');
 console.log(`结果：pass=${pass} fail=${fail}`);
 if (failures.length) { console.log('失败项：'); for (const f of failures) console.log('  - ' + f); process.exitCode = 1; }

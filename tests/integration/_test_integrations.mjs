@@ -45,8 +45,8 @@ try { catalog = extractCatalog(src); ok('INTEGRATIONS 可解析', true); }
 catch (err) { ok('INTEGRATIONS 可解析', false, err.message); catalog = []; }
 
 section('2. 接入方式目录完整性');
-const expectedIds = ['urlget', 'json', 'form', 'serverchan', 'python', 'node', 'ci', 'routerhook', 'vohive2', 'vars'];
-ok('共 10 种接入方式', catalog.length === 10, `实际 ${catalog.length}`);
+const expectedIds = ['urlget', 'json', 'form', 'serverchan', 'python', 'node', 'ci', 'routerhook', 'vohive2', 'jsonadapter', 'vars'];
+ok('共 11 种接入方式', catalog.length === 11, `实际 ${catalog.length}`);
 for (const id of expectedIds) {
   ok(`包含 ${id}`, catalog.some(x => x.id === id));
 }
@@ -104,6 +104,19 @@ ok('VoHive2 示例含 /send?token=&adapter=vohive2 与适配器 JSON', (() => {
     c.includes('"vohive2"') && c.includes('"hasNoTitle": true') &&
     c.includes('"title": "[{{meta.device_label}}] {{event}}"') &&
     c.includes('"content": "{{text}}"');
+})());
+ok('VoHive2 说明覆盖 6 种事件与 text_template 限制', (() => {
+  const item = catalog.find(x => x.id === 'vohive2');
+  return ['sms_received', 'incoming_call', 'ip_rotated', 'notification', 'raw', 'webhook_test']
+    .every(t => item.note.includes(t)) && item.note.includes('text_template') &&
+    item.scene.includes('企微');
+})());
+ok('通用 JSON报文适配器示例含 GitHub / Grafana / NAS 多来源规则', (() => {
+  const c = codeOf('jsonadapter');
+  return c.includes(O + '/api/send?token=' + K + '&adapter=github') &&
+    c.includes('"github"') && c.includes('"grafana"') && c.includes('"nas"') &&
+    c.includes('{{repository.full_name}}') && c.includes('{{message}}') &&
+    c.includes('"hasNoTitle": true');
 })());
 
 // 服务端确实存在这些路由

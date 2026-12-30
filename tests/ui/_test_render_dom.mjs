@@ -57,7 +57,7 @@ let pass = 0, fail = 0;
 function ok(name, cond) { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name); } }
 
 const tabs = d.querySelectorAll('#intgTabs > *');
-ok('接入标签已渲染 (10 个)', tabs.length === 10, 'got ' + tabs.length);
+ok('接入标签已渲染 (11 个)', tabs.length === 11, 'got ' + tabs.length);
 ok('标签文本含 URL 直发', d.querySelector('#intgTabs')?.textContent.includes('URL 直发'));
 ok('标签文本含 RouterHook', d.querySelector('#intgTabs')?.textContent.includes('RouterHook'));
 ok('标签文本含 VoHive2', d.querySelector('#intgTabs')?.textContent.includes('VoHive2'));
