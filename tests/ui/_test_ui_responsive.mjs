@@ -25,7 +25,7 @@ ok('减少动效适配', css.includes('@media (prefers-reduced-motion: reduce)')
 // 2. 弹性布局与限宽
 ok('超宽屏解除限宽', css.includes('.wrap { width:100%; max-width: min(1440px, 100%); }'));
 ok('超宽屏 1440 上限', css.includes('.wrap { max-width:1440px; }'));
-ok('笔记本左列弹性收窄', css.includes('grid-template-columns:minmax(300px,340px) minmax(0,1fr)'));
+ok('笔记本统计卡片收窄为两列', css.includes('.stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }'));
 ok('平板单列', css.includes('.panel-cols { grid-template-columns:1fr; }'));
 ok('统计卡片自适应', css.includes('grid-template-columns:repeat(auto-fit,minmax(150px,1fr))'));
 ok('服务状态自适应', css.includes('grid-template-columns:repeat(auto-fit,minmax(140px,1fr))'));
@@ -58,7 +58,7 @@ ok('微屏收紧间距', css.includes('.section { padding:16px 12px; }'));
 // 6. 版本与兼容
 const VERSION = (fs.readFileSync(new URL('../../worker.js', import.meta.url), 'utf8').match(/const VERSION\s*=\s*'([^']+)'/) || [])[1] || '';
 ok('版本号与源码一致', !!VERSION && html.includes(VERSION), VERSION);
-ok('保留 v2.7 双列骨架', /\.panel-cols\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(320px, 380px\) minmax\(0, 1fr\);[^}]*gap: 18px/.test(css));
+ok('全宽平铺骨架（菜单横排 + 统计/通知并排）', /\.panel-cols\s*\{[^}]*display: grid;[^}]*grid-template-columns: minmax\(0, 1fr\);[^}]*gap: 18px/.test(css) && /\.panel-main\s*\{[^}]*display: grid;[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);[^}]*gap: 18px/.test(css));
 ok('保留方片卡片阴影（Apple 22px 圆角）', css.includes('border-radius: 22px; box-shadow: var(--card-shadow)'));
 
 console.log('result: pass=' + pass + ' fail=' + fail);

@@ -311,24 +311,29 @@ const UI_CSS = `
 
   /* ---------- v3.4 方片卡片：每个模块独立成卡，带柔和阴影 ---------- */
   .panel { background: transparent; border: 0; box-shadow: none; border-radius: 0; overflow: visible; }
-  /* v3.6.3：页面自然滚动，取消两列内部滚动条。两列由内容决定等高（grid stretch），
-     较短列的末卡 flex 拉伸填满；通知消息在卡片内均匀铺开，多余通知靠翻页查看。 */
+  /* v3.8.10：全宽横向平铺。功能菜单横铺一整行，统计看板与最近通知左右并排铺开，
+     页面自然滚动、无内部滚动条，窄屏自动回退单列。 */
   .panel-cols {
-    display: grid; grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
-    gap: 18px; align-items: stretch;
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    gap: 18px; align-items: start;
   }
-  .panel-side, .panel-main {
+  .panel-side {
     display: flex; flex-direction: column; gap: 18px;
     min-width: 0;
   }
+  .panel-main {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px; align-items: stretch;
+    min-width: 0;
+  }
+  .panel-main > #sec-team { grid-column: 1 / -1; }
   .panel-side > .section, .panel-main > .section { flex: 0 0 auto; }
-  /* 末卡拉伸：谁短谁补，两列底部严格齐平，不出现单边空白 */
-  .panel-side > .section:last-child, .panel-main > .section:last-child { flex: 1 1 auto; }
-  /* 通知卡片铺满列高；消息列表从顶部开始排列，最新消息始终在卡片顶部可见，无内部滚动条 */
+  /* 通知卡片铺满列高；消息列表从顶部开始排列，最新消息始终在卡片顶部可见 */
   #sec-list { display: flex; flex-direction: column; min-height: 0; }
   #list { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; }
   @media (max-width: 980px) {
     .panel-cols { grid-template-columns: 1fr; align-items: start; }
+    .panel-main { grid-template-columns: 1fr; align-items: start; }
     .panel-side > .section:last-child, .panel-main > .section:last-child { flex: 0 0 auto; }
     #list { display: block; }
   }
@@ -368,12 +373,13 @@ const UI_CSS = `
 
   /* ---------- v3.8.9：左侧功能菜单 + DUX 风格点击弹出窗 ---------- */
   .side-menu-grid {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex; flex-wrap: wrap;
     gap: 9px; margin-top: 4px;
   }
   .side-item {
-    display: flex; align-items: center; gap: 9px; width: 100%; min-width: 0;
-    padding: 11px 11px; text-align: left; cursor: pointer;
+    display: flex; align-items: center; gap: 9px;
+    flex: 1 1 150px; min-width: 138px; min-height: 0;
+    padding: 11px 12px; text-align: left; cursor: pointer;
     border: 1px solid var(--border); border-radius: 14px; background: var(--bg);
     color: var(--text);
     transition: background .15s, border-color .15s, transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out;
@@ -388,7 +394,7 @@ const UI_CSS = `
   .side-item .side-txt b { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
   .side-item .side-txt small { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
   .side-item .side-arrow { flex: none; font-size: 15px; color: var(--muted); opacity: .65; }
-  @media (max-width: 420px) { .side-menu-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 420px) { .side-item { flex-basis: 100%; } }
 
   /* 弹出遮罩 + 居中圆角卡片（DUX 登录弹窗风格，Apple 设计语言） */
   .side-popup {
@@ -1232,14 +1238,14 @@ const UI_CSS = `
     .tool-note, .hint, .tips-item .tips-txt { font-size:13px; }
     .stat-card .v { font-size:26px; }
   }
-  /* 笔记本 / 小桌面：收窄左列，保住右侧内容宽度 */
+  /* 笔记本 / 小桌面：全宽平铺，统计卡片两列不拥挤 */
   @media (max-width: 1180px) {
     :root { --page-pad: 18px; }
-    .panel-cols { grid-template-columns:minmax(300px,340px) minmax(0,1fr); gap:14px; }
+    .panel-cols { gap:14px; }
     .section { padding:18px 20px; }
-    .stats-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+    .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   }
-  /* 平板：两列改单列，统计与服务状态自适应铺满 */
+  /* 平板：统计与通知改单列，统计与服务状态自适应铺满 */
   @media (max-width: 980px) {
     .panel-cols { grid-template-columns:1fr; }
     .stats-grid { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
@@ -7012,7 +7018,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.9';
+const VERSION = '3.8.10';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
