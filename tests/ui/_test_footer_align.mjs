@@ -37,7 +37,7 @@ ok('≤1180px 断点 --page-pad=20px', Boolean(bp1180));
 ok('≤760px 断点 --page-pad=20px', Boolean(bp760));
 ok('≤380px 断点 --page-pad=20px', Boolean(bp380));
 ok('移动端 .site-foot 断点 padding 也走 var(--page-pad)',
-  /\.site-foot\s*\{\s*padding:\s*0 var\(--page-pad\) calc\(10px/.test(css));
+  /\.site-foot\s*\{\s*padding:\s*0 var\(--page-pad\) 0;/.test(css));
 ok('各断点 .wrap padding 简写左右均用 var(--page-pad)（无写死左右值）',
   !/\.wrap\s*\{\s*padding:\s*\d+px\s+\d+px/.test(css));
 

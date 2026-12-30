@@ -1,4 +1,4 @@
-// v3.8.16 左侧功能菜单 + DUX 风格点击弹出窗专项测试（DOM + 交互 + i18n）。
+// v3.8.17 左侧功能菜单 + DUX 风格点击弹出窗专项测试（DOM + 交互 + i18n）。
 import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -102,7 +102,7 @@ ok('全部业务表单仍在 DOM 中', ['fTitle','fContent','fAdapters','fTempla
 ok('静默开关仍在 nav-status 前',
   !!(d.getElementById('btnQuiet') && d.querySelector('#quickNav .nav-status') &&
      (d.getElementById('btnQuiet').compareDocumentPosition(d.querySelector('#quickNav .nav-status')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING)));
-ok('版本号 3.8.16', src.includes("const VERSION = '3.8.16';"));
+ok('版本号 3.8.17', src.includes("const VERSION = '3.8.17';"));
 ok('无 JS 运行时错误', errors.length === 0, errors.join(' | '));
 
 console.log('\nresult: pass=' + pass + ' fail=' + fail);

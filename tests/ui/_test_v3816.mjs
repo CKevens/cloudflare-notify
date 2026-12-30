@@ -1,4 +1,4 @@
-// v3.8.16 专项测试：统计看板去柱状图并压缩、通知默认 10 条、工具栏按钮缩小、团队版字号收敛、统一苹果字体。
+// v3.8.17 专项测试：统计看板去柱状图并压缩、通知默认 10 条、工具栏按钮缩小、团队版字号收敛、统一苹果字体。
 import { webcrypto } from 'node:crypto';
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 const mod = await import('../../worker.js');
@@ -13,8 +13,8 @@ const css = extract(/<style[^>]*>([\s\S]*?)<\/style>/);
 let pass = 0, fail = 0;
 const ok = (name, cond) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name); } };
 
-console.log('=== v3.8.16 专项 ===');
-ok('版本 3.8.16', html.includes("const VERSION = '3.8.16';") || html.includes('3.8.16'));
+console.log('=== v3.8.17 专项 ===');
+ok('版本 3.8.17', html.includes("const VERSION = '3.8.17';") || html.includes('3.8.17'));
 // 1. 统计看板去两个柱状图 + 压缩
 ok('统计看板无 24 小时/近 14 天柱状图 DOM',
   !html.includes('id="statsHourly"') && !html.includes('id="statsDaily"') &&

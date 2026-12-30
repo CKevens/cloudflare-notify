@@ -207,10 +207,10 @@ const UI_CSS = `
   .site-foot .foot-thanks { color: var(--muted); white-space: nowrap; }
   .site-foot .foot-dot { width:7px; height:7px; flex:none; border-radius:50%; background:#16a34a; box-shadow:0 0 0 3px rgba(22,163,74,.13); }
   @media (max-width: 600px) {
-    /* v3.7.9：内页底部有 fixed 悬浮操作栏（刷新/展开/回到顶部），为文档留出等同高度的空间，
-       否则页脚会被悬浮栏遮住。登录页无悬浮栏，排除。 */
-    body:not(.login-body) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-    .site-foot { padding: 0 var(--page-pad) calc(10px + env(safe-area-inset-bottom)); }
+    /* v3.8.17：内页底部有 fixed 悬浮操作栏（刷新/折叠全部/回到顶部），body 只留出悬浮栏高度 +
+       与顶部对称的一小段间距，避免页脚被遮挡的同时消除过大底部空隙。登录页无悬浮栏，排除。 */
+    body:not(.login-body) { padding-bottom: calc(63px + env(safe-area-inset-bottom)); }
+    .site-foot { padding: 0 var(--page-pad) 0; }
     .site-foot .foot-card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 9px 8px; font-size: clamp(8.8px, 2.85vw, 10.5px); }
     .site-foot .foot-main { flex: 1 1 100%; flex-wrap: nowrap; justify-content: center; gap: 3px 5px; }
     .site-foot .foot-project-wrap { gap: 2px; }
@@ -1065,14 +1065,14 @@ const UI_CSS = `
 
   /* ---------- v2.0：<600px 移动端深度适配 ---------- */
   @media (max-width: 600px) {
-    .wrap { padding:16px var(--page-pad) 78px; }
+    .wrap { padding:16px var(--page-pad) 16px; }
     header.top { align-items:flex-start; }
-    /* 顶部栏：状态/版本一行，操作按钮整行换行且左右对齐 */
-    .status { width:100%; justify-content:flex-start; gap:8px 8px; }
+    /* v3.8.17：顶部栏所有操作按钮（个人版开关 + 主题/EN/GitHub/退出）在一行显示 */
+    .status { width:100%; justify-content:flex-start; flex-wrap:nowrap; gap:7px; }
     .edition-toggle { flex:none; }
-    .status-actions { flex:1 1 100%; display:flex; flex-wrap:wrap; gap:7px; justify-content:flex-start; }
-    .status .ghost, .status .icon-link { height:34px; padding:0 9px; font-size:12px; }
-    .status .icon-link { width:34px; padding:0; }
+    .status-actions { flex:0 1 auto; display:flex; flex-wrap:nowrap; gap:6px; justify-content:flex-start; }
+    .status .ghost, .status .icon-link { height:34px; padding:0 8px; font-size:12px; }
+    .status .icon-link { width:34px; padding:0; flex:none; }
     .brand h1 { font-size:17px; }
     .section { padding:18px 16px; }
     .panel-cols { grid-template-columns:1fr; }
@@ -1113,7 +1113,8 @@ const UI_CSS = `
   .back-to-top:active { transform:scale(.96); }
   .back-to-top:focus-visible { outline:2px solid var(--primary); outline-offset:3px; }
   .back-to-top svg { width:15px; height:15px; display:block; }
-  @media (max-width: 600px) { .back-to-top { right:16px; bottom:calc(66px + env(safe-area-inset-bottom)); } }
+  /* v3.8.17：手机版底部栏已含「回到顶部」，隐藏右下角悬浮「顶部」按钮避免功能重叠 */
+  @media (max-width: 600px) { .back-to-top { display:none !important; } }
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
 
   /* ---------- v2.1：U4 语法高亮 / E7 登录页 / L4 统计 / L5 文档 ---------- */
@@ -1262,7 +1263,7 @@ const UI_CSS = `
   /* 手机：长文本换行，操作条与提示避让底部导航 */
   @media (max-width: 600px) {
     :root { --space-page:12px; }
-    .wrap { padding:12px var(--page-pad) calc(78px + env(safe-area-inset-bottom)); }
+    .wrap { padding:12px var(--page-pad) 12px; }
     .intg-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .intg-tab { font-size:10.5px; }
     .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -6989,7 +6990,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.16';
+const VERSION = '3.8.17';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
