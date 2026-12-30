@@ -1,4 +1,4 @@
-// v3.8.17 专项测试：手机版底部空隙与顶部对称、隐藏右下角「顶部」按钮、顶部操作按钮一行显示。
+// v3.8.18 专项测试：手机版底部空隙与顶部对称、隐藏右下角「顶部」按钮、顶部操作按钮一行显示。
 import { webcrypto } from 'node:crypto';
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 const mod = await import('../../worker.js');
@@ -13,8 +13,8 @@ const css = extract(/<style[^>]*>([\s\S]*?)<\/style>/);
 let pass = 0, fail = 0;
 const ok = (name, cond) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name); } };
 
-console.log('=== v3.8.17 移动端专项 ===');
-ok('版本 3.8.17', html.includes("const VERSION = '3.8.17';") || html.includes('3.8.17'));
+console.log('=== v3.8.18 移动端专项 ===');
+ok('版本 3.8.18', html.includes("const VERSION = '3.8.18';") || html.includes('3.8.18'));
 // 1. 底部空隙与顶部对称
 ok('移动端 .wrap 上下 padding 对称（16px）', css.includes('.wrap { padding:16px var(--page-pad) 16px; }'));
 ok('手机断点 .wrap 上下 padding 对称（12px）', css.includes('.wrap { padding:12px var(--page-pad) 12px; }'));

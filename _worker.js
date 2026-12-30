@@ -1149,6 +1149,9 @@ const UI_CSS = `
   .stat-card .v { font-size:20px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; letter-spacing:-.3px; }
   .stat-card .k { font-size:11.5px; color:var(--muted-strong); margin-top:4px; font-weight:500; }
   /* v3.8.16：去掉两个柱状图后压缩统计看板占用，保留来源分布/渠道投递与采样脚注 */
+  /* v3.8.18：来源分布与渠道投递左右两列并排，进一步压缩统计看板纵向占用 */
+  .stat-split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:10px; }
+  .stat-split .stat-block { margin-top:0; min-width:0; }
   .stat-block { margin-top:10px; }
   .stat-block h3 { font-size:12px; margin:0 0 6px; color:var(--muted-strong); font-weight:650; }
   .stat-row { display:flex; align-items:center; gap:9px; font-size:12px; margin:5px 0; }
@@ -1174,6 +1177,7 @@ const UI_CSS = `
 
   @media (max-width: 600px) {
     .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .stat-split { grid-template-columns:1fr; gap:10px; }
     .stat-row .n { max-width:52%; }
     .doc-table { font-size:11px; }
   }
@@ -1945,8 +1949,10 @@ ${FAVICON_LINK}
             <span class="tool-badge" id="statsBadge">读取中</span>
           </div>
           <div class="stats-grid" id="statsCards"><div class="stat-card sk" aria-busy="true" aria-label="统计加载中"><div class="sk-line wide"></div><div class="sk-line" style="margin-top:9px;width:52%"></div></div></div>
-          <div class="stat-block"><h3 data-i18n="stats.sources">来源分布</h3><div id="statsSources"></div></div>
-          <div class="stat-block"><h3 data-i18n="stats.channels">渠道投递</h3><div id="statsChannels"></div></div>
+          <div class="stat-split">
+            <div class="stat-block"><h3 data-i18n="stats.sources">来源分布</h3><div id="statsSources"></div></div>
+            <div class="stat-block"><h3 data-i18n="stats.channels">渠道投递</h3><div id="statsChannels"></div></div>
+          </div>
           <div class="stat-foot" id="statsNote"></div>
         </section>
 
@@ -6990,7 +6996,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.17';
+const VERSION = '3.8.18';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
