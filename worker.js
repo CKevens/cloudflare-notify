@@ -1597,6 +1597,9 @@ ${FAVICON_LINK}
           </div>
           <label for="fTemplates">通知模板（JSON）</label>
           <textarea id="fTemplates" style="min-height:76px;font-size:11px" placeholder='{"deploy":{"title":"{title}","content":"{content}"}}'></textarea>
+          <label for="fAdapters">入站来源适配器（JSON）</label>
+          <textarea id="fAdapters" style="min-height:96px;font-size:11px" placeholder='{"vohive2":{"name":"VoHive2","match":{"fields":["event","text","meta"],"hasNoTitle":true},"map":{"title":"[{{meta.device_label}}] {{event}}","content":"{{text}}","type":"text","source":"vohive2"}}}'></textarea>
+          <div class="hint">面向 VoHive2 等报文格式固定的 Webhook：按来源把字段映射到标题与正文，避免正文全进标题被截断。<code>match.fields</code> 按报文特征自动识别（无需改发端），也可用 <code>match.source</code> 或发送时 URL 加 <code>?adapter=名称</code> 精确指定；映射支持 <code>{{字段路径}}</code>（如 <code>{{text}}</code>、<code>{{meta.device_label}}</code>）与 <code>{内置变量}</code>。</div>
           <div class="row">
             <button class="primary" id="btnSaveRules">保存规则</button>
             <button class="ghost" id="btnPreviewVars">预览变量</button>
@@ -3191,7 +3194,11 @@ ${SITE_FOOTER_HTML}
     }).then(function (data) {
       state.templates = data.templates || {};
       $('fTemplates').value = JSON.stringify(state.templates, null, 2);
-      $('ruleBadge').textContent = Object.keys(state.templates).length + ' 个模板';
+      return api('/api/adapters');
+    }).then(function (data) {
+      state.adapters = data.adapters || {};
+      $('fAdapters').value = JSON.stringify(state.adapters, null, 2);
+      $('ruleBadge').textContent = Object.keys(state.templates).length + ' 模板 · ' + Object.keys(state.adapters).length + ' 适配器';
     }).catch(function (err) {
       if (err.message !== 'unauthorized') setInline('ruleStatus', 'err', '规则读取失败：' + err.message);
     });
@@ -3209,6 +3216,9 @@ ${SITE_FOOTER_HTML}
     var templates;
     try { templates = JSON.parse($('fTemplates').value.trim() || '{}'); }
     catch (e) { setInline('ruleStatus', 'err', '模板 JSON 格式不正确：' + e.message); return; }
+    var adapters;
+    try { adapters = JSON.parse($('fAdapters').value.trim() || '{}'); }
+    catch (e) { setInline('ruleStatus', 'err', '适配器 JSON 格式不正确：' + e.message); return; }
     var btn = this;
     btn.disabled = true;
     api('/api/settings', {
@@ -3217,12 +3227,18 @@ ${SITE_FOOTER_HTML}
       return api('/api/templates', {
         method: 'PUT', headers: { 'X-Token': mt }, body: JSON.stringify({ templates: templates }),
       });
+    }).then(function () {
+      return api('/api/adapters', {
+        method: 'PUT', headers: { 'X-Token': mt }, body: JSON.stringify({ adapters: adapters }),
+      });
     }).then(function (data) {
-      state.templates = data.templates || {};
+      state.adapters = data.adapters || {};
+      state.templates = templates;
       state.settings = settings;
+      $('fAdapters').value = JSON.stringify(state.adapters, null, 2);
       $('fTemplates').value = JSON.stringify(state.templates, null, 2);
-      $('ruleBadge').textContent = Object.keys(state.templates).length + ' 个模板';
-      setInline('ruleStatus', 'ok', '规则与模板已保存。');
+      $('ruleBadge').textContent = Object.keys(state.templates).length + ' 模板 · ' + Object.keys(state.adapters).length + ' 适配器';
+      setInline('ruleStatus', 'ok', '规则、模板与适配器已保存。');
     }).catch(function (err) {
       setInline('ruleStatus', 'err', '保存失败：' + err.message);
     }).finally(function () { btn.disabled = false; });
@@ -4379,6 +4395,7 @@ const SENDKEY_KEY = 'meta:sendkey';
 const ROTATED_AT_KEY = 'meta:sendkey_rotated_at';
 const CHANNELS_KEY = 'meta:channels';
 const TEMPLATES_KEY = 'meta:templates';
+const ADAPTERS_KEY = 'meta:adapters';
 const SETTINGS_KEY = 'meta:settings';
 const AUDIT_KEY = 'meta:audit';
 const TENANTS_KEY = 'meta:tenants';
@@ -6155,6 +6172,181 @@ function renderVars(text, data, now) {
   });
 }
 
+// ==================== 入站来源适配器（按来源自定义字段映射） ====================
+// 解决 VoHive2 等「报文固定、发端改不了格式」的 webhook：其正文全在 text 字段，
+// 旧逻辑把 text 当标题（title 上限 200、推送侧标题更短），导致内容截断。
+// 适配器在落库前按来源把原始报文重排为 title / content / type / source，
+// 让正文进 content（上限 20000），标题只放简短摘要。
+
+const ADAPTER_MAX = 30;
+const ADAPTER_FIELD_MAX = 120;       // 单个映射字段模板最大长度
+const ADAPTER_TITLE_LEN = 200;       // 映射后标题上限（与 saveMessage 一致）
+const ADAPTER_CONTENT_LEN = 20000;   // 映射后正文上限（与 saveMessage 一致）
+const ADAPTER_PATH_RE = /^[A-Za-z0-9_.-]{1,80}$/;
+const ADAPTER_TOKEN_RE = /\{\{\s*([A-Za-z0-9_.-]+)\s*\}\}/g;
+const ADAPTER_FORBIDDEN_SEG = /^(?:__proto__|constructor|prototype)$/;
+
+/** 读取入站来源适配器表（id -> 规则），损坏时安全回退空表 */
+async function readAdapters(env) {
+  try {
+    if (!env || !env.NOTIFICATIONS) return {};
+    const raw = await env.NOTIFICATIONS.get(ADAPTERS_KEY);
+    if (!raw) return {};
+    const v = JSON.parse(raw);
+    return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+/** 校验并归一化适配器配置；非法配置直接抛错，由接口转成 400 */
+function normalizeAdapters(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) throw new Error('适配器配置必须是对象');
+  const ids = Object.keys(input);
+  if (ids.length > ADAPTER_MAX) throw new Error('适配器数量最多 ' + ADAPTER_MAX + ' 个');
+  const out = {};
+  for (const id of ids) {
+    if (!/^[A-Za-z0-9_-]{1,40}$/.test(id)) throw new Error('适配器标识只能包含字母、数字、下划线和短横线：' + id.slice(0, 40));
+    const a = input[id];
+    if (!a || typeof a !== 'object' || Array.isArray(a)) throw new Error('适配器 ' + id + ' 格式不正确');
+    const match = a.match && typeof a.match === 'object' ? a.match : {};
+    const map = a.map && typeof a.map === 'object' ? a.map : {};
+    const cleanMatch = {};
+    if (match.source != null) {
+      const s = String(match.source).trim().slice(0, 80);
+      if (s) cleanMatch.source = s.toLowerCase();
+    }
+    if (Array.isArray(match.fields)) {
+      cleanMatch.fields = match.fields
+        .map((f) => String(f || '').trim())
+        .filter((f) => ADAPTER_PATH_RE.test(f) && !f.split('.').some((seg) => ADAPTER_FORBIDDEN_SEG.test(seg)))
+        .slice(0, 12);
+    }
+    if (match.hasNoTitle != null) cleanMatch.hasNoTitle = Boolean(match.hasNoTitle);
+    if (!cleanMatch.source && !(cleanMatch.fields && cleanMatch.fields.length)) {
+      throw new Error('适配器 ' + id + ' 至少需要一个匹配条件（source 或 fields）');
+    }
+    const cleanMap = {};
+    for (const key of ['title', 'content', 'type', 'source']) {
+      if (map[key] != null) cleanMap[key] = String(map[key]).slice(0, ADAPTER_FIELD_MAX);
+    }
+    if (!cleanMap.title && !cleanMap.content) {
+      throw new Error('适配器 ' + id + ' 的 title 与 content 映射不能同时为空');
+    }
+    out[id] = {
+      name: String(a.name || id).trim().slice(0, 60),
+      match: cleanMatch,
+      map: cleanMap,
+    };
+  }
+  return out;
+}
+
+/** 按点号路径安全读取原始报文字段，禁止原型链段；兼容 GET query 的扁平点号键 */
+function getInboundField(data, path) {
+  if (!data || typeof data !== 'object' || !ADAPTER_PATH_RE.test(String(path || ''))) return '';
+  const p = String(path);
+  const segs = p.split('.');
+  if (segs.some((seg) => ADAPTER_FORBIDDEN_SEG.test(seg))) return '';
+  // 扁平键优先：GET /send?meta.device_label=xxx 会以字面键进入 data
+  if (Object.prototype.hasOwnProperty.call(data, p)) {
+    const flat = data[p];
+    return flat == null ? '' : (typeof flat === 'object' ? JSON.stringify(flat) : String(flat));
+  }
+  let cur = data;
+  for (const seg of segs) {
+    if (!cur || typeof cur !== 'object' || !Object.prototype.hasOwnProperty.call(cur, seg)) return '';
+    cur = cur[seg];
+  }
+  if (cur == null) return '';
+  return typeof cur === 'object' ? JSON.stringify(cur) : String(cur);
+}
+
+/** 清洗字段值：去控制字符、限长；可选仅保留首行（用于标题摘要） */
+function sanitizeAdapterValue(val, maxLen, firstLine) {
+  let s = String(val == null ? '' : val).replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+  if (firstLine) {
+    const nl = s.indexOf('\n');
+    if (nl >= 0) s = s.slice(0, nl).trim();
+  }
+  return s.slice(0, maxLen);
+}
+
+/** 渲染适配器映射模板：{{field.path}} 从原始报文取值，单次替换不二次解析 */
+function renderAdapterMap(tpl, data, maxLen, firstLine) {
+  const s = String(tpl == null ? '' : tpl);
+  if (!s) return '';
+  if (s.indexOf('{{') === -1) return sanitizeAdapterValue(s, maxLen, firstLine);
+  const out = s.replace(ADAPTER_TOKEN_RE, (full, path) => {
+    const val = getInboundField(data, path);
+    if (!val) return '';
+    // 占位符内容做单行化与限长，避免整段正文挤进标题
+    return sanitizeAdapterValue(val, firstLine ? maxLen : ADAPTER_CONTENT_LEN, firstLine);
+  });
+  return sanitizeAdapterValue(out, maxLen, firstLine);
+}
+
+/** 判断一条适配器是否命中当前入站报文 */
+function matchAdapter(rule, data, sourceHint) {
+  const m = rule.match || {};
+  const src = String((data && data.source) || sourceHint || '').trim().toLowerCase();
+  if (m.source) {
+    if (src !== m.source) return false;
+  }
+  if (Array.isArray(m.fields) && m.fields.length) {
+    for (const f of m.fields) {
+      const v = getInboundField(data, f);
+      if (!v || !String(v).trim()) return false;
+    }
+  }
+  if (m.hasNoTitle) {
+    // 只检查标准标题/正文字段；text 是 VoHive2 等待映射的正文源，不算「已有标题」
+    if (String((data && data.title) || '').trim()) return false;
+    if (String((data && data.content) || (data && data.desp) || (data && data.body) || '').trim()) return false;
+  }
+  return true;
+}
+
+/**
+ * 按来源选择并应用适配器。命中时返回映射后的新数据对象；未命中返回原数据。
+ * 匹配优先级：显式 adapter 参数（URL ?adapter=）> 规则声明顺序。
+ */
+async function applyAdapter(env, data, meta) {
+  const input = data && typeof data === 'object' ? data : {};
+  const adapters = await readAdapters(env);
+  const ids = Object.keys(adapters);
+  if (!ids.length) return input;
+  const explicit = String((meta && meta.adapter) || input.adapter || '').trim().toLowerCase();
+  const sourceHint = String((meta && meta.source) || '').trim().toLowerCase();
+  let rule = null;
+  if (explicit && adapters[explicit]) {
+    rule = adapters[explicit];
+  } else {
+    for (const id of ids) {
+      if (matchAdapter(adapters[id], input, sourceHint)) { rule = adapters[id]; break; }
+    }
+  }
+  if (!rule) return input;
+  const map = rule.map || {};
+  const out = Object.assign({}, input);
+  const now = new Date();
+  if (map.title) {
+    const rawTitle = renderAdapterMap(map.title, input, ADAPTER_TITLE_LEN, false);
+    out.title = renderVars(rawTitle, input, now);
+    // 清除原始 text 别名：映射标题为空时不回退把长正文重新塞进标题
+    delete out.text;
+  }
+  if (map.content) {
+    const rawContent = renderAdapterMap(map.content, input, ADAPTER_CONTENT_LEN, false);
+    out.content = renderVars(rawContent, input, now);
+    delete out.desp;
+    delete out.body;
+  }
+  if (map.type) out.type = renderAdapterMap(map.type, input, 40, false) || out.type;
+  if (map.source) out.source = renderAdapterMap(map.source, input, 100, false) || out.source;
+  return out;
+}
+
 async function createMessage(env, data, meta) {
   const input = data || {};
   const idemKey = getIdempotencyKey(meta, input);
@@ -6171,8 +6363,9 @@ async function createMessage(env, data, meta) {
   if (quotaLimited) { await releaseIdempotency(env, idem); return quotaLimited; }
 
   const now = new Date();
-  let src = input;
-  const templateName = String(input.template || '').trim();
+  // 入站来源适配器：按来源把固定格式报文重排为 title/content，避免正文全挤进标题被截断
+  let src = await applyAdapter(env, input, meta);
+  const templateName = String(src.template || '').trim();
   if (templateName) {
     const templates = await readTemplates(env);
     const tpl = templates[templateName];
@@ -6180,9 +6373,9 @@ async function createMessage(env, data, meta) {
       await releaseIdempotency(env, idem);
       return json({ ok: false, error: '模板不存在：' + templateName.slice(0, 40) }, 400);
     }
-    src = Object.assign({}, input, {
-      title: input.title || input.text || tpl.title,
-      content: input.content || input.desp || input.body || tpl.content,
+    src = Object.assign({}, src, {
+      title: src.title || src.text || tpl.title,
+      content: src.content || src.desp || src.body || tpl.content,
     });
   }
 
@@ -6244,8 +6437,9 @@ async function serverchanSend(env, key, data, meta) {
       { 'Retry-After': '1' });
   }
   const now = new Date();
-  const title = renderVars(String(data.title || data.text || '').trim(), data, now);
-  const desp = renderVars(String(data.desp || data.content || data.body || '').trim(), data, now);
+  const src = await applyAdapter(env, data, meta);
+  const title = renderVars(String(src.title || src.text || '').trim(), src, now);
+  const desp = renderVars(String(src.desp || src.content || src.body || '').trim(), src, now);
   if (!title && !desp) {
     await releaseIdempotency(env, idem);
     return json({ code: 1, errno: 1, errmsg: '标题或正文不能为空', message: 'empty content' }, 400);
@@ -6254,8 +6448,8 @@ async function serverchanSend(env, key, data, meta) {
   const message = await saveMessage(env, {
     title: title || '（无标题）',
     content: desp,
-    type: data.type || 'markdown',
-    source: data.source || 'serverchan',
+    type: src.type || 'markdown',
+    source: src.source || 'serverchan',
   }, seq);
   const delivery = await dispatchChannels(env, message);
   const reach = await dispatchReach(env, message);
@@ -6423,7 +6617,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.7.9';
+const VERSION = '3.8.0';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
@@ -6506,6 +6700,10 @@ const OPENAPI_SPEC = {
     '/api/templates': {
       get: apiOp('读取通知模板', [H_TENANT]),
       put: apiOp('保存通知模板（管理主密钥）', [H_TENANT]),
+    },
+    '/api/adapters': {
+      get: apiOp('读取入站来源适配器（按来源自定义字段映射）', [H_TENANT]),
+      put: apiOp('保存入站来源适配器（管理主密钥，支持 {{field.path}} 字段映射）', [H_TENANT]),
     },
     '/api/settings': {
       get: apiOp('读取静默时段等设置', [H_TENANT]),
@@ -6814,6 +7012,8 @@ export default {
         }
         return await createMessage(env, body, {
           idempotencyKey: request.headers.get('X-Idempotency-Key'),
+          adapter: url.searchParams.get('adapter'),
+          source: url.searchParams.get('source'),
         });
       }
 
@@ -6830,6 +7030,8 @@ export default {
         if (!data.source) data.source = 'url';
         return await createMessage(env, data, {
           idempotencyKey: request.headers.get('X-Idempotency-Key'),
+          adapter: url.searchParams.get('adapter'),
+          source: url.searchParams.get('source'),
         });
       }
 
@@ -7023,6 +7225,29 @@ export default {
         }, env);
         await appendAudit(env, 'reach.test', 'id=' + id + ' type=' + target.type + ' ok=' + (result.ok ? 1 : 0));
         return json(Object.assign({ ok: result.ok }, result), result.ok ? 200 : 502);
+      }
+
+      // 入站来源适配器（读取：查看权限；保存：管理主密钥）
+      if (path === '/api/adapters' && method === 'GET') {
+        if (!(await hasReadPermission(request, url, env))) {
+          return json({ ok: false, error: 'unauthorized' }, 401);
+        }
+        return json({ ok: true, adapters: await readAdapters(env) });
+      }
+      if (path === '/api/adapters' && method === 'PUT') {
+        if (!hasAdminPermission(request, url, env)) {
+          return json({ ok: false, error: 'unauthorized: 需要管理主密钥 SEND_TOKEN' }, 401);
+        }
+        const sig = await verifyInboundSignature(request, env);
+        if (!sig.ok) return json({ ok: false, error: sig.error }, 403);
+        const body = await parseBody(request);
+        let next;
+        try { next = normalizeAdapters(body && body.adapters ? body.adapters : body); }
+        catch (e) { return json({ ok: false, error: e && e.message ? e.message : '适配器配置无效' }, 400); }
+        await env.NOTIFICATIONS.put(ADAPTERS_KEY, JSON.stringify(next));
+        await bumpVersion(env);
+        await appendAudit(env, 'adapters.update', Object.keys(next).join(','));
+        return json({ ok: true, adapters: next });
       }
 
       // 通知模板（读取：查看权限；保存：管理主密钥）
@@ -7289,6 +7514,8 @@ export default {
           : await parseBody(request);
         return await serverchanSend(env, key, data, {
           idempotencyKey: request.headers.get('X-Idempotency-Key'),
+          adapter: url.searchParams.get('adapter'),
+          source: url.searchParams.get('source'),
         });
       }
 
