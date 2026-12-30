@@ -157,13 +157,13 @@ ok('登录场景 min-height 归零', src.includes('.login-scene {\n    min-heigh
 ok('CSP 未放行外部图片（用内联 SVG）', src.includes("img-src 'self' data:"));
 
 section('7. 响应式与版本号');
-ok('版本号 3.8.4', src.includes("const VERSION = '3.8.4';"));
-ok('页脚含 max-width 1220', src.includes('max-width: 1220px'));
+ok('版本号 3.8.5', src.includes("const VERSION = '3.8.5';"));
+ok('页脚与 .wrap 共用限宽 min(1440px, 100%)', (src.match(/max-width: min\(1440px, 100%\)/g) || []).length >= 2);
 ok('页脚 flex-wrap 居中', src.includes('flex-wrap: wrap; gap: 8px 18px'));
 ok('页脚有移动断点', /@media \(max-width: 600px\)[\s\S]{0,600}\.site-foot/.test(src));
 ok('chip-group flex', src.includes('.chip-group { display:inline-flex'));
 ok('_worker.js 与 worker.js 一致', fs.readFileSync(new URL('../../_worker.js', import.meta.url), 'utf8') === src);
-ok('package.json 版本 3.8.4', JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version === '3.8.4');
+ok('package.json 版本 3.8.5', JSON.parse(fs.readFileSync(new URL('../../package.json', import.meta.url), 'utf8')).version === '3.8.5');
 
 console.log('\n通过 ' + pass + ' / 失败 ' + fail);
 process.exit(fail ? 1 : 0);

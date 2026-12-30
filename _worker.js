@@ -164,9 +164,10 @@ const SITE_FOOTER_HTML = `
 
 const UI_CSS = `
   /* ---------- v3.7.5 站点页脚：圆角卡片、整行居中，小屏自适应换行，登录页与内页共用 ---------- */
+  /* v3.8.5：与 .wrap 共用 --page-pad 与限宽，保证桌面/移动各断点下页脚横条与上方内容左右严格对齐 */
   .site-foot {
-    margin: 14px auto 0; padding: 0 20px calc(14px + env(safe-area-inset-bottom));
-    width: 100%; max-width: 1220px; box-sizing: border-box;
+    margin: 14px auto 0; padding: 0 var(--page-pad) calc(14px + env(safe-area-inset-bottom));
+    width: 100%; max-width: min(1440px, 100%); box-sizing: border-box;
   }
   .site-foot .foot-card {
     display: flex; align-items: center; justify-content: center;
@@ -196,7 +197,7 @@ const UI_CSS = `
     /* v3.7.9：内页底部有 fixed 悬浮操作栏（刷新/展开/回到顶部），为文档留出等同高度的空间，
        否则页脚会被悬浮栏遮住。登录页无悬浮栏，排除。 */
     body:not(.login-body) { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-    .site-foot { padding: 0 8px calc(10px + env(safe-area-inset-bottom)); }
+    .site-foot { padding: 0 var(--page-pad) calc(10px + env(safe-area-inset-bottom)); }
     .site-foot .foot-card { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 9px 8px; font-size: clamp(8.8px, 2.85vw, 10.5px); }
     .site-foot .foot-main { flex: 1 1 100%; flex-wrap: nowrap; justify-content: center; gap: 3px 5px; }
     .site-foot .foot-project-wrap { gap: 2px; }
@@ -210,6 +211,7 @@ const UI_CSS = `
     .site-foot .foot-pill { padding: 2px 4px; }
   }
   :root {
+    --page-pad: 20px;
     --bg: #f4f6fa;
     --card: #ffffff;
     --text: #1f2430;
@@ -255,7 +257,7 @@ const UI_CSS = `
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
-  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px 20px 56px; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 28px var(--page-pad) 56px; }
 
   /* ---------- 页头 ---------- */
   header.top {
@@ -918,7 +920,7 @@ const UI_CSS = `
 
   /* ---------- v2.0：<600px 移动端深度适配 ---------- */
   @media (max-width: 600px) {
-    .wrap { padding:16px 12px 78px; }
+    .wrap { padding:16px var(--page-pad) 78px; }
     header.top { align-items:flex-start; }
     /* 顶部栏：状态/版本一行，操作按钮整行换行且左右对齐 */
     .status { width:100%; justify-content:flex-start; gap:8px 8px; }
@@ -968,7 +970,7 @@ const UI_CSS = `
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
 
   /* ---------- v2.1：U4 语法高亮 / E7 登录页 / L4 统计 / L5 文档 ---------- */
-  /* v3.8.4：代码自动换行（pre-wrap 保留缩进、按词边界折行、超长 URL 才断行），去掉行号列避免折行错位 */
+  /* v3.8.5：代码自动换行（pre-wrap 保留缩进、按词边界折行、超长 URL 才断行），去掉行号列避免折行错位 */
   .code-body { overflow:auto; max-height:230px;
     border-radius:8px; border:var(--line); background:rgba(127,127,127,.08);
     font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
@@ -1093,7 +1095,7 @@ const UI_CSS = `
   }
   /* 笔记本 / 小桌面：收窄左列，保住右侧内容宽度 */
   @media (max-width: 1180px) {
-    .wrap { padding-left:18px; padding-right:18px; }
+    :root { --page-pad: 18px; }
     .panel-cols { grid-template-columns:minmax(300px,340px) minmax(0,1fr); gap:14px; }
     .section { padding:18px 20px; }
     .stats-grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
@@ -1107,7 +1109,8 @@ const UI_CSS = `
   }
   /* 小平板 / 大手机：长标题换行，头部与详情留白收紧 */
   @media (max-width: 760px) {
-    .wrap { padding:14px 12px 72px; }
+    :root { --page-pad: 12px; }
+    .wrap { padding:14px var(--page-pad) 72px; }
     .intg-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .reach-type-grid { grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); }
     .tool-head { flex-wrap:wrap; }
@@ -1122,7 +1125,7 @@ const UI_CSS = `
   /* 手机：长文本换行，操作条与提示避让底部导航 */
   @media (max-width: 600px) {
     :root { --space-page:12px; }
-    .wrap { padding:12px 12px calc(78px + env(safe-area-inset-bottom)); }
+    .wrap { padding:12px var(--page-pad) calc(78px + env(safe-area-inset-bottom)); }
     .intg-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
     .intg-tab { font-size:10.5px; }
     .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
@@ -1139,7 +1142,7 @@ const UI_CSS = `
   }
   /* 超小屏：更紧的间距与字号，仍保留两列统计 */
   @media (max-width: 380px) {
-    .wrap { padding-left:10px; padding-right:10px; }
+    :root { --page-pad: 10px; }
     .section { padding:16px 12px; }
     .intg-tab { font-size:10px; padding:8px 2px; }
     .stat-card .v { font-size:18px; }
@@ -6683,7 +6686,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.4';
+const VERSION = '3.8.5';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
