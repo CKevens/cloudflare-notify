@@ -1,4 +1,4 @@
-// v3.8.41 专项测试：网站 favicon 换成最新版 Apple 蓝品牌图标（与页面 logo 一致）。
+// v3.8.42 专项测试：网站 favicon 换成最新版 Apple 蓝品牌图标（与页面 logo 一致）。
 // 旧 favicon 为 v3.6.6 紫色渐变 #8b6cf6→#5b3fd6；全站 logo 已升级为 Apple 蓝 #007AFF
 // 圆角方块 + 白色四角星，本版把 favicon 同步为同款，内联 data URI 无需额外文件/请求。
 import { webcrypto } from 'node:crypto';
@@ -18,8 +18,8 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.41 网站 icon 更新专项 ===');
-ok('版本 3.8.41', loginHtml.includes('3.8.41'));
+console.log('=== v3.8.42 网站 icon 更新专项 ===');
+ok('版本 3.8.42', loginHtml.includes('3.8.42'));
 ok('FAVICON_LINK 用 Apple 蓝 #007AFF 圆角方块', src.includes('<rect width="64" height="64" rx="16" fill="#007AFF"/>'));
 ok('保留白色四角星路径', src.includes('d="M32 9c1.5 11 9.5 19 20.5 21-11 2-19 10-20.5 21-1.5-11-9.5-19-20.5-21C22.5 28 30.5 20 32 9z"'));
 ok('移除旧紫色渐变', !src.includes('8b6cf6') && !src.includes('5b3fd6') && !src.includes('linearGradient id="g"'));

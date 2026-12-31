@@ -1,4 +1,4 @@
-// v3.8.41 专项测试：「使用帮助」Apple UI 分组卡上手指南
+// v3.8.42 专项测试：「使用帮助」Apple UI 分组卡上手指南
 // 1) 5 组结构化内容（三步快速开始 / 三把密钥 / 常见接入方式 / 功能菜单速览 / 遇到问题）+ 引导语 + 底部胶囊
 // 2) 中英 i18n：data-i18n-html="tips.help" 与 D.zh/D.en 的 tips.help 完整切换
 // 3) 弹窗显隐规则不被破坏（#sec-tips 不使用 !important 覆盖 .side-popup-body #sec-tips）
@@ -34,7 +34,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
 console.log('\n=== 1. 结构与内容 ===');
-ok('版本 3.8.41', src.includes("const VERSION = '3.8.41';"));
+ok('版本 3.8.42', src.includes("const VERSION = '3.8.42';"));
 const sec = d.getElementById('sec-tips');
 ok('保留 .tool-head（弹窗去重标题栏来源）', !!sec.querySelector('.tool-head h2[data-i18n="tips.title"]'));
 const body = sec.querySelector('.help-body[data-i18n-html="tips.help"]');

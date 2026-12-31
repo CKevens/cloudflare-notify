@@ -1,4 +1,4 @@
-// v3.8.41 专项测试：配置自检 / 服务状态 Apple UI 弹窗化
+// v3.8.42 专项测试：配置自检 / 服务状态 Apple UI 弹窗化
 import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -18,7 +18,7 @@ const vc = new VirtualConsole();
 vc.on('jsdomError', e => errors.push('jsdomError: ' + (e.message || e)));
 vc.on('error', (...a) => errors.push('console.error: ' + a.join(' ')));
 const STATUS = {
-  ok: true, needSendToken: false, wecomConfigured: true, adminMode: true, version: '3.8.41',
+  ok: true, needSendToken: false, wecomConfigured: true, adminMode: true, version: '3.8.42',
   channels: [{ id: 'wecom', configured: true, enabled: true }],
   diagnostics: {
     kvOk: true, sendTokenSet: true, readTokenSet: true, wecomWebhookSet: true,

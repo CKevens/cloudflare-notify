@@ -1336,7 +1336,7 @@ const UI_CSS = `
     .quick-nav .nav-status { flex:1 1 100%; margin-left:0; padding-left:2px; }
   }
 
-  /* ---------- 配置自检 / 服务状态：Apple UI 分组卡弹窗（v3.8.41） ---------- */
+  /* ---------- 配置自检 / 服务状态：Apple UI 双排分组卡弹窗（v3.8.42） ---------- */
   #sec-diag, #sec-health { padding: 2px 2px 0; }
   .side-popup-body #sec-diag.active,
   .side-popup-body #sec-health.active { display: block; animation: apple-pop-in .26s var(--ease-spring) both; }
@@ -1349,27 +1349,43 @@ const UI_CSS = `
     display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
     font-size: 12px; font-weight: 700; color: var(--muted);
   }
-  .status-list { display: grid; gap: 8px; min-width: 0; }
+  .status-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
   .status-row {
-    display: flex; align-items: flex-start; gap: 11px; padding: 12px 13px; border-radius: 13px;
+    display: grid; grid-template-columns: 24px minmax(0,1fr) auto; align-items: center;
+    gap: 4px 9px; padding: 11px 12px; border-radius: 12px;
     background: var(--card-solid); border: 1px solid var(--border);
     box-shadow: 0 2px 8px rgba(0,0,0,.04); min-width: 0;
   }
   .status-row-ico {
-    flex: none; width: 28px; height: 28px; border-radius: 9px; color: #fff;
+    grid-column: 1; grid-row: 1; width: 24px; height: 24px; border-radius: 8px; color: #fff;
     display: inline-flex; align-items: center; justify-content: center;
-    background: #34C759; box-shadow: 0 3px 8px rgba(52,199,89,.30);
+    background: #34C759; box-shadow: 0 2px 6px rgba(52,199,89,.30);
   }
-  .status-row.bad .status-row-ico { background: #FF3B30; box-shadow: 0 3px 8px rgba(255,59,48,.30); }
-  .status-row-ico svg { width: 16px; height: 16px; }
-  .status-row-body { flex: 1 1 auto; min-width: 0; }
-  .status-row-body b { display: block; font-size: 12.5px; color: var(--text); margin-bottom: 3px; }
-  .status-row-body p { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--muted-strong); word-break: break-word; }
+  .status-row.bad .status-row-ico { background: #FF3B30; box-shadow: 0 2px 6px rgba(255,59,48,.30); }
+  .status-row-ico svg { width: 14px; height: 14px; }
+  .status-row-body { display: contents; }
+  .status-row-body b {
+    grid-column: 2; grid-row: 1; font-size: 12px; font-weight: 600; color: var(--text);
+    line-height: 1.35; min-width: 0; word-break: break-word;
+  }
+  .status-row-body p {
+    grid-column: 2 / 4; grid-row: 2; margin: 0; font-size: 11px; line-height: 1.5;
+    color: var(--muted-strong); word-break: break-word; min-width: 0;
+  }
   .status-pill {
-    flex: none; font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
-    background: rgba(52,199,89,.14); color: #34C759; white-space: nowrap;
+    grid-column: 3; grid-row: 1; flex: none; font-size: 10px; font-weight: 700;
+    color: #34C759; white-space: nowrap;
   }
-  .status-row.bad .status-pill { background: rgba(255,59,48,.13); color: #FF3B30; }
+  .status-row.bad .status-pill { color: #FF3B30; }
+  @media (max-width: 600px) {
+    .status-row { gap: 4px 7px; padding: 10px 10px; }
+    .status-row-body b { font-size: 11px; word-break: normal; overflow-wrap: normal; }
+    .status-row-body p { font-size: 10.5px; line-height: 1.45; }
+    .status-pill { font-size: 9.5px; }
+  }
+  @media (max-width: 340px) {
+    .status-row-body b { overflow-wrap: anywhere; }
+  }
   .status-warn {
     margin-top: 12px; padding: 11px 13px; border-radius: 12px;
     background: rgba(255,59,48,.08); border: 1px solid rgba(255,59,48,.22);
@@ -1929,10 +1945,11 @@ const UI_CSS = `
   }
   /* 深色模式卡片使用 #2C2C2E（含手动与系统偏好两条路径） */
   @media (prefers-color-scheme: dark) {
-    .login-box, .channel-card, .tips-item, .health-item, .hint.box, .confirm-box { background: #2C2C2E; }
+    .login-box, .channel-card, .tips-item, .status-row, .health-item, .hint.box, .confirm-box { background: #2C2C2E; }
   }
   :root[data-theme="dark"] .login-box, :root[data-theme="dark"] .channel-card,
-  :root[data-theme="dark"] .tips-item, :root[data-theme="dark"] .health-item,
+  :root[data-theme="dark"] .tips-item, :root[data-theme="dark"] .status-row,
+  :root[data-theme="dark"] .health-item,
   :root[data-theme="dark"] .hint.box, :root[data-theme="dark"] .confirm-box { background: #2C2C2E; }
   /* 减少动效：尊重系统无障碍偏好，禁用入场与弹簧动画 */
   @media (prefers-reduced-motion: reduce) {
@@ -4108,7 +4125,7 @@ ${SITE_FOOTER_HTML}
       state.idlePolls = 0;
       loadMessages().then(function () { loadStats(); }).then(function () { toast(T('quick.refreshed')); });
     });
-    // v3.8.41：配置自检 / 服务状态改为 Apple UI 弹窗，复用功能菜单弹窗
+    // v3.8.42：配置自检 / 服务状态改为 Apple UI 弹窗，复用功能菜单弹窗
     var btnDiag = $('btnDiag'), btnHealth = $('btnHealth');
     if (btnDiag) btnDiag.addEventListener('click', function () { openSidePopup('sec-diag'); });
     if (btnHealth) btnHealth.addEventListener('click', function () { openSidePopup('sec-health'); });
@@ -7829,7 +7846,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.41';
+const VERSION = '3.8.42';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
