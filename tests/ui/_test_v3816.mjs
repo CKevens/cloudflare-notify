@@ -36,7 +36,7 @@ ok('列表操作按钮缩小（11.5px / 28px）',
   css.includes('.list-actions button {') && css.includes('font-size: 11.5px; padding: 4px 9px; min-height: 28px;'));
 ok('列表操作间距收紧', css.includes('.list-actions { display: flex; gap: 6px;'));
 // 4. 团队版字号收敛
-ok('团队版 Apple UI 标题 20px / 说明 12.5px / 输入 13px / 主按钮 38px (v3.8.38)',
+ok('团队版 Apple UI 标题 20px / 说明 12.5px / 输入 13px / 主按钮 38px (v3.8.39)',
   css.includes('#sec-team .tool-head h2 {') &&
   css.includes('font-size: 20px; font-weight: 700; letter-spacing: -.4px;') &&
   css.includes('#sec-team .tool-note { font-size: 12.5px;') &&

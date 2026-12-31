@@ -468,51 +468,57 @@ const UI_CSS = `
   #sec-list { --accent: #30B0C7; }
 
   /* ---------- v3.8.9：左侧功能菜单 + DUX 风格点击弹出窗 ----------
-     v3.8.33 Apple UI 图标卡：竖向圆角图标徽章 + 居中标题/描述，去掉右侧箭头，
-     重排字体层级，单行不换行，避免描述折行参差。 */
+     v3.8.39 Apple UI 专属图标卡：7 个功能各配专属 SF Symbols 风格线性图标，
+     放进 44px 彩色圆角徽章（渐变 + 同色柔光阴影 + 内高光），
+     竖向居中标题/描述、hover 强调色描边抬升，单行不换行。 */
   .side-menu-grid {
     display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 10px; margin-top: 4px;
+    gap: 11px; margin-top: 6px;
   }
   .side-item {
     position: relative;
     display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
-    gap: 9px; padding: 16px 7px 13px; text-align: center; cursor: pointer;
-    border: 1px solid var(--border); border-radius: 16px; background: var(--card-solid);
-    color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.04);
-    transition: background .18s, box-shadow .22s var(--ease-spring), transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out;
+    gap: 10px; padding: 18px 8px 14px; text-align: center; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 18px; background: var(--card-solid);
+    color: var(--text); box-shadow: 0 2px 10px rgba(0,0,0,.045);
+    transition: background .18s, box-shadow .24s var(--ease-spring), transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out, border-color .18s;
   }
   .side-item:hover {
-    border-color: transparent; background: var(--card-solid);
-    box-shadow: 0 6px 18px rgba(0,0,0,.10); transform: translateY(-2px);
+    border-color: color-mix(in srgb, var(--accent, var(--primary)) 32%, transparent);
+    background: var(--card-solid);
+    box-shadow: 0 8px 22px color-mix(in srgb, var(--accent, var(--primary)) 16%, rgba(0,0,0,.08));
+    transform: translateY(-3px);
   }
   .side-item:active { transform: scale(.97); opacity: .82; }
   .side-item .side-dot {
-    width: 38px; height: 38px; flex: none; border-radius: 11px;
-    background: var(--accent, var(--primary));
-    display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 3px 8px color-mix(in srgb, var(--accent, var(--primary)) 32%, transparent);
+    width: 44px; height: 44px; flex: none; border-radius: 13px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--accent, var(--primary)) 88%, #fff), var(--accent, var(--primary)));
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--accent, var(--primary)) 38%, transparent),
+                inset 0 1px 0 rgba(255,255,255,.32);
+    transition: transform .24s var(--ease-spring);
   }
-  .side-item .side-dot::after {
-    content: ''; width: 14px; height: 14px; border-radius: 4px;
-    background: rgba(255,255,255,.94);
-  }
+  .side-item:hover .side-dot { transform: scale(1.06); }
+  .side-item .side-dot::after { display: none; }
+  .side-item .side-dot svg { display: block; }
   .side-item .side-txt {
     flex: 0 0 auto; width: 100%; min-width: 0;
-    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
   }
   .side-item .side-txt b {
-    font-size: 13px; font-weight: 600; letter-spacing: -.2px; line-height: 1.35;
+    font-size: 13.5px; font-weight: 600; letter-spacing: -.25px; line-height: 1.3;
     white-space: nowrap; color: var(--text);
   }
   .side-item .side-txt small {
-    font-size: 10.5px; color: var(--muted); line-height: 1.4; white-space: nowrap;
+    font-size: 10.5px; color: var(--muted); line-height: 1.35; white-space: nowrap;
   }
   .side-item .side-arrow { display: none; }
   @media (max-width: 980px) { .side-menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
   @media (max-width: 600px) {
     .side-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .side-item { padding: 14px 6px 12px; }
+    .side-item { padding: 15px 6px 12px; }
+    .side-item .side-dot { width: 40px; height: 40px; border-radius: 12px; }
+    .side-item .side-txt b { font-size: 12.5px; }
   }
   @media (max-width: 360px) { .side-menu-grid { grid-template-columns: 1fr; } }
 
@@ -541,14 +547,24 @@ const UI_CSS = `
     flex: none; padding: 18px 22px; border-bottom: var(--line);
     background: var(--card-solid);
   }
+  /* v3.8.39：弹窗去重——顶部标题栏承载专属图标徽章 + 功能名 + 状态胶囊，隐藏内容区重复 .tool-head */
+  .side-popup-head h3::before { display: none; }
   .side-popup-head h3 {
     margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.2px;
-    display: flex; align-items: center; gap: 9px;
+    display: flex; align-items: center; gap: 10px;
   }
-  .side-popup-head h3::before {
-    content: ''; width: 10px; height: 10px; flex: none; border-radius: 3px;
-    background: var(--primary);
+  .side-popup-head .popup-ico {
+    width: 30px; height: 30px; flex: none; border-radius: 9px; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--popup-accent, var(--primary)) 88%, #fff), var(--popup-accent, var(--primary)));
+    box-shadow: 0 3px 8px color-mix(in srgb, var(--popup-accent, var(--primary)) 36%, transparent), inset 0 1px 0 rgba(255,255,255,.3);
   }
+  .side-popup-head .popup-ico svg { width: 17px; height: 17px; }
+  .side-popup-head .popup-right { display: flex; align-items: center; gap: 10px; }
+  .side-popup-head .tool-badge { margin: 0; font-size: 11px; padding: 4px 10px; }
+  .side-popup-body .section.active .tool-head { display: none !important; }
+  .side-popup-body .section.active > .tool-note,
+  .side-popup-body .section.active > p { margin-top: 0; }
   .side-popup-close {
     width: 30px; height: 30px; flex: none; display: inline-flex;
     align-items: center; justify-content: center; cursor: pointer;
@@ -2126,37 +2142,37 @@ window.__CFN_THEME_CFG__ = {
           </div>
           <div class="side-menu-grid" id="sideMenuGrid">
             <button type="button" class="side-item" data-popup="sec-integration" style="--accent:#007AFF">
-              <span class="side-dot"></span>
+              <span class="side-dot"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.6 18-3.9-7.5L3 9.6 21 3z"/></svg></span>
               <span class="side-txt"><b data-i18n="sec.integration">推送接入</b><small data-i18n="side.d.integration">11 种接入方式</small></span>
               <span class="side-arrow">›</span>
             </button>
             <button type="button" class="side-item" data-popup="sec-key" style="--accent:#FF3B30">
-              <span class="side-dot"></span>
+              <span class="side-dot"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg></span>
               <span class="side-txt"><b data-i18n="menu.keys">密钥轮换</b><small data-i18n="side.d.keys">轮换密钥 / 主密钥</small></span>
               <span class="side-arrow">›</span>
             </button>
             <button type="button" class="side-item" data-popup="sec-channels" style="--accent:#AF52DE">
-              <span class="side-dot"></span>
+              <span class="side-dot"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></span>
               <span class="side-txt"><b data-i18n="sec.channels">通知渠道</b><small data-i18n="side.d.channels">企微 / 钉钉 / 飞书</small></span>
               <span class="side-arrow">›</span>
             </button>
             <button type="button" class="side-item" data-popup="sec-send" style="--accent:#34C759">
-              <span class="side-dot"></span>
+              <span class="side-dot"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></span>
               <span class="side-txt"><b data-i18n="menu.send">测试通知</b><small data-i18n="side.d.send">验证推送链路</small></span>
               <span class="side-arrow">›</span>
             </button>
             <button type="button" class="side-item" data-popup="sec-reach" style="--accent:#5AC8FA">
-              <span class="side-dot"></span>
+              <span class="side-dot"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
               <span class="side-txt"><b data-i18n="sec.reach">手机直达</b><small data-i18n="side.d.reach">Bark / PushDeer / TG</small></span>
               <span class="side-arrow">›</span>
             </button>
             <button type="button" class="side-item" data-popup="sec-rules" style="--accent:#FF9500">
-              <span class="side-dot"></span>
+              <span class="side-dot"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>
               <span class="side-txt"><b data-i18n="menu.rules">规则模板</b><small data-i18n="side.d.rules">静默 / 模板 / 适配器</small></span>
               <span class="side-arrow">›</span>
             </button>
             <button type="button" class="side-item" data-popup="sec-tips" style="--accent:#8E8E93">
-              <span class="side-dot"></span>
+              <span class="side-dot"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.9.7-1.5 1.2-1.5 2.3M12 17h.01"/></svg></span>
               <span class="side-txt"><b data-i18n="menu.tips">使用帮助</b><small data-i18n="side.d.tips">快速上手</small></span>
               <span class="side-arrow">›</span>
             </button>
@@ -2167,9 +2183,9 @@ window.__CFN_THEME_CFG__ = {
         <div class="side-popup" id="sidePopup" hidden role="dialog" aria-modal="true" aria-labelledby="sidePopupTitle">
           <div class="side-popup-mask" id="sidePopupMask"></div>
           <div class="side-popup-card">
-            <div class="side-popup-head">
-              <h3 id="sidePopupTitle"></h3>
-              <button type="button" class="side-popup-close" id="btnCloseSidePopup" aria-label="关闭" title="关闭" data-i18n-title="side.close">×</button>
+            <div class="side-popup-head" id="sidePopupHead">
+              <h3 id="sidePopupTitle"><span class="popup-ico" id="popupIco"></span><span id="popupTitleText"></span></h3>
+              <div class="popup-right" id="popupRight"><button type="button" class="side-popup-close" id="btnCloseSidePopup" aria-label="关闭" title="关闭" data-i18n-title="side.close">×</button></div>
             </div>
             <div class="side-popup-body" id="sidePopupBody">
         <section class="section" id="sec-integration">
@@ -3796,20 +3812,49 @@ ${SITE_FOOTER_HTML}
     renderQuietToggle();
     if (activePopup) {
       var h2 = $(activePopup) && $(activePopup).querySelector('.tool-head h2');
-      if (h2) $('sidePopupTitle').textContent = h2.textContent.trim();
+      if (h2) $('popupTitleText').textContent = h2.textContent.trim();
     }
     toast(next === 'en' ? 'Switched to English' : '已切换为中文');
   });
 
   // v3.8.9：左侧功能菜单 → DUX 风格点击弹出窗
   // 7 个功能 section 常驻在 #sidePopupBody 内，打开时切 .active，关闭时全部收起
+  // v3.8.39：顶部标题栏承载专属图标徽章 + 功能名 + 状态胶囊，内容区 .tool-head 去重隐藏
   var POPUP_SECTIONS = ['sec-integration','sec-key','sec-channels','sec-send','sec-reach','sec-rules','sec-tips'];
+  var POPUP_ICONS = {
+    'sec-integration': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.6 18-3.9-7.5L3 9.6 21 3z"/></svg>',
+    'sec-key': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>',
+    'sec-channels': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+    'sec-send': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
+    'sec-reach': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>',
+    'sec-rules': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+    'sec-tips': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.9.7-1.5 1.2-1.5 2.3M12 17h.01"/></svg>'
+  };
   var activePopup = null;
+  // 状态胶囊搬移到顶部标题栏；关闭或切换时归还各自 .tool-head，保证动态更新与 i18n 不受影响
+  function popupReturnBadges() {
+    var right = $('popupRight');
+    if (!right) return;
+    Array.prototype.slice.call(right.querySelectorAll('.tool-badge')).forEach(function (b) {
+      if (b._homeHead) b._homeHead.appendChild(b);
+    });
+  }
+  function popupMoveBadges(id) {
+    popupReturnBadges();
+    var target = $(id), right = $('popupRight'), close = $('btnCloseSidePopup');
+    if (!target || !right) return;
+    var badges = target.querySelectorAll('.tool-head .tool-badge');
+    Array.prototype.forEach.call(badges, function (b) {
+      if (!b._homeHead) b._homeHead = b.parentNode;
+      right.insertBefore(b, close);
+    });
+  }
   function closeSidePopup() {
     var pop = $('sidePopup');
     if (!pop) return;
     pop.hidden = true;
     document.body.style.overflow = '';
+    popupReturnBadges();
     Array.prototype.forEach.call($('sidePopupBody').querySelectorAll('.section'), function (s) {
       s.classList.remove('active');
     });
@@ -3828,8 +3873,13 @@ ${SITE_FOOTER_HTML}
     Array.prototype.forEach.call($('sideMenuGrid').querySelectorAll('.side-item'), function (b) {
       b.classList.toggle('active', b.getAttribute('data-popup') === id);
     });
+    var btn = document.querySelector('#sideMenuGrid .side-item[data-popup="' + id + '"]');
+    var accent = btn ? getComputedStyle(btn).getPropertyValue('--accent').trim() : '';
+    $('sidePopupHead').style.setProperty('--popup-accent', accent || '#007AFF');
+    $('popupIco').innerHTML = POPUP_ICONS[id] || '';
     var h2 = target.querySelector('.tool-head h2');
-    $('sidePopupTitle').textContent = h2 ? h2.textContent.trim() : '';
+    $('popupTitleText').textContent = h2 ? h2.textContent.trim() : '';
+    popupMoveBadges(id);
     pop.hidden = false;
     document.body.style.overflow = 'hidden';
     activePopup = id;
@@ -7569,7 +7619,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.38';
+const VERSION = '3.8.39';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
