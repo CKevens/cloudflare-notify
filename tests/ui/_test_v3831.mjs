@@ -1,11 +1,11 @@
 // v3.8.32 归档守卫：用户后续要求恢复 Turnstile 圆角 + Apple UI 美化，
 // 本历史专项针对 v3.8.31「去美化」状态，检测到当前版本后跳过（保留文件以便回退时复用）。
 const _curSrc = await (await import('node:fs/promises')).readFile(new URL('../../worker.js', import.meta.url), 'utf8');
-if (_curSrc.includes("const VERSION = '3.8.32'") || _curSrc.includes("const VERSION = '3.8.33'") || _curSrc.includes("const VERSION = '3.8.34'")) {
+if (_curSrc.includes("const VERSION = '3.8.32'") || _curSrc.includes("const VERSION = '3.8.33'") || _curSrc.includes("const VERSION = '3.8.34'") || _curSrc.includes("const VERSION = '3.8.35'")) {
   console.log('SKIP: v3.8.32 已恢复 Turnstile 圆角 Apple UI 美化，本历史专项不适用');
   process.exit(0);
 }
-// v3.8.34 专项测试：
+// v3.8.35 专项测试：
 // 1) 修复「显示/隐藏」点击错位（按钮固定尺寸 + 稳定居中，移除 inp.focus）
 // 2) 去掉底部 HttpOnly 会话 Cookie 说明文字（DOM/CSS/i18n/强调函数全清）
 // 3) 去掉 Turnstile 边框与美化（无 border/遮罩/滤镜/成功覆盖层，回归原生），业务回调与校验零改动
@@ -28,8 +28,8 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name); } };
 
-console.log('=== v3.8.34 显示/隐藏不错位 + 去说明文字 + Turnstile 去美化 ===');
-ok('版本 3.8.34', loginHtml.includes('3.8.34') && src.includes("const VERSION = '3.8.34';"));
+console.log('=== v3.8.35 显示/隐藏不错位 + 去说明文字 + Turnstile 去美化 ===');
+ok('版本 3.8.35', loginHtml.includes('3.8.35') && src.includes("const VERSION = '3.8.35';"));
 
 // 1) 显示/隐藏按钮稳定居中，零位移
 ok('eye 固定宽高 + top/bottom:0 margin:auto 稳定居中（无 transform 位移）',

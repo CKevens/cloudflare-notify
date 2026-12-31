@@ -1,11 +1,11 @@
 // v3.8.31 归档守卫：用户要求移除 Turnstile 边框/美化与底部说明文字，
 // 本历史专项针对已删除功能，检测到当前版本后跳过（保留文件以便回退时复用）。
 const _curSrc = await (await import('node:fs/promises')).readFile(new URL('../../worker.js', import.meta.url), 'utf8');
-if (_curSrc.includes("const VERSION = '3.8.31'") || _curSrc.includes("const VERSION = '3.8.32'") || _curSrc.includes("const VERSION = '3.8.33'") || _curSrc.includes("const VERSION = '3.8.34'")) {
+if (_curSrc.includes("const VERSION = '3.8.31'") || _curSrc.includes("const VERSION = '3.8.32'") || _curSrc.includes("const VERSION = '3.8.33'") || _curSrc.includes("const VERSION = '3.8.34'") || _curSrc.includes("const VERSION = '3.8.35'")) {
   console.log('SKIP: v3.8.31+ 已移除说明文字/按钮样式已变更，本历史专项不适用');
   process.exit(0);
 }
-// v3.8.20 Apple/macOS 登录页基础专项（v3.8.34 迭代后同步断言：居中对称、去标题与说明段、Turnstile 自适应）。
+// v3.8.20 Apple/macOS 登录页基础专项（v3.8.35 迭代后同步断言：居中对称、去标题与说明段、Turnstile 自适应）。
 // 覆盖：令牌/结构/文案/深色/交互/真实浏览器几何，业务逻辑不变。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -24,7 +24,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name); } };
 
 console.log('=== Apple/macOS 登录页基础专项 ===');
-ok('版本 3.8.34', loginHtml.includes('3.8.34'));
+ok('版本 3.8.35', loginHtml.includes('3.8.35'));
 // 业务结构 / 文案 / 表单字段 / 底部信息保留
 ok('表单字段与按钮完整', ['id="loginForm"', 'id="loginToken"', 'id="btnEye"', 'id="loginErr"', 'id="btnLogin"'].every(s => loginHtml.includes(s)));
 ok('文案与 i18n 键保留', ['data-i18n="login.title"', 'data-i18n="login.lead"', 'data-i18n="login.badge"', 'data-i18n="login.trust"', 'data-i18n="login.enter"'].every(s => loginHtml.includes(s)));

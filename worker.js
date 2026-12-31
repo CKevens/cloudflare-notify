@@ -719,6 +719,105 @@ const UI_CSS = `
   .msg .m-body.rich hr { border: none; border-top: var(--line); margin: 12px 0; }
   .msg .m-meta { margin-top: 8px; font-size: 11px; color: var(--muted); }
   .toggle-all { font-size: 12px; padding: 5px 10px; }
+  /* v3.8.35：最近通知 Apple UI 图标卡（与功能菜单/统计看板风格统一），#sec-list 前缀压过旧响应式覆盖 */
+  #sec-list > .list-head:first-child { padding-bottom: 12px; margin-bottom: 14px; border-bottom: var(--line); }
+  #sec-list .list-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -.4px; color: var(--text); }
+  #sec-list .count {
+    background: var(--fill); border: 0; color: var(--muted-strong);
+    font-weight: 600; font-size: 11px; padding: 3px 10px; border-radius: 999px;
+  }
+  #sec-list .count.on { background: rgba(52,199,89,.14); color: var(--ok); }
+  #sec-list .list-actions button {
+    font-size: 11.5px; font-weight: 500; padding: 5px 11px; min-height: 30px;
+    border-radius: 9px; background: var(--fill); border: 1px solid transparent; color: var(--muted-strong);
+    transition: background .15s, border-color .15s;
+  }
+  #sec-list .list-actions button:hover { background: var(--card-solid); border-color: var(--border); }
+  #sec-list .list-actions button.danger { color: var(--danger); }
+  #sec-list .search-box input {
+    font-size: 13px; padding: 9px 12px 9px 32px; border-radius: 11px;
+    background: var(--fill); border: 1px solid transparent; color: var(--text);
+  }
+  #sec-list .search-box input:focus { background: var(--card-solid); border-color: var(--primary); box-shadow: 0 0 0 3px rgba(0,122,255,.14); }
+  #sec-list .search-box::before { left: 11px; top: 7px; font-size: 16px; }
+  #sec-list .chips { gap: 6px; margin: 0 0 12px; }
+  #sec-list .chip {
+    font-size: 11.5px; font-weight: 500; padding: 5px 12px; border-radius: 999px;
+    background: var(--fill); border: 1px solid transparent; color: var(--muted-strong);
+  }
+  #sec-list .chip.active { color: #fff; background: var(--primary); border-color: var(--primary); }
+  #sec-list .pager {
+    background: var(--fill); border: 0; border-radius: 12px; padding: 9px 13px; margin: 0 0 12px;
+  }
+  #sec-list .pager select {
+    border-radius: 8px; border: 1px solid var(--border); background: var(--card-solid); font-size: 11.5px;
+  }
+  #sec-list .pager-nav button {
+    border-radius: 8px; background: var(--card-solid); border: 1px solid var(--border); font-size: 11.5px;
+  }
+  #sec-list .hint { font-size: 11.5px; color: var(--muted); }
+  #sec-list .day-group {
+    font-size: 11.5px; font-weight: 600; color: var(--muted-strong);
+    margin: 14px 0 8px; padding-left: 2px; letter-spacing: .1px;
+  }
+  #sec-list .day-group::after { background: var(--border); }
+  #sec-list .msg {
+    position: relative; background: var(--card-solid); border: 1px solid var(--border);
+    border-radius: 16px; box-shadow: 0 2px 10px rgba(0,0,0,.045);
+    margin-bottom: 10px; overflow: hidden;
+    transition: border-color .18s ease-out, box-shadow .18s ease-out, transform var(--dur-press) ease-out;
+  }
+  #sec-list .msg:hover {
+    border-color: color-mix(in srgb, var(--primary) 38%, var(--border));
+    box-shadow: 0 6px 20px rgba(0,0,0,.08); transform: translateY(-1px);
+  }
+  #sec-list .msg.open { box-shadow: 0 6px 20px rgba(0,0,0,.075); }
+  #sec-list .msg-head { align-items: flex-start; gap: 11px; padding: 13px 15px; }
+  #sec-list .msg-head:hover { background: transparent; }
+  #sec-list .msg-ico {
+    width: 26px; height: 26px; flex: none; border-radius: 8px; margin-top: 1px;
+    background: var(--mc, var(--primary));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 7px color-mix(in srgb, var(--mc, var(--primary)) 30%, transparent);
+  }
+  #sec-list .msg-ico::after {
+    content: ''; width: 9px; height: 9px; border-radius: 2.5px; background: rgba(255,255,255,.94);
+  }
+  #sec-list .msg-chevron {
+    order: 3; flex: none; font-size: 16px; line-height: 1; color: var(--muted);
+    margin-top: 4px; opacity: .55; transition: transform .18s ease, color .18s ease;
+  }
+  #sec-list .msg.open .msg-chevron { transform: rotate(90deg); color: var(--primary); opacity: 1; }
+  #sec-list .msg-main { order: 2; }
+  #sec-list .msg-row { align-items: center; gap: 8px; }
+  #sec-list .msg .m-title { font-size: 14px; font-weight: 600; letter-spacing: -.15px; }
+  #sec-list .msg .m-source {
+    font-size: 10px; font-weight: 600; padding: 2px 8px;
+    background: color-mix(in srgb, var(--mc, var(--primary)) 12%, transparent);
+    color: var(--mc, var(--primary));
+  }
+  #sec-list .msg .m-time { font-size: 11px; font-variant-numeric: tabular-nums; }
+  #sec-list .msg .m-preview { margin-top: 3px; font-size: 12.5px; line-height: 1.55; }
+  #sec-list .msg .m-hint { display: none; }
+  #sec-list .msg-detail { padding: 0 15px 13px 52px; }
+  #sec-list .msg .m-body { border-top: var(--line); padding-top: 11px; }
+  #sec-list .delivery-line { font-size: 11px; }
+  #sec-list .msg-actions { margin-top: 10px; gap: 6px; }
+  #sec-list .msg-actions button {
+    font-size: 11px; padding: 5px 11px; border-radius: 8px;
+    background: var(--fill); border: 1px solid transparent; color: var(--muted-strong);
+  }
+  #sec-list .msg-actions button:hover { background: var(--card-solid); border-color: var(--border); }
+  #sec-list .msg-actions button.danger { color: var(--danger); }
+  #sec-list .empty { background: var(--card-solid); border: 1px solid var(--border); border-radius: 16px; }
+  @media (max-width: 600px) {
+    #sec-list .msg-head { gap: 9px; padding: 12px 12px; }
+    #sec-list .msg .m-title { flex: 1 1 100%; font-size: 13.5px; }
+    #sec-list .msg-row { gap: 6px; }
+    #sec-list .msg .m-source { order: 2; }
+    #sec-list .msg .m-time { order: 3; margin-left: auto; }
+    #sec-list .msg-detail { padding: 0 12px 12px 12px; }
+  }
 
   /* ---------- v3.6：通知分页控件 ---------- */
   .pager {
@@ -2846,6 +2945,16 @@ ${SITE_FOOTER_HTML}
     return html + '</div>';
   }
 
+  // v3.8.35：来源 → Apple 系统色映射，驱动图标徽章与来源标签同色；未知来源按字典序稳定轮转
+  function sourceColor(src) {
+    var map = { vohive2: '#007AFF', cron: '#FF9500', serverchan: '#AF52DE', api: '#34C759', feishu: '#5AC8FA' };
+    if (map[src]) return map[src];
+    var palette = ['#007AFF', '#34C759', '#FF9500', '#AF52DE', '#5AC8FA', '#FF2D55'];
+    var s = String(src || ''), h = 0;
+    for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return palette[h % palette.length];
+  }
+
   // v3.6.2：分页信息渲染。无过滤时用服务端 total 作为真实总数，翻页按钮据此启用/禁用。
   function renderPager(filteredCount, totalPages, shown) {
     var info = $('pagerInfo');
@@ -2878,6 +2987,7 @@ ${SITE_FOOTER_HTML}
     var list = filtered;
     renderPager(filtered.length, totalPages, list.length);
     $('count').textContent = filtered.length + (filtered.length === state.messages.length ? '' : ' / ' + state.messages.length) + ' 条';
+    $('count').className = 'count' + (filtered.length ? ' on' : '');
     sourceChips();
 
     if (!list.length) {
@@ -2897,8 +3007,10 @@ ${SITE_FOOTER_HTML}
         lastDay = day;
       }
       var open = state.allExpanded || Boolean(state.expanded[id]);
-      html += '<div class="msg' + (open ? ' open' : '') + '" data-id="' + esc(id) + '">' +
+      var mc = sourceColor(m.source || 'api');
+      html += '<div class="msg' + (open ? ' open' : '') + '" style="--mc:' + mc + '" data-id="' + esc(id) + '">' +
         '<div class="msg-head" role="button" tabindex="0" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="msg-ico"></span>' +
         '<span class="msg-chevron">▶</span>' +
         '<div class="msg-main">' +
         '<div class="msg-row">' +
@@ -7253,7 +7365,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.34';
+const VERSION = '3.8.35';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

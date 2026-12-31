@@ -4,7 +4,7 @@ if ((await (await import('node:fs/promises')).readFile(new URL('../../worker.js'
   console.log('SKIP: v3.8.31 已移除 Turnstile 美化/说明文字，本历史专项不适用');
   process.exit(0);
 }
-// v3.8.34 专项测试：验证前后底色完全一致（对齐用户给的成功态参考图）。
+// v3.8.35 专项测试：验证前后底色完全一致（对齐用户给的成功态参考图）。
 // 成功态参考图量色：内部纯白 #FFFFFF(255)，边框淡蓝 --lg-focus-ring(hover)，外围卡片近白 (254,254,255)。
 // 验证前真实 Turnstile 灰底为 #F8F8F8(248)，含 244/247/248/249 多档抖动；
 // brightness(1.04) 对 244 只提到 254（残留灰阶），1.05 让 244×1.05=256.2>=255，
@@ -30,8 +30,8 @@ let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 const round255 = v => Math.min(255, Math.round(v * 1.05));
 
-console.log('=== v3.8.34 验证前后底色一致专项 ===');
-ok('版本 3.8.34', loginHtml.includes('3.8.34'));
+console.log('=== v3.8.35 验证前后底色一致专项 ===');
+ok('版本 3.8.35', loginHtml.includes('3.8.35'));
 ok('浅色模式内 iframe filter: brightness(1.05)', /@media \(prefers-color-scheme: light\) \{[\s\S]{0,80}\.login-card \.ts-widget iframe \{ filter: brightness\(1\.05\); \}/.test(css));
 ok('无旧 1.04 滤镜', !css.includes('brightness(1.04)'));
 ok('深色模式未套用亮度滤镜', !/@media \(prefers-color-scheme: dark\)[\s\S]{0,400}filter: brightness/.test(css));

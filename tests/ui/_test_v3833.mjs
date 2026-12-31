@@ -1,4 +1,4 @@
-// v3.8.34 专项测试：功能菜单 Apple UI 图标卡 + 4 个标题改短
+// v3.8.35 专项测试：功能菜单 Apple UI 图标卡 + 4 个标题改短
 // 1) 4 个按钮标题改短：密钥轮换 / 测试通知 / 规则模板 / 使用帮助（独立 menu.* i18n 键，不影响弹窗与正文）
 // 2) Apple UI 图标卡：竖向排列、38×38 圆角图标徽章 + ::after 白方块、居中标题/描述、隐藏箭头、单行不换行
 // 3) 响应式列数与按压反馈保留
@@ -20,8 +20,8 @@ const css = (html.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name); } };
 
-console.log('=== v3.8.34 功能菜单 Apple UI 图标卡 ===');
-ok('版本 3.8.34', src.includes("const VERSION = '3.8.34';") && html.includes('3.8.34'));
+console.log('=== v3.8.35 功能菜单 Apple UI 图标卡 ===');
+ok('版本 3.8.35', src.includes("const VERSION = '3.8.35';") && html.includes('3.8.35'));
 
 // 1) 4 个标题改短（菜单专用 i18n 键）
 const menuKeys = {
