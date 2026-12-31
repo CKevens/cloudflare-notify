@@ -1,3 +1,7 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const TMP_DIR = fileURLToPath(new URL('../tmp/', import.meta.url));
+
 // v3.8.31 归档守卫：用户要求移除 Turnstile 边框/美化与底部说明文字，
 // 本历史专项针对已删除功能，检测到当前版本后跳过（保留文件以便回退时复用）。
 if ((await (await import('node:fs/promises')).readFile(new URL('../../worker.js', import.meta.url), 'utf8')).includes("const VERSION = '3.8.31'")) {
@@ -99,8 +103,9 @@ const PY_BG = [
 ].join('\n');
 
 async function bgOf(buf, box) {
-  await fs.writeFile('_tmp_v3829_bg.png', buf);
-  const out = execFileSync('python', ['-c', PY_BG, '_tmp_v3829_bg.png',
+  const tmpPng = path.join(TMP_DIR, '_tmp_v3829_bg.png');
+  await fs.writeFile(tmpPng, buf);
+  const out = execFileSync('python', ['-c', PY_BG, tmpPng,
     String(box.x), String(box.y), String(box.w), String(box.h)], { encoding: 'utf8' });
   const [top, gray] = out.trim().split(/\s+/).map(Number);
   return { top, gray };
@@ -118,6 +123,6 @@ for (const [label, vp] of [
   ok(`${label} 浅色：验证前底色=${before.top} 成功态底色=${done.top} 完全一致`, before.top === 255 && done.top === 255 && before.top === done.top, JSON.stringify({ before, done }));
 }
 await browser.close();
-try { await fs.unlink('_tmp_v3829_bg.png'); } catch {}
+try { await fs.unlink(path.join(TMP_DIR, '_tmp_v3829_bg.png')); } catch {}
 console.log(`\nresult: pass=${pass} fail=${fail}`);
 if (fail) process.exit(1);

@@ -73,7 +73,7 @@ const env = {
 };
 const html = await (await mod.default.fetch(new Request('https://example.com/'), env)).text();
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, colorScheme: 'light', deviceScaleFactor: 2 });
 await page.route('**/*', r => {
   const u = r.request().url();
   if (u === 'https://example.com/' || u === 'https://example.com')
@@ -87,6 +87,8 @@ await page.route('**/*', r => {
 await page.goto('https://example.com/');
 await page.waitForTimeout(500);
 const geo = await page.evaluate(() => {
+  // 固定浅色口径，避免本地夜间自动主题切换影响配色断言
+  document.documentElement.setAttribute('data-theme', 'light');
   document.body.classList.add('team-mode');
   const sec = document.getElementById('sec-team');
   sec.style.display = 'block';

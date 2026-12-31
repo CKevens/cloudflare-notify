@@ -1,6 +1,8 @@
 // 手动切换暗色主题（data-theme="dark"，系统仍为浅色）时 --fill 相关卡片是否跟随变暗
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 const require = createRequire('file:///C:/Users/Administrator/.workbuddy/binaries/node/workspace/');
 const { chromium } = require('playwright');
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
@@ -82,8 +84,9 @@ await page.evaluate(() => {
   if (bar) bar.style.display = 'none';
 });
 await page.waitForTimeout(400);
+const shotDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'screenshots');
 for (const [sec, file] of [['#sec-team', '_dark_fill_team.png'], ['#sec-stats', '_dark_fill_stats.png'], ['#sec-list', '_dark_fill_list.png']]) {
-  await page.locator(sec).first().screenshot({ path: file });
+  await page.locator(sec).first().screenshot({ path: path.join(shotDir, file) });
 }
 await browser.close();
 console.log(`\n结果: ${pass} PASS / ${fail} FAIL`);

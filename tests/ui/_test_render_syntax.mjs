@@ -1,8 +1,11 @@
 // 端到端渲染语法验证：调用 worker.fetch 拿服务端真实渲染的 HTML，
 // 提取所有 <script> 块做 node --check，防止模板字面量转义 bug 溜到线上。
 import { webcrypto } from 'node:crypto';
-import { writeFileSync } from 'node:fs';
+import { writeFileSync, unlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const TMP_DIR = fileURLToPath(new URL('../tmp/', import.meta.url));
 
 if (!globalThis.crypto) globalThis.crypto = webcrypto;
 
@@ -27,7 +30,7 @@ console.log('script blocks:', blocks.length);
 
 let failed = 0;
 for (let i = 0; i < blocks.length; i++) {
-  const f = `._render_script_${i}.mjs`;
+  const f = path.join(TMP_DIR, `._render_script_${i}.mjs`);
   writeFileSync(f, blocks[i], 'utf-8');
   try {
     execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' });
@@ -36,6 +39,8 @@ for (let i = 0; i < blocks.length; i++) {
     failed++;
     console.log(`  block ${i}: SYNTAX ERROR`);
     console.log(String(e.stderr || '').split('\n').slice(0, 8).join('\n'));
+  } finally {
+    try { unlinkSync(f); } catch {}
   }
 }
 console.log('\nresult:', failed === 0 ? 'ALL SCRIPTS VALID' : `${failed} BLOCK(S) INVALID`);

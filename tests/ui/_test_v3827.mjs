@@ -1,3 +1,7 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const TMP_DIR = fileURLToPath(new URL('../tmp/', import.meta.url));
+
 // v3.8.31 归档守卫：用户要求移除 Turnstile 边框/美化与底部说明文字，
 // 本历史专项针对已删除功能，检测到当前版本后跳过（保留文件以便回退时复用）。
 if ((await (await import('node:fs/promises')).readFile(new URL('../../worker.js', import.meta.url), 'utf8')).includes("const VERSION = '3.8.31'")) {
@@ -87,8 +91,9 @@ const PY_COUNT = [
 ].join('\n');
 
 async function countGrayEdge(buf, rect, dark) {
-  await fs.writeFile('_tmp_v3827_edge.png', buf);
-  const out = execFileSync('python', ['-c', PY_COUNT, '_tmp_v3827_edge.png',
+  const tmpPng = path.join(TMP_DIR, '_tmp_v3827_edge.png');
+  await fs.writeFile(tmpPng, buf);
+  const out = execFileSync('python', ['-c', PY_COUNT, tmpPng,
     String(rect.x), String(rect.y), String(rect.w), String(rect.h), dark ? '1' : '0'], { encoding: 'utf8' });
   return parseInt(out.trim(), 10);
 }
@@ -105,5 +110,6 @@ for (const [label, dark, state, vp] of [
   ok(`${label}：四边 9px 带内无灰边像素（命中 ${hits}）`, hits === 0, JSON.stringify(rect));
 }
 await browser.close();
+try { await fs.unlink(path.join(TMP_DIR, '_tmp_v3827_edge.png')); } catch {}
 console.log(`\nresult: pass=${pass} fail=${fail}`);
 if (fail) process.exit(1);
