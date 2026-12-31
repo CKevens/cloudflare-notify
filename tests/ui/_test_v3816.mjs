@@ -36,11 +36,14 @@ ok('列表操作按钮缩小（11.5px / 28px）',
   css.includes('.list-actions button {') && css.includes('font-size: 11.5px; padding: 4px 9px; min-height: 28px;'));
 ok('列表操作间距收紧', css.includes('.list-actions { display: flex; gap: 6px;'));
 // 4. 团队版字号收敛
-ok('团队版标题 16px / 说明 11px / 输入 12.5px / 主按钮 36px',
-  css.includes('#sec-team .tool-head h2 { font-size: 16px; }') &&
-  css.includes('#sec-team .tool-note { font-size: 11px;') &&
-  css.includes('#sec-team input { font-size: 12.5px;') &&
-  css.includes('#sec-team button.primary { height: 36px; font-size: 12.5px;'));
+ok('团队版 Apple UI 标题 20px / 说明 12.5px / 输入 13px / 主按钮 38px (v3.8.36)',
+  css.includes('#sec-team .tool-head h2 {') &&
+  css.includes('font-size: 20px; font-weight: 700; letter-spacing: -.4px;') &&
+  css.includes('#sec-team .tool-note { font-size: 12.5px;') &&
+  css.includes('#sec-team .member-form input {') &&
+  css.includes('font-size: 13px; padding: 10px 12px; border-radius: 10px;') &&
+  css.includes('#sec-team button.primary {') &&
+  css.includes('height: 38px; font-size: 13px; font-weight: 600; padding: 0 18px;'));
 ok('移动端团队版输入框回到 16px 防 iOS 缩放', css.includes('#sec-team input { font-size:16px; }'));
 // 5. 统一苹果字体栈
 ok('苹果字体栈含 SF Pro / PingFang SC，且无 Segoe UI',

@@ -374,14 +374,96 @@ const UI_CSS = `
   #sec-send { --accent: #34C759; }
   #sec-tips { --accent: #8E8E93; }
   #sec-team { --accent: #5856D6; }
-  /* v3.8.16：团队成员版块字号整体收敛，与其他卡片更和谐 */
-  #sec-team .tool-head h2 { font-size: 16px; }
-  #sec-team .tool-badge { font-size: 10.5px; }
-  #sec-team .tool-note { font-size: 11px; margin: 6px 0 12px; }
-  #sec-team input { font-size: 12.5px; padding: 8px 11px; }
-  #sec-team button.primary { height: 36px; font-size: 12.5px; padding: 0 14px; }
-  #sec-team .hint, #sec-team .inline-status { font-size: 10.5px; }
-  #sec-team .member-row { font-size: 11.5px; }
+  /* v3.8.36：团队版 Apple UI 图标卡风格，与功能菜单/统计看板/最近通知统一 */
+  #sec-team .tool-head { padding-bottom: 14px; margin-bottom: 14px; border-bottom: var(--line); }
+  #sec-team .tool-head h2 {
+    position: relative; font-size: 20px; font-weight: 700; letter-spacing: -.4px; color: var(--text); gap: 11px;
+  }
+  #sec-team .tool-head h2::before {
+    content: ''; width: 26px; height: 26px; flex: none; border-radius: 8px; order: -1;
+    background: var(--accent);
+    box-shadow: 0 2px 7px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  #sec-team .tool-head h2::after {
+    content: ''; position: absolute; left: 8.5px; top: 50%; transform: translateY(-50%);
+    width: 9px; height: 9px; border-radius: 2.5px; background: rgba(255,255,255,.94);
+    pointer-events: none;
+  }
+  #sec-team .tool-badge {
+    background: var(--fill); border: 0; color: var(--muted-strong);
+    font-weight: 600; font-size: 11px; padding: 4px 11px; border-radius: 999px;
+  }
+  #sec-team .tool-badge.on { background: rgba(52,199,89,.14); color: var(--ok); }
+  #sec-team .tool-note { font-size: 12.5px; color: var(--muted); margin: 0 0 16px; line-height: 1.65; }
+  #sec-team .member-form {
+    border: 0; background: var(--fill); border-radius: 16px;
+    padding: 16px; margin-bottom: 14px;
+  }
+  #sec-team .member-form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 0; }
+  #sec-team .member-form .row + .row { margin-top: 10px; }
+  #sec-team .member-form .row:last-child { display: block; }
+  #sec-team .member-form input {
+    font-size: 13px; padding: 10px 12px; border-radius: 10px;
+    background: var(--card-solid); border: 1px solid var(--border); color: var(--text);
+    transition: border-color .15s, box-shadow .15s;
+  }
+  #sec-team .member-form input:focus {
+    background: var(--card-solid); border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(0,122,255,.14);
+  }
+  #sec-team .member-form input::placeholder { color: var(--muted); opacity: .8; }
+  #sec-team button.primary {
+    height: 38px; font-size: 13px; font-weight: 600; padding: 0 18px;
+    border-radius: 10px; background: var(--primary); border: 0; color: #fff;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 28%, transparent);
+    transition: background .15s, transform var(--dur-press) ease-out, box-shadow .15s;
+  }
+  #sec-team button.primary:hover {
+    background: var(--primary-hover);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 34%, transparent);
+  }
+  #sec-team button.primary:active { transform: scale(.97); }
+  #sec-team .member-row {
+    position: relative; background: var(--card-solid); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px 14px; margin-bottom: 9px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.045);
+    font-size: 12.5px; gap: 12px; align-items: center;
+    transition: border-color .18s, box-shadow .18s;
+  }
+  #sec-team .member-row:hover {
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--border));
+    box-shadow: 0 6px 18px rgba(0,0,0,.075);
+  }
+  #sec-team .member-row::before {
+    content: ''; width: 26px; height: 26px; flex: none; border-radius: 8px;
+    background: var(--accent);
+    box-shadow: 0 2px 7px color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+  #sec-team .member-row > div:first-child { flex: 1 1 auto; min-width: 0; }
+  #sec-team .member-row b { font-size: 13px; font-weight: 600; color: var(--text); }
+  #sec-team .member-row .m-id { font-size: 11px; color: var(--muted); }
+  #sec-team .member-row .m-quota { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  #sec-team .member-row .msg-actions { gap: 6px; }
+  #sec-team .member-row .msg-actions button {
+    font-size: 11px; padding: 5px 11px; border-radius: 8px;
+    background: var(--fill); border: 1px solid transparent; color: var(--muted-strong);
+  }
+  #sec-team .member-row .msg-actions button:hover { background: var(--card-solid); border-color: var(--border); }
+  #sec-team .member-row .msg-actions button.danger { color: var(--danger); }
+  #sec-team #memberList .hint, #sec-team > .hint {
+    background: var(--fill); border-radius: 12px; padding: 13px 15px;
+    font-size: 12px; color: var(--muted); margin: 0 0 12px; line-height: 1.6;
+  }
+  #sec-team > .hint { margin-top: 12px; margin-bottom: 0; }
+  #sec-team .inline-status { border-radius: 10px; font-size: 11.5px; }
+  @media (max-width: 600px) {
+    #sec-team .member-form { padding: 14px; }
+    #sec-team .member-form .row { grid-template-columns: 1fr; }
+    #sec-team .member-form input { font-size: 16px; }
+    #sec-team button.primary { width: 100%; }
+    #sec-team .member-row { flex-wrap: wrap; padding: 12px; }
+    #sec-team .member-row > div:first-child { flex: 1 1 100%; }
+  }
   #sec-stats { --accent: #32ADE6; }
   #sec-list { --accent: #30B0C7; }
 
@@ -7365,7 +7447,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.35';
+const VERSION = '3.8.36';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

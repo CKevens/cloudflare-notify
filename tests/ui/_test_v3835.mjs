@@ -1,4 +1,4 @@
-// v3.8.35 专项测试：最近通知 Apple UI 图标卡
+// v3.8.36 专项测试：最近通知 Apple UI 图标卡
 import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -13,8 +13,8 @@ function ok(name, cond) {
   if (cond) { pass++; console.log('  ✓ ' + name); }
   else { fail++; console.log('  ✗ ' + name); }
 }
-console.log('=== v3.8.35 最近通知 Apple UI ===');
-ok('版本 3.8.35', src.includes("const VERSION = '3.8.35';"));
+console.log('=== v3.8.36 最近通知 Apple UI ===');
+ok('版本 3.8.36', src.includes("const VERSION = '3.8.36';"));
 ok('sourceColor 来源配色映射函数', /function sourceColor\(src\) \{/.test(src)
   && src.includes("vohive2: '#007AFF', cron: '#FF9500', serverchan: '#AF52DE', api: '#34C759', feishu: '#5AC8FA'"));
 ok('render 给消息卡注入 --mc 变量与 msg-ico 徽章',
@@ -72,8 +72,8 @@ await page.route('**/*', r => {
   if (u === 'https://example.com/' || u === 'https://example.com')
     return r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
   if (u.includes('/api/messages')) return r.fulfill({ status: 200, contentType: 'application/json',
-    body: JSON.stringify({ ok: true, messages: msgs, total: 2, version: '3.8.35', settings: null }) });
-  return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"total":2,"version":"3.8.35"}' });
+    body: JSON.stringify({ ok: true, messages: msgs, total: 2, version: '3.8.36', settings: null }) });
+  return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"total":2,"version":"3.8.36"}' });
 });
 await page.goto('https://example.com/');
 await page.waitForTimeout(800);
