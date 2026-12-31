@@ -45,7 +45,7 @@ ok('7 个功能入口按钮齐全', items.length === 7, String(items.length));
 ok('入口与 7 个功能 section 一一对应', POPUPS.every(id => items.some(b => b.getAttribute('data-popup') === id)));
 ok('每个入口带强调色点 / 标题 / 说明 / 箭头', items.every(b =>
   b.querySelector('.side-dot') && b.querySelector('.side-txt b') && b.querySelector('.side-txt small') && b.querySelector('.side-arrow')));
-ok('入口卡严格一行 7 列 + 窄屏阶梯回退', css.includes('.side-menu-grid {') && css.includes('grid-template-columns: repeat(7, minmax(0, 1fr))') && css.includes('@media (max-width: 980px) { .side-menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }') && css.includes('@media (max-width: 600px) { .side-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }'));
+ok('入口卡严格一行 7 列 + 窄屏阶梯回退', css.includes('.side-menu-grid {') && css.includes('grid-template-columns: repeat(7, minmax(0, 1fr))') && css.includes('@media (max-width: 980px) { .side-menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }') && css.includes('.side-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }'));
 
 console.log('\n=== 2. DUX 风格弹出窗结构 ===');
 const pop = d.getElementById('sidePopup');
@@ -64,7 +64,7 @@ ok('遮罩半透明 + 毛玻璃 + 圆角大卡片', css.includes('background: rg
 ok('弹窗入场仅用 transform/opacity（apple-sheet-in / apple-pop-in）',
   css.includes('animation: apple-sheet-in .3s var(--ease-spring) both') &&
   css.includes('.side-popup-body .section.active { display: block; animation: apple-pop-in .26s var(--ease-spring) both; }'));
-ok('入口按钮有按压反馈 scale(.97)', css.includes('.side-item:active { transform: scale(.97); opacity: .78; }'));
+ok('入口按钮有按压反馈 scale(.97)', css.includes('.side-item:active { transform: scale(.97); opacity: .82; }'));
 
 console.log('\n=== 3. 打开 / 切换 / 关闭交互 ===');
 items[0].dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
@@ -102,7 +102,7 @@ ok('全部业务表单仍在 DOM 中', ['fTitle','fContent','fAdapters','fTempla
 ok('静默开关仍在 nav-status 前',
   !!(d.getElementById('btnQuiet') && d.querySelector('#quickNav .nav-status') &&
      (d.getElementById('btnQuiet').compareDocumentPosition(d.querySelector('#quickNav .nav-status')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING)));
-ok('版本号 3.8.32', src.includes("const VERSION = '3.8.32';"));
+ok('版本号 3.8.33', src.includes("const VERSION = '3.8.33';"));
 ok('无 JS 运行时错误', errors.length === 0, errors.join(' | '));
 
 console.log('\nresult: pass=' + pass + ' fail=' + fail);

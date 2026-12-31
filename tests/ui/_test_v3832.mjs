@@ -1,4 +1,4 @@
-// v3.8.32 专项测试：
+// v3.8.33 专项测试：
 // 1) 占位符「请输入查看密钥（READ_TOKEN）」字号再收小一号（桌面 14px、移动 13px）
 // 2) 显示/隐藏改为 Apple 风格胶囊按钮（有底色/边框/圆角/蓝字，仍零位移）
 // 3) Turnstile 恢复圆角 + Apple UI 风格，与网站主题一致（12px 圆角、纯白/深色底、9px 遮罩去黑边、成功态覆盖层）
@@ -21,8 +21,8 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name); } };
 
-console.log('=== v3.8.32 占位符字号 + 显示/隐藏按钮 + Turnstile 圆角 Apple UI ===');
-ok('版本 3.8.32', loginHtml.includes('3.8.32') && src.includes("const VERSION = '3.8.32';"));
+console.log('=== v3.8.33 占位符字号 + 显示/隐藏按钮 + Turnstile 圆角 Apple UI ===');
+ok('版本 3.8.33', loginHtml.includes('3.8.33') && src.includes("const VERSION = '3.8.33';"));
 
 // 1) 占位符字号再收小一号
 ok('占位符基础字号 14px（桌面 16→14）',

@@ -4,7 +4,7 @@ if ((await (await import('node:fs/promises')).readFile(new URL('../../worker.js'
   console.log('SKIP: v3.8.31 已移除 Turnstile 美化/说明文字，本历史专项不适用');
   process.exit(0);
 }
-// v3.8.32 专项测试：彻底抹掉 Turnstile 跨域 iframe 内部 1px #D9D9D9 黑边。
+// v3.8.33 专项测试：彻底抹掉 Turnstile 跨域 iframe 内部 1px #D9D9D9 黑边。
 // 根因：该 border 画在 Cloudflare 跨域 iframe 内，父页面受同源策略无法删除属性，
 // 故用「iframe 四向扩 4px + 负偏移 -4px」把边缘推出可视区，再叠「::after 6px 同色
 // 内描边遮罩」覆盖容器边缘往内 6px，等效于把该 border 改为 0，且不挡点击。
@@ -27,8 +27,8 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.32 Turnstile 黑边彻底消除专项 ===');
-ok('版本 3.8.32', loginHtml.includes('3.8.32'));
+console.log('=== v3.8.33 Turnstile 黑边彻底消除专项 ===');
+ok('版本 3.8.33', loginHtml.includes('3.8.33'));
 ok('注入真实验证组件（含 tsWidget 与 ts-done 覆盖层）', loginHtml.includes('id="tsWidget"') && loginHtml.includes('class="ts-done"'));
 ok('源码不存在 border: 1px solid #d9d9d9（属跨域 iframe 内部属性）', !/border:\s*1px solid #d9d9d9/i.test(src));
 

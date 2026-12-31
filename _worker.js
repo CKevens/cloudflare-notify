@@ -385,30 +385,53 @@ const UI_CSS = `
   #sec-stats { --accent: #32ADE6; }
   #sec-list { --accent: #30B0C7; }
 
-  /* ---------- v3.8.9：左侧功能菜单 + DUX 风格点击弹出窗 ---------- */
+  /* ---------- v3.8.9：左侧功能菜单 + DUX 风格点击弹出窗 ----------
+     v3.8.33 Apple UI 图标卡：竖向圆角图标徽章 + 居中标题/描述，去掉右侧箭头，
+     重排字体层级，单行不换行，避免描述折行参差。 */
   .side-menu-grid {
     display: grid; grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 9px; margin-top: 4px;
+    gap: 10px; margin-top: 4px;
   }
   .side-item {
-    display: flex; align-items: center; gap: 7px; min-width: 0; min-height: 0;
-    padding: 11px 10px; text-align: left; cursor: pointer;
-    border: 1px solid var(--border); border-radius: 14px; background: var(--bg);
-    color: var(--text);
-    transition: background .15s, border-color .15s, transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out;
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+    gap: 9px; padding: 16px 7px 13px; text-align: center; cursor: pointer;
+    border: 1px solid var(--border); border-radius: 16px; background: var(--card-solid);
+    color: var(--text); box-shadow: 0 2px 8px rgba(0,0,0,.04);
+    transition: background .18s, box-shadow .22s var(--ease-spring), transform var(--dur-press) ease-out, opacity var(--dur-press) ease-out;
   }
-  .side-item:hover { border-color: var(--accent, var(--primary)); background: var(--card); }
-  .side-item:active { transform: scale(.97); opacity: .78; }
+  .side-item:hover {
+    border-color: transparent; background: var(--card-solid);
+    box-shadow: 0 6px 18px rgba(0,0,0,.10); transform: translateY(-2px);
+  }
+  .side-item:active { transform: scale(.97); opacity: .82; }
   .side-item .side-dot {
-    width: 9px; height: 9px; flex: none; border-radius: 3px;
+    width: 38px; height: 38px; flex: none; border-radius: 11px;
     background: var(--accent, var(--primary));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 8px color-mix(in srgb, var(--accent, var(--primary)) 32%, transparent);
   }
-  .side-item .side-txt { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  .side-item .side-txt b { font-size: 12.5px; font-weight: 600; line-height: 1.3; }
-  .side-item .side-txt small { font-size: 10.5px; color: var(--muted); line-height: 1.3; }
-  .side-item .side-arrow { flex: none; font-size: 15px; color: var(--muted); opacity: .65; }
+  .side-item .side-dot::after {
+    content: ''; width: 14px; height: 14px; border-radius: 4px;
+    background: rgba(255,255,255,.94);
+  }
+  .side-item .side-txt {
+    flex: 0 0 auto; width: 100%; min-width: 0;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .side-item .side-txt b {
+    font-size: 13px; font-weight: 600; letter-spacing: -.2px; line-height: 1.35;
+    white-space: nowrap; color: var(--text);
+  }
+  .side-item .side-txt small {
+    font-size: 10.5px; color: var(--muted); line-height: 1.4; white-space: nowrap;
+  }
+  .side-item .side-arrow { display: none; }
   @media (max-width: 980px) { .side-menu-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  @media (max-width: 600px) { .side-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) {
+    .side-menu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .side-item { padding: 14px 6px 12px; }
+  }
   @media (max-width: 360px) { .side-menu-grid { grid-template-columns: 1fr; } }
 
   /* 弹出遮罩 + 居中圆角卡片（DUX 登录弹窗风格，Apple 设计语言） */
@@ -1602,6 +1625,8 @@ const I18N_JS = `
       'side.d.channels': '企微 / 钉钉 / 飞书', 'side.d.send': '验证推送链路',
       'side.d.reach': 'Bark / PushDeer / TG', 'side.d.rules': '静默 / 模板 / 适配器',
       'side.d.tips': '快速上手',
+      'menu.keys': '密钥轮换', 'menu.send': '测试通知',
+      'menu.rules': '规则模板', 'menu.tips': '使用帮助',
       'edition.personal': '个人版', 'edition.team': '团队版',
       'sec.reach': '手机直达', 'sec.team': '团队成员',
       'badge.reach': '读取中', 'badge.team': '成员 0',
@@ -1675,6 +1700,8 @@ const I18N_JS = `
       'side.d.channels': 'WeCom / DingTalk / Feishu', 'side.d.send': 'Test delivery',
       'side.d.reach': 'Bark / PushDeer / TG', 'side.d.rules': 'Quiet / templates / adapters',
       'side.d.tips': 'Quick start',
+      'menu.keys': 'Key rotation', 'menu.send': 'Test send',
+      'menu.rules': 'Rules', 'menu.tips': 'Help',
       'edition.personal': 'Personal', 'edition.team': 'Team',
       'sec.reach': 'Mobile reach', 'sec.team': 'Team members',
       'badge.reach': 'Loading', 'badge.team': '0 members',
@@ -1864,7 +1891,7 @@ ${FAVICON_LINK}
             </button>
             <button type="button" class="side-item" data-popup="sec-key" style="--accent:#FF3B30">
               <span class="side-dot"></span>
-              <span class="side-txt"><b data-i18n="sec.keys">密钥与轮换</b><small data-i18n="side.d.keys">轮换密钥 / 主密钥</small></span>
+              <span class="side-txt"><b data-i18n="menu.keys">密钥轮换</b><small data-i18n="side.d.keys">轮换密钥 / 主密钥</small></span>
               <span class="side-arrow">›</span>
             </button>
             <button type="button" class="side-item" data-popup="sec-channels" style="--accent:#AF52DE">
@@ -1874,7 +1901,7 @@ ${FAVICON_LINK}
             </button>
             <button type="button" class="side-item" data-popup="sec-send" style="--accent:#34C759">
               <span class="side-dot"></span>
-              <span class="side-txt"><b data-i18n="sec.send">发送测试通知</b><small data-i18n="side.d.send">验证推送链路</small></span>
+              <span class="side-txt"><b data-i18n="menu.send">测试通知</b><small data-i18n="side.d.send">验证推送链路</small></span>
               <span class="side-arrow">›</span>
             </button>
             <button type="button" class="side-item" data-popup="sec-reach" style="--accent:#5AC8FA">
@@ -1884,12 +1911,12 @@ ${FAVICON_LINK}
             </button>
             <button type="button" class="side-item" data-popup="sec-rules" style="--accent:#FF9500">
               <span class="side-dot"></span>
-              <span class="side-txt"><b data-i18n="sec.rules">规则与模板</b><small data-i18n="side.d.rules">静默 / 模板 / 适配器</small></span>
+              <span class="side-txt"><b data-i18n="menu.rules">规则模板</b><small data-i18n="side.d.rules">静默 / 模板 / 适配器</small></span>
               <span class="side-arrow">›</span>
             </button>
             <button type="button" class="side-item" data-popup="sec-tips" style="--accent:#8E8E93">
               <span class="side-dot"></span>
-              <span class="side-txt"><b data-i18n="tips.title">使用小贴士</b><small data-i18n="side.d.tips">快速上手</small></span>
+              <span class="side-txt"><b data-i18n="menu.tips">使用帮助</b><small data-i18n="side.d.tips">快速上手</small></span>
               <span class="side-arrow">›</span>
             </button>
           </div>
@@ -7189,7 +7216,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.32';
+const VERSION = '3.8.33';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

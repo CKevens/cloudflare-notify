@@ -4,7 +4,7 @@ if ((await (await import('node:fs/promises')).readFile(new URL('../../worker.js'
   console.log('SKIP: v3.8.31 已移除 Turnstile 美化/说明文字，本历史专项不适用');
   process.exit(0);
 }
-// v3.8.32 专项测试：Turnstile 成功态纯白淡边覆盖层（消除 Cloudflare 灰底灰边）。
+// v3.8.33 专项测试：Turnstile 成功态纯白淡边覆盖层（消除 Cloudflare 灰底灰边）。
 // 覆盖层底色与登录卡片融合（--lg-ts-bg）、12px 圆角由容器统一裁切；
 // callback 成功后加 is-done 显示覆盖层并隐藏 iframe，expired/timeout/error/reset 移除 is-done。
 import { webcrypto } from 'node:crypto';
@@ -24,8 +24,8 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.32 成功态纯白淡边覆盖层专项 ===');
-ok('版本 3.8.32', loginHtml.includes('3.8.32'));
+console.log('=== v3.8.33 成功态纯白淡边覆盖层专项 ===');
+ok('版本 3.8.33', loginHtml.includes('3.8.33'));
 ok('浅色 --lg-ts-bg 与卡片同色 #FFFFFF', css.includes('--lg-ts-bg: #FFFFFF;'));
 ok('深色 --lg-ts-bg 与卡片同色 #2C2C2E', css.includes('--lg-ts-bg: #2C2C2E;'));
 ok('容器定高 65px + overflow:hidden + 12px 圆角', /\.login-card \.ts-widget \{[\s\S]{0,200}height: 65px;[\s\S]{0,120}display: block; overflow: hidden;[\s\S]{0,160}background: var\(--lg-ts-bg\);[\s\S]{0,80}border-radius: var\(--lg-radius-ctrl\);/.test(css));
