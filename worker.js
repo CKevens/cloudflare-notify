@@ -758,7 +758,7 @@ const UI_CSS = `
   .auth-err.show { display: block; }
 
   /* ---------- 独立登录页：Apple / macOS 风格（作用域限定 body.login-body / .login-*，不影响主界面） ---------- */
-  /* v3.8.24：居中对称、去标题与说明段、占位符补全；颜色/圆角/间距/阴影集中到 --lg-* 变量，深色自动适配 */
+  /* v3.8.25：居中对称、去标题与说明段、占位符补全；颜色/圆角/间距/阴影集中到 --lg-* 变量，深色自动适配 */
   body.login-body { display: flex; flex-direction: column; min-height: 100vh;
     --lg-bg: #F5F5F7;
     --lg-card: rgba(255,255,255,.94);
@@ -923,10 +923,12 @@ const UI_CSS = `
     font-size: 13px; color: var(--lg-subtle); line-height: 1.6;
   }
   .login-trust .trust-key { color: var(--lg-subtle); font-weight: 400; }
-  /* 登录页 Turnstile：纯白淡边单层圆角框，与输入框同宽对齐（Apple 风格）。
-     真实 Turnstile 成功态 iframe 内部为灰底灰边（跨域 iframe 无法从外部改色），
-     故成功回调后用同款纯白淡边覆盖层（.ts-done）接管成功态视觉，
-     让加载 / 未验证 / 成功各态均呈现干净的单层圆角框，与输入框风格一致。 */
+  /* 登录页 Turnstile：全状态 Apple 淡边单层圆角框，与输入框同宽对齐。
+     真实 Turnstile 的跨域 iframe 内部（如 #_5e0dca…）由 Cloudflare 画了一圈 1px #D9D9D9
+     灰黑边框 + #F8F8F8 灰底，父页面 CSS 无法穿透改色。故用「iframe 四向各扩 2px + 负偏移 -2px」
+     把那圈 1px 边框挤出容器可视区，再由容器 overflow:hidden + 12px 圆角统一裁出 Apple 圆弧、
+     提供极淡边框；成功回调后用同款纯白淡边覆盖层（.ts-done）接管成功态视觉。
+     待验证 / 加载 / 失败 / 过期 / 超时各态均呈现干净的单层圆角框，无黑边。 */
   .login-card .ts-widget {
     position: relative; width: 100%; box-sizing: border-box; height: 65px; margin: 16px 0 0; padding: 0;
     display: block; overflow: hidden;
@@ -935,10 +937,17 @@ const UI_CSS = `
     transition: background 180ms var(--lg-ease), border-color 180ms var(--lg-ease);
   }
   .login-card .ts-widget:hover { border-color: var(--lg-focus-ring); }
+  /* 清除 Turnstile 插入的 wrapper / iframe 自身可能携带的 border，双保险消除黑边 */
+  .login-card .ts-widget > div:not(.ts-done),
+  .login-card .ts-widget > div:not(.ts-done) *,
   .login-card .ts-widget iframe {
-    display: block; width: 100% !important; min-width: 0 !important; max-width: 100% !important;
-    height: 65px !important; min-height: 0 !important;
-    margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+    border: 0 !important; outline: 0 !important; box-shadow: none !important;
+  }
+  .login-card .ts-widget iframe {
+    display: block;
+    width: calc(100% + 4px) !important; min-width: 0 !important; max-width: none !important;
+    height: calc(65px + 4px) !important; min-height: 0 !important;
+    margin: -2px 0 0 -2px !important; border-radius: 0 !important;
     box-sizing: border-box;
   }
   /* 成功态纯白淡边覆盖层：与未验证态同款视觉，遮住 iframe 自身灰底灰边 */
@@ -956,6 +965,13 @@ const UI_CSS = `
   .ts-done .ts-done-brand svg { width: 22px; height: 14px; display: block; }
   .ts-done .ts-done-brand span { font-size: 10px; font-weight: 700; letter-spacing: .3px; line-height: 1.1; text-align: right; }
   .login-card .ts-widget ~ .login-submit { margin-top: 16px; }
+  /* Apple 风格验证提示条（失败 / 过期 / 超时 / 加载错误各态统一） */
+  body.login-body .ts-msg {
+    margin-top: 10px; padding: 10px 13px; border-radius: var(--lg-radius-ctrl);
+    background: var(--lg-err-bg); color: var(--lg-err-text);
+    font-size: 13px; line-height: 1.5; animation: loginErrIn 200ms var(--lg-ease);
+  }
+  body.login-body .ts-msg.info { background: rgba(0,122,255,.10); color: var(--lg-blue); }
   /* 登录页底部信息栏：保留原半透明毛玻璃胶囊样式，收窄到与登录卡片等宽并优化自适应换行 */
   body.login-body .site-foot {
     margin: 0 auto; padding: 0 0 calc(16px + env(safe-area-inset-bottom));
@@ -7167,7 +7183,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.24';
+const VERSION = '3.8.25';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

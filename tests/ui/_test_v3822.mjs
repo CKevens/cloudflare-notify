@@ -1,5 +1,5 @@
-// v3.8.22/v3.8.24 专项测试：Turnstile 纯白淡边单层圆角框 + 成功覆盖层。
-// v3.8.24：回归纯白淡边单层框（去负偏移），成功回调后用同款纯白淡边覆盖层接管成功态视觉，
+// v3.8.22/v3.8.25 专项测试：Turnstile 纯白淡边单层圆角框 + 成功覆盖层。
+// v3.8.25：回归纯白淡边单层框（去负偏移），成功回调后用同款纯白淡边覆盖层接管成功态视觉，
 // 消除 Cloudflare 成功态 iframe 内部灰底灰边（跨域无法改色）。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -18,14 +18,14 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.24 Turnstile 纯白淡边单层框 + 成功覆盖层专项 ===');
-ok('版本 3.8.24', loginHtml.includes('3.8.24'));
+console.log('=== v3.8.25 Turnstile 纯白淡边单层框 + 成功覆盖层专项 ===');
+ok('版本 3.8.25', loginHtml.includes('3.8.25'));
 ok('容器去内边距', /\.login-card \.ts-widget \{[\s\S]{0,180}padding: 0;/.test(css));
 ok('容器 overflow:hidden 裁角', /\.login-card \.ts-widget \{[\s\S]{0,220}display: block; overflow: hidden;/.test(css));
 ok('容器定高 65px', /\.login-card \.ts-widget \{[\s\S]{0,140}height: 65px;/.test(css));
 ok('容器圆角使用 --lg-radius-ctrl', /\.login-card \.ts-widget \{[\s\S]{0,320}border-radius: var\(--lg-radius-ctrl\);/.test(css));
 ok('容器底色与卡片融合令牌', css.includes('--lg-ts-bg: #FFFFFF;') && /\.login-card \.ts-widget \{[\s\S]{0,320}background: var\(--lg-ts-bg\);/.test(css));
-ok('iframe 100% 铺满不再负偏移', /\.login-card \.ts-widget iframe \{[\s\S]{0,140}width: 100% !important;[\s\S]{0,160}height: 65px !important;[\s\S]{0,120}margin: 0 !important;/.test(css));
+ok('iframe 四向扩 2px 负偏移裁掉内部 1px 黑边', /\.login-card \.ts-widget iframe \{[\s\S]{0,140}width: calc\(100% \+ 4px\) !important;[\s\S]{0,160}height: calc\(65px \+ 4px\) !important;[\s\S]{0,120}margin: -2px 0 0 -2px !important;/.test(css));
 ok('覆盖层默认 display:none + 绝对定位铺满', /\.login-card \.ts-widget \.ts-done \{[\s\S]{0,200}display: none; position: absolute; inset: 0;/.test(css));
 ok('is-done 时显示覆盖层并隐藏 iframe', css.includes('.login-card .ts-widget.is-done .ts-done { display: flex; }') && css.includes('.login-card .ts-widget.is-done iframe { visibility: hidden; }'));
 ok('覆盖层含「成功！」与 Cloudflare 标识', loginHtml.includes('成功！') && loginHtml.includes('CLOUDFLARE<br>隐私 · 条款') && loginHtml.includes('ts-done-check'));
