@@ -758,7 +758,7 @@ const UI_CSS = `
   .auth-err.show { display: block; }
 
   /* ---------- 独立登录页：Apple / macOS 风格（作用域限定 body.login-body / .login-*，不影响主界面） ---------- */
-  /* v3.8.23：居中对称、去标题与说明段、占位符补全；颜色/圆角/间距/阴影集中到 --lg-* 变量，深色自动适配 */
+  /* v3.8.24：居中对称、去标题与说明段、占位符补全；颜色/圆角/间距/阴影集中到 --lg-* 变量，深色自动适配 */
   body.login-body { display: flex; flex-direction: column; min-height: 100vh;
     --lg-bg: #F5F5F7;
     --lg-card: rgba(255,255,255,.94);
@@ -923,12 +923,12 @@ const UI_CSS = `
     font-size: 13px; color: var(--lg-subtle); line-height: 1.6;
   }
   .login-trust .trust-key { color: var(--lg-subtle); font-weight: 400; }
-  /* 登录页 Turnstile：铺满背景框 + 四角同圆弧角。
-     真实 Turnstile iframe（size:flexible）内部 Cloudflare 卡片自带约 8px 留白与细边框，
-     故容器底色与卡片一致并固定高度裁切，iframe 四向各扩 8px 负偏移把留白挤出可视区，
-     再由容器 overflow:hidden + border-radius 统一裁出圆弧。 */
+  /* 登录页 Turnstile：纯白淡边单层圆角框，与输入框同宽对齐（Apple 风格）。
+     真实 Turnstile 成功态 iframe 内部为灰底灰边（跨域 iframe 无法从外部改色），
+     故成功回调后用同款纯白淡边覆盖层（.ts-done）接管成功态视觉，
+     让加载 / 未验证 / 成功各态均呈现干净的单层圆角框，与输入框风格一致。 */
   .login-card .ts-widget {
-    width: 100%; box-sizing: border-box; height: 65px; margin: 16px 0 0; padding: 0;
+    position: relative; width: 100%; box-sizing: border-box; height: 65px; margin: 16px 0 0; padding: 0;
     display: block; overflow: hidden;
     background: var(--lg-ts-bg); border: 1px solid var(--lg-card-border);
     border-radius: var(--lg-radius-ctrl);
@@ -936,11 +936,25 @@ const UI_CSS = `
   }
   .login-card .ts-widget:hover { border-color: var(--lg-focus-ring); }
   .login-card .ts-widget iframe {
-    display: block; width: calc(100% + 16px) !important; min-width: 0 !important; max-width: none !important;
-    height: calc(65px + 16px) !important; min-height: 0 !important;
-    margin: -8px 0 0 -8px !important; border: 0 !important; border-radius: 0 !important;
+    display: block; width: 100% !important; min-width: 0 !important; max-width: 100% !important;
+    height: 65px !important; min-height: 0 !important;
+    margin: 0 !important; border: 0 !important; border-radius: 0 !important;
     box-sizing: border-box;
   }
+  /* 成功态纯白淡边覆盖层：与未验证态同款视觉，遮住 iframe 自身灰底灰边 */
+  .login-card .ts-widget .ts-done {
+    display: none; position: absolute; inset: 0; z-index: 2;
+    align-items: center; justify-content: space-between; padding: 0 16px;
+    background: var(--lg-ts-bg); color: var(--lg-text);
+    font-family: var(--font-apple); font-size: 14px;
+  }
+  .login-card .ts-widget.is-done .ts-done { display: flex; }
+  .login-card .ts-widget.is-done iframe { visibility: hidden; }
+  .ts-done .ts-done-left { display: flex; align-items: center; gap: 10px; }
+  .ts-done .ts-done-check { width: 24px; height: 24px; flex: none; }
+  .ts-done .ts-done-brand { display: flex; align-items: center; gap: 7px; opacity: .85; }
+  .ts-done .ts-done-brand svg { width: 22px; height: 14px; display: block; }
+  .ts-done .ts-done-brand span { font-size: 10px; font-weight: 700; letter-spacing: .3px; line-height: 1.1; text-align: right; }
   .login-card .ts-widget ~ .login-submit { margin-top: 16px; }
   /* 登录页底部信息栏：保留原半透明毛玻璃胶囊样式，收窄到与登录卡片等宽并优化自适应换行 */
   body.login-body .site-foot {
@@ -4465,16 +4479,17 @@ const TURNSTILE_CLIENT_JS = [
   '      return;',
   '    }',
   '    st.tries = 0;',
+  '    function mark(done) { box.classList.toggle("is-done", !!done); }',
   '    st.id = window.turnstile.render(box, {',
   '      sitekey: CFG.sitekey,',
   '      action: CFG.action || "login",',
   '      theme: "auto",',
   '      // flexible：组件宽度自适应容器，与登录输入框左右边缘严丝合缝',
   '      size: "flexible",',
-  '      callback: function (t) { st.token = t; note(""); fire("ts:token"); },',
-  '      "error-callback": function () { st.token = ""; note("人机验证加载失败，请刷新页面重试"); fire("ts:token"); },',
-  '      "expired-callback": function () { st.token = ""; note("验证已过期，请重新验证"); fire("ts:token"); },',
-  '      "timeout-callback": function () { st.token = ""; note("验证超时，请重新验证"); fire("ts:token"); }',
+  '      callback: function (t) { st.token = t; mark(true); note(""); fire("ts:token"); },',
+  '      "error-callback": function () { st.token = ""; mark(false); note("人机验证加载失败，请刷新页面重试"); fire("ts:token"); },',
+  '      "expired-callback": function () { st.token = ""; mark(false); note("验证已过期，请重新验证"); fire("ts:token"); },',
+  '      "timeout-callback": function () { st.token = ""; mark(false); note("验证超时，请重新验证"); fire("ts:token"); }',
   '    });',
   '  }',
   '  function ready(fn) {',
@@ -4510,6 +4525,7 @@ const TURNSTILE_CLIENT_JS = [
   '    token: function () { return st.token; },',
   '    reset: function () {',
   '      st.token = "";',
+  '      var b = el("tsWidget"); if (b) b.classList.remove("is-done");',
   '      if (st.id !== null && window.turnstile && window.turnstile.reset) {',
   '        try { window.turnstile.reset(st.id); } catch (e) {}',
   '      }',
@@ -4531,7 +4547,24 @@ const TURNSTILE_CLIENT_JS = [
 /** Turnstile 组件容器（仅在启用时插入，避免未启用时页面出现空块） */
 function tsWidgetBlock() {
   return [
-    '<div class="ts-widget" id="tsWidget"></div>',
+    '<div class="ts-widget" id="tsWidget">',
+    '  <div class="ts-done" aria-hidden="true">',
+    '    <div class="ts-done-left">',
+    '      <svg class="ts-done-check" viewBox="0 0 24 24" fill="none">',
+    '        <circle cx="12" cy="12" r="12" fill="#34C759"/>',
+    '        <path d="M7.2 12.4l3.2 3.2 6.4-6.6" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
+    '      </svg>',
+    '      <span>成功！</span>',
+    '    </div>',
+    '    <div class="ts-done-brand">',
+    '      <svg viewBox="0 0 40 26" fill="none">',
+    '        <path d="M27.6 22H9.4a6.2 6.2 0 0 1-.6-12.4 9 9 0 0 1 17.2-2.1A5.8 5.8 0 0 1 27.6 22z" fill="#F38020"/>',
+    '        <path d="M33.5 22h4.8a3.7 3.7 0 0 0 .3-7.4 5.1 5.1 0 0 0-9.6-1.3" fill="#F38020" opacity=".85"/>',
+    '      </svg>',
+    '      <span>CLOUDFLARE<br>隐私 · 条款</span>',
+    '    </div>',
+    '  </div>',
+    '</div>',
     '<div class="ts-msg" id="tsMsg"></div>',
   ].join('\n');
 }
@@ -7134,7 +7167,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.23';
+const VERSION = '3.8.24';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
