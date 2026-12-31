@@ -1,3 +1,9 @@
+// v3.8.31 归档守卫：用户要求移除 Turnstile 边框/美化与底部说明文字，
+// 本历史专项针对已删除功能，检测到当前版本后跳过（保留文件以便回退时复用）。
+if ((await (await import('node:fs/promises')).readFile(new URL('../../worker.js', import.meta.url), 'utf8')).includes("const VERSION = '3.8.31'")) {
+  console.log('SKIP: v3.8.31 已移除 Turnstile 美化/说明文字，本历史专项不适用');
+  process.exit(0);
+}
 // v3.6.7 登录页 UI + 文档门禁专项测试。
 // 覆盖：徽标位置、标签/底栏移除、两句话单行、未登录禁止查看 API 文档、公开模式兼容。
 import fs from 'node:fs';

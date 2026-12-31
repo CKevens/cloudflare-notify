@@ -767,7 +767,6 @@ const UI_CSS = `
     --lg-placeholder: #AEAEB2;
     --lg-fill: #F5F5F7;
     --lg-fill-hover: #ECECF0;
-    --lg-ts-bg: #FFFFFF;
     --lg-blue: #007AFF;
     --lg-blue-hover: #0077ED;
     --lg-focus-ring: rgba(0,122,255,.18);
@@ -799,7 +798,6 @@ const UI_CSS = `
       --lg-placeholder: #636366;
       --lg-fill: #2C2C2E;
       --lg-fill-hover: #3A3A3C;
-      --lg-ts-bg: #2C2C2E;
       --lg-blue: #0A84FF;
       --lg-blue-hover: #409CFF;
       --lg-focus-ring: rgba(10,132,255,.22);
@@ -880,9 +878,12 @@ const UI_CSS = `
   .login-input-wrap input[aria-invalid="true"] {
     border-color: var(--lg-err-text); box-shadow: 0 0 0 4px var(--lg-err-ring);
   }
+  /* 显示/隐藏按钮：固定宽高 + top/bottom:0 margin:auto 稳定垂直居中，
+     不依赖 transform:translateY(-50%)，切换「显示/隐藏」时零位移、不错位 */
   .login-input-wrap .eye {
-    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-    border: none; background: transparent; color: var(--lg-subtle); padding: 8px 10px;
+    position: absolute; right: 6px; top: 0; bottom: 0; margin: auto 0;
+    width: 48px; height: 32px; display: flex; align-items: center; justify-content: center;
+    border: none; background: transparent; color: var(--lg-subtle); padding: 0;
     border-radius: 8px; font-size: 13px; font-weight: 500; line-height: 1; cursor: pointer;
     transition: color 180ms var(--lg-ease), background 180ms var(--lg-ease);
   }
@@ -915,75 +916,13 @@ const UI_CSS = `
   }
   .login-submit.loading .spinner { display: inline-block; }
   @keyframes loginSpin { to { transform: rotate(360deg); } }
-  .login-trust {
-    margin-top: 22px; display: flex; align-items: center; justify-content: center; text-align: center;
-    font-size: 13px; color: var(--lg-subtle); line-height: 1.6;
-  }
-  .login-trust .trust-key { color: var(--lg-subtle); font-weight: 400; }
-  /* 登录页 Turnstile：全状态 Apple 淡边单层圆角框，与输入框同宽对齐。
-     真实 Turnstile 的跨域 iframe 内部（如 #_5e0dca…）由 Cloudflare 画了一圈 1px #D9D9D9
-     灰黑边框，父页面受同源策略限制无法穿透删除该属性（源码里并不存在这条 border）。
-     故用双保险从视觉上彻底抹掉它：① iframe 四向各扩 4px + 负偏移 -4px，把 iframe 边缘
-     连同其内侧那圈灰边一起推出容器可视区；② 在 iframe 之上叠加一层与容器底色同色的
-     内描边遮罩（::after，9px，pointer-events:none，z-index:3），把容器边缘往内 9px 全覆盖成
-     背景色（真实 widget 高 52px 在 65px 容器中垂直居中，上下灰边距边缘 6.5px，负偏移无法
-     推出，故遮罩须 >6.5px），等效于把该 border 改为 0，且不遮挡 Turnstile 复选框。容器
-     isolation:isolate 锁定层叠上下文，overflow:hidden + 12px 圆角统一裁出 Apple 圆弧、提供
-     极淡边框；成功回调后用同款纯白淡边覆盖层（.ts-done，z-index:4）接管成功态视觉。
-     待验证 / 加载 / 失败 / 过期 / 超时各态均呈现干净的单层圆角框，无黑边。 */
+  /* 登录页 Turnstile：去掉自定义边框与美化效果，回归 Cloudflare 原生组件渲染。
+     仅保留纯容器（宽度自适应、可见尺寸供 iframe 渲染），不叠加边框、圆角、遮罩、
+     提亮滤镜或成功态覆盖层；token 回调与服务端校验逻辑完全不变。 */
   .login-card .ts-widget {
-    position: relative; z-index: 0; isolation: isolate;
-    width: 100%; box-sizing: border-box; height: 65px; margin: 16px 0 0; padding: 0;
-    display: block; overflow: hidden;
-    background: var(--lg-ts-bg); border: 1px solid var(--lg-card-border);
-    border-radius: var(--lg-radius-ctrl);
-    transition: background 180ms var(--lg-ease), border-color 180ms var(--lg-ease);
+    position: relative; width: 100%; box-sizing: border-box;
+    margin: 16px 0 0; padding: 0; display: block;
   }
-  .login-card .ts-widget:hover { border-color: var(--lg-focus-ring); }
-  /* 清除 Turnstile 插入的 wrapper / iframe 自身可能携带的 border，双保险消除黑边 */
-  .login-card .ts-widget > div:not(.ts-done),
-  .login-card .ts-widget > div:not(.ts-done) *,
-  .login-card .ts-widget iframe {
-    border: 0 !important; outline: 0 !important; box-shadow: none !important;
-  }
-  .login-card .ts-widget iframe {
-    display: block; position: relative; z-index: 1 !important;
-    width: calc(100% + 8px) !important; min-width: 0 !important; max-width: none !important;
-    height: calc(65px + 8px) !important; min-height: 0 !important;
-    margin: -4px 0 0 -4px !important; border-radius: 0 !important;
-    box-sizing: border-box;
-  }
-  /* 把跨域 iframe 内部的 #F8F8F8 浅灰底（248，含 244/247/249 抖动）整体提亮为纯白 255，
-     与浅色容器底色 --lg-ts-bg:#FFFFFF 及成功态 .ts-done 覆盖层底色完全一致，使验证前后
-     底色一模一样，等效于把灰底换成白色/透明；CSS filter 作用于 iframe 元素本身、与跨域
-     无关，且深色文字(≈10)几乎不变、不影响点击命中与 token 校验。系数取 1.05 是想让最暗的
-     244 抖动也 >=255（244×1.05=256.2），避免 1.04 下残留 254 灰阶。仅浅色模式启用，
-     深色模式保留原生深灰底。 */
-  @media (prefers-color-scheme: light) {
-    .login-card .ts-widget iframe { filter: brightness(1.05); }
-  }
-  /* 直接抹掉跨域 iframe 内部 1px #D9D9D9 黑边：同色内描边遮罩压在 iframe 之上，
-     四边各覆盖 9px（> 真实 widget 距边缘 6.5px，确保上下灰边也被盖住），
-     等效于把该 border 改为 0；pointer-events:none 不影响 Turnstile 点击交互。
-     z-index:3 位于 iframe(z-index:1) 之上、成功态 .ts-done(z-index:4) 之下。 */
-  .login-card .ts-widget::after {
-    content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;
-    border: 9px solid var(--lg-ts-bg); border-radius: inherit; box-sizing: border-box;
-  }
-  /* 成功态纯白淡边覆盖层：与未验证态同款视觉，遮住 iframe 自身灰底灰边 */
-  .login-card .ts-widget .ts-done {
-    display: none; position: absolute; inset: 0; z-index: 4;
-    align-items: center; justify-content: space-between; padding: 0 16px;
-    background: var(--lg-ts-bg); color: var(--lg-text);
-    font-family: var(--font-apple); font-size: 14px;
-  }
-  .login-card .ts-widget.is-done .ts-done { display: flex; }
-  .login-card .ts-widget.is-done iframe { visibility: hidden; }
-  .ts-done .ts-done-left { display: flex; align-items: center; gap: 10px; }
-  .ts-done .ts-done-check { width: 24px; height: 24px; flex: none; }
-  .ts-done .ts-done-brand { display: flex; align-items: center; gap: 7px; opacity: .85; }
-  .ts-done .ts-done-brand svg { width: 22px; height: 14px; display: block; }
-  .ts-done .ts-done-brand span { font-size: 10px; font-weight: 700; letter-spacing: .3px; line-height: 1.1; text-align: right; }
   .login-card .ts-widget ~ .login-submit { margin-top: 16px; }
   /* Apple 风格验证提示条（失败 / 过期 / 超时 / 加载错误各态统一） */
   body.login-body .ts-msg {
@@ -1029,7 +968,7 @@ const UI_CSS = `
     .login-card .brand .logo svg { width: 30px; height: 30px; }
     .login-card h1 { font-size: 21px; }
     .login-input-wrap input { font-size: 14px; padding-right: 64px; height: 52px; }
-    .login-input-wrap .eye { padding: 8px 8px; font-size: 12.5px; }
+    .login-input-wrap .eye { width: 44px; height: 30px; font-size: 12.5px; }
     .login-submit { height: 52px; }
     body.login-body .site-foot { max-width: none; padding: 0 16px calc(16px + env(safe-area-inset-bottom)); }
     body.login-body .site-foot .foot-card { gap: 6px 9px; padding: 9px 10px; font-size: 10.5px; }
@@ -1591,7 +1530,6 @@ const I18N_JS = `
       'login.title': '访问验证', 'login.lead': '该通知服务已开启查看验证。请输入查看密钥（READ_TOKEN）以查看通知与接入地址。',
       'login.token': '查看密钥', 'login.enter': '进入通知中心', 'login.err': '验证失败',
       'login.badge': '私密访问 · 端到端保护', 'login.token.tip': 'READ_TOKEN', 'login.token.ph': '请输入查看密钥（READ_TOKEN）',
-      'login.trust': '验证通过后签发 HttpOnly 会话 Cookie，密钥不会保存在浏览器本地，请放心使用。',
       'login.home': '回到首页', 'login.pending': '正在验证…',
       'nav.reach': '直达', 'nav.team': '团队',
       'side.menu': '功能菜单', 'side.hint': '点击打开', 'side.close': '关闭',
@@ -1665,7 +1603,6 @@ const I18N_JS = `
       'login.title': 'Access verification', 'login.lead': 'This notification service requires verification. Enter READ_TOKEN to view messages and integration URLs.',
       'login.token': 'Read token', 'login.enter': 'Enter notification center', 'login.err': 'Verification failed',
       'login.badge': 'Private access · Protected', 'login.token.tip': 'READ_TOKEN', 'login.token.ph': 'Enter your read token (READ_TOKEN)',
-      'login.trust': 'A HttpOnly session cookie is issued after verification. Your token is never stored in the browser.',
       'login.home': 'Back to home', 'login.pending': 'Verifying…',
       'nav.reach': 'Reach', 'nav.team': 'Team',
       'side.menu': 'Tools', 'side.hint': 'Click to open', 'side.close': 'Close',
@@ -4157,7 +4094,6 @@ ${FAVICON_LINK}
       <!--@TS_WIDGET@-->
       <button class="login-submit" id="btnLogin" type="submit"><span class="spinner" aria-hidden="true"></span><span class="label" data-i18n="login.enter">进入通知中心</span></button>
     </form>
-    <div class="login-trust"><span data-i18n="login.trust">验证通过后签发 HttpOnly 会话 Cookie，密钥不会保存在浏览器本地，请放心使用。</span></div>
   </main>
 </div>
 ${SITE_FOOTER_HTML}
@@ -4173,21 +4109,6 @@ ${SITE_FOOTER_HTML}
   if (window.I18N) window.I18N.apply();
   var ver = document.getElementById('loginVersion');
   if (ver && window.CFN_VERSION) ver.textContent = 'v' + window.CFN_VERSION;
-
-  // 安全说明关键词轻量强调（先整体 HTML 转义，再包裹受控关键词，防 XSS）
-  function escHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function emphasizeTrust() {
-    var el = document.querySelector('.login-trust [data-i18n="login.trust"]');
-    if (!el) return;
-    var html = escHtml(el.textContent || '');
-    var keys = ['HttpOnly 会话 Cookie', '密钥不会保存在浏览器本地', 'HttpOnly session cookie', 'never stored in the browser'];
-    for (var i = 0; i < keys.length; i++) {
-      var k = escHtml(keys[i]);
-      html = html.split(k).join('<span class="trust-key">' + k + '</span>');
-    }
-    el.innerHTML = html;
-  }
-  emphasizeTrust();
 
   function toast(msg) {
     var el = $('toast');
@@ -4206,7 +4127,8 @@ ${SITE_FOOTER_HTML}
     $('loginToken').removeAttribute('aria-invalid');
   }
 
-  // 显示 / 隐藏密钥
+  // 显示 / 隐藏密钥：只切换 type 与按钮文案，不调用 inp.focus()
+  // （点击后强制聚焦会在移动端弹出软键盘顶起页面，造成输入框与按钮视觉错位）
   $('btnEye').addEventListener('click', function () {
     var inp = $('loginToken');
     var show = inp.type === 'password';
@@ -4214,7 +4136,6 @@ ${SITE_FOOTER_HTML}
     this.textContent = show ? '隐藏' : '显示';
     this.setAttribute('aria-label', show ? '隐藏密钥' : '显示密钥');
     this.setAttribute('title', show ? '隐藏密钥' : '显示密钥');
-    inp.focus();
   });
   $('loginToken').addEventListener('input', clearErr);
 
@@ -4515,17 +4436,16 @@ const TURNSTILE_CLIENT_JS = [
   '      return;',
   '    }',
   '    st.tries = 0;',
-  '    function mark(done) { box.classList.toggle("is-done", !!done); }',
   '    st.id = window.turnstile.render(box, {',
   '      sitekey: CFG.sitekey,',
   '      action: CFG.action || "login",',
   '      theme: "auto",',
   '      // flexible：组件宽度自适应容器，与登录输入框左右边缘严丝合缝',
   '      size: "flexible",',
-  '      callback: function (t) { st.token = t; mark(true); note(""); fire("ts:token"); },',
-  '      "error-callback": function () { st.token = ""; mark(false); note("人机验证加载失败，请刷新页面重试"); fire("ts:token"); },',
-  '      "expired-callback": function () { st.token = ""; mark(false); note("验证已过期，请重新验证"); fire("ts:token"); },',
-  '      "timeout-callback": function () { st.token = ""; mark(false); note("验证超时，请重新验证"); fire("ts:token"); }',
+  '      callback: function (t) { st.token = t; note(""); fire("ts:token"); },',
+  '      "error-callback": function () { st.token = ""; note("人机验证加载失败，请刷新页面重试"); fire("ts:token"); },',
+  '      "expired-callback": function () { st.token = ""; note("验证已过期，请重新验证"); fire("ts:token"); },',
+  '      "timeout-callback": function () { st.token = ""; note("验证超时，请重新验证"); fire("ts:token"); }',
   '    });',
   '  }',
   '  function ready(fn) {',
@@ -4561,7 +4481,6 @@ const TURNSTILE_CLIENT_JS = [
   '    token: function () { return st.token; },',
   '    reset: function () {',
   '      st.token = "";',
-  '      var b = el("tsWidget"); if (b) b.classList.remove("is-done");',
   '      if (st.id !== null && window.turnstile && window.turnstile.reset) {',
   '        try { window.turnstile.reset(st.id); } catch (e) {}',
   '      }',
@@ -4583,24 +4502,7 @@ const TURNSTILE_CLIENT_JS = [
 /** Turnstile 组件容器（仅在启用时插入，避免未启用时页面出现空块） */
 function tsWidgetBlock() {
   return [
-    '<div class="ts-widget" id="tsWidget">',
-    '  <div class="ts-done" aria-hidden="true">',
-    '    <div class="ts-done-left">',
-    '      <svg class="ts-done-check" viewBox="0 0 24 24" fill="none">',
-    '        <circle cx="12" cy="12" r="12" fill="#34C759"/>',
-    '        <path d="M7.2 12.4l3.2 3.2 6.4-6.6" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>',
-    '      </svg>',
-    '      <span>成功！</span>',
-    '    </div>',
-    '    <div class="ts-done-brand">',
-    '      <svg viewBox="0 0 40 26" fill="none">',
-    '        <path d="M27.6 22H9.4a6.2 6.2 0 0 1-.6-12.4 9 9 0 0 1 17.2-2.1A5.8 5.8 0 0 1 27.6 22z" fill="#F38020"/>',
-    '        <path d="M33.5 22h4.8a3.7 3.7 0 0 0 .3-7.4 5.1 5.1 0 0 0-9.6-1.3" fill="#F38020" opacity=".85"/>',
-    '      </svg>',
-    '      <span>CLOUDFLARE<br>隐私 · 条款</span>',
-    '    </div>',
-    '  </div>',
-    '</div>',
+    '<div class="ts-widget" id="tsWidget"></div>',
     '<div class="ts-msg" id="tsMsg"></div>',
   ].join('\n');
 }
@@ -7203,7 +7105,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.30';
+const VERSION = '3.8.31';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

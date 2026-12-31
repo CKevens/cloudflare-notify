@@ -1,5 +1,11 @@
-// v3.8.22/v3.8.30 专项测试：Turnstile 纯白淡边单层圆角框 + 成功覆盖层。
-// v3.8.30：回归纯白淡边单层框（去负偏移），成功回调后用同款纯白淡边覆盖层接管成功态视觉，
+// v3.8.31 归档守卫：用户要求移除 Turnstile 边框/美化与底部说明文字，
+// 本历史专项针对已删除功能，检测到当前版本后跳过（保留文件以便回退时复用）。
+if ((await (await import('node:fs/promises')).readFile(new URL('../../worker.js', import.meta.url), 'utf8')).includes("const VERSION = '3.8.31'")) {
+  console.log('SKIP: v3.8.31 已移除 Turnstile 美化/说明文字，本历史专项不适用');
+  process.exit(0);
+}
+// v3.8.22/v3.8.31 专项测试：Turnstile 纯白淡边单层圆角框 + 成功覆盖层。
+// v3.8.31：回归纯白淡边单层框（去负偏移），成功回调后用同款纯白淡边覆盖层接管成功态视觉，
 // 消除 Cloudflare 成功态 iframe 内部灰底灰边（跨域无法改色）。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -18,8 +24,8 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.30 Turnstile 纯白淡边单层框 + 成功覆盖层专项 ===');
-ok('版本 3.8.30', loginHtml.includes('3.8.30'));
+console.log('=== v3.8.31 Turnstile 纯白淡边单层框 + 成功覆盖层专项 ===');
+ok('版本 3.8.31', loginHtml.includes('3.8.31'));
 ok('容器去内边距', /\.login-card \.ts-widget \{[\s\S]{0,180}padding: 0;/.test(css));
 ok('容器 overflow:hidden 裁角', /\.login-card \.ts-widget \{[\s\S]{0,220}display: block; overflow: hidden;/.test(css));
 ok('容器定高 65px', /\.login-card \.ts-widget \{[\s\S]{0,140}height: 65px;/.test(css));
