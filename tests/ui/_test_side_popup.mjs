@@ -102,7 +102,7 @@ ok('全部业务表单仍在 DOM 中', ['fTitle','fContent','fAdapters','fTempla
 ok('静默开关仍在 nav-status 前',
   !!(d.getElementById('btnQuiet') && d.querySelector('#quickNav .nav-status') &&
      (d.getElementById('btnQuiet').compareDocumentPosition(d.querySelector('#quickNav .nav-status')) & dom.window.Node.DOCUMENT_POSITION_FOLLOWING)));
-ok('版本号 3.8.20', src.includes("const VERSION = '3.8.20';"));
+ok('版本号 3.8.21', src.includes("const VERSION = '3.8.21';"));
 ok('无 JS 运行时错误', errors.length === 0, errors.join(' | '));
 
 console.log('\nresult: pass=' + pass + ' fail=' + fail);
