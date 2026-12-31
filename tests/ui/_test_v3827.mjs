@@ -4,7 +4,7 @@ if ((await (await import('node:fs/promises')).readFile(new URL('../../worker.js'
   console.log('SKIP: v3.8.31 已移除 Turnstile 美化/说明文字，本历史专项不适用');
   process.exit(0);
 }
-// v3.8.37 专项测试：验证前后视觉一致 —— 9px 同色遮罩 + 锁定层叠上下文彻底盖住 Turnstile 灰边。
+// v3.8.38 专项测试：验证前后视觉一致 —— 9px 同色遮罩 + 锁定层叠上下文彻底盖住 Turnstile 灰边。
 // 真实 widget 形状：横向撑满容器、高 52px、在 65px 容器中垂直居中（上下各留 6.5px）、
 // 1px #D9D9D9 边 + #F8F8F8 灰底。负偏移恒等式 (65+2N-52)/2 - N ≡ 6.5px 决定了上下灰边
 // 无法靠负偏移推出，故遮罩须 >6.5px（取 9px）并锁定 z-index 层叠顺序。
@@ -28,8 +28,8 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.37 验证前后视觉一致专项 ===');
-ok('版本 3.8.37', loginHtml.includes('3.8.37'));
+console.log('=== v3.8.38 验证前后视觉一致专项 ===');
+ok('版本 3.8.38', loginHtml.includes('3.8.38'));
 ok('源码不存在 border: 1px solid #d9d9d9', !/border:\s*1px solid #d9d9d9/i.test(src));
 ok('容器 isolation:isolate + z-index:0 锁定独立层叠上下文', /\.login-card \.ts-widget \{[\s\S]{0,120}position: relative; z-index: 0; isolation: isolate;/.test(css));
 ok('iframe z-index:1 !important 防内联层级覆盖', /\.login-card \.ts-widget iframe \{[\s\S]{0,120}display: block; position: relative; z-index: 1 !important;/.test(css));

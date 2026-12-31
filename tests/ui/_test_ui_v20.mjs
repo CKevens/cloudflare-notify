@@ -120,7 +120,12 @@ search.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
 
 const themeBtn = d.querySelector('#btnTheme');
 themeBtn.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
-ok('主题切换写入 data-theme', d.documentElement.getAttribute('data-theme') === 'dark',
+ok('主题三模式：auto → light 写入 data-theme 与 localStorage',
+  d.documentElement.getAttribute('data-theme') === 'light' && dom.window.localStorage.getItem('cfn_theme') === 'light',
+  String(d.documentElement.getAttribute('data-theme')));
+themeBtn.dispatchEvent(new dom.window.MouseEvent('click', { bubbles: true }));
+ok('主题三模式：light → dark 写入 data-theme',
+  d.documentElement.getAttribute('data-theme') === 'dark',
   String(d.documentElement.getAttribute('data-theme')));
 
 const allChip = [...d.querySelectorAll('#sourceChips .chip')].find((b) => b.getAttribute('data-source') === 'all');

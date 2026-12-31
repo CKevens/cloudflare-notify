@@ -2020,7 +2020,32 @@ const UI_HTML = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 ${FAVICON_LINK}
 <title>Cloudflare Notify</title>
-<script>(function(){try{var t=localStorage.getItem('cfn_theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<script>
+/* v3.8.38 主题调度配置：仅读取浏览器/系统当前时间（new Date 本地时钟），不获取地理位置、经纬度或时区定位，不调用任何定位 API。
+   dayStart / dayEnd：明亮主题区间（本地 HH:MM）；dayEnd 到次日 dayStart 为暗色主题。 */
+window.__CFN_THEME_CFG__ = {
+  dayStart: '06:30',           // 明亮主题开始（本地时间）
+  dayEnd: '18:30',             // 明亮主题结束 / 暗色主题开始（本地时间）
+  storageKey: 'cfn_theme',     // localStorage 键名，取值 'auto' | 'light' | 'dark'
+  minCheckIntervalMs: 1000,    // visibilitychange 恢复时的最小重算间隔（节流，非轮询）
+  settleMs: 50                 // setTimeout 到点容差，避免提前触发仍落在旧分钟
+};
+(function () {
+  try {
+    var c = window.__CFN_THEME_CFG__;
+    function mins(s) { var a = String(s).split(':'); return (+a[0]) * 60 + (+a[1]); }
+    var mode = localStorage.getItem(c.storageKey);
+    var t;
+    if (mode === 'light' || mode === 'dark') {
+      t = mode; // 手动选择优先，刷新后仍生效
+    } else {
+      var n = new Date(), x = n.getHours() * 60 + n.getMinutes(), s = mins(c.dayStart), e = mins(c.dayEnd);
+      t = (s <= e ? (x >= s && x < e) : (x >= s || x < e)) ? 'light' : 'dark';
+    }
+    document.documentElement.setAttribute('data-theme', t);
+  } catch (e) {}
+})();
+</script>
 <!--@I18N_JS@-->
 <!--@HIGHLIGHT_JS@-->
 <style>${UI_CSS}</style>
@@ -2042,7 +2067,7 @@ ${FAVICON_LINK}
         <span class="et-track"></span>
       </label>
       <span class="status-actions">
-        <button class="ghost" id="btnTheme" data-i18n-title="header.theme" title="切换主题">主题</button>
+        <button class="ghost" id="btnTheme" data-i18n-title="header.theme" title="切换主题">自动</button>
         <button class="ghost" id="btnLang" data-i18n="header.lang" title="切换语言">EN</button>
         <a class="icon-link" href="https://github.com/CKevens/cloudflare-notify" target="_blank" rel="noopener noreferrer" title="GitHub 项目主页" data-i18n-title="header.github" aria-label="GitHub 项目主页">
           <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path></svg>
@@ -3653,17 +3678,109 @@ ${SITE_FOOTER_HTML}
     loadMessages().then(function () { toast('已刷新'); });
   });
 
-  // ---------- v2.0 交互：主题 / 导航 / 搜索 / 消息操作 ----------
-  function applyTheme(t) {
-    document.documentElement.setAttribute('data-theme', t);
-    try { localStorage.setItem('cfn_theme', t); } catch (e) {}
+  // ---------- v3.8.38 主题调度：按系统本地时间自动切换 + 手动「明亮/暗色/自动」三模式 ----------
+  // 仅读取浏览器/系统当前时间（new Date 本地时钟），不获取地理位置、经纬度、时区定位，不调用任何定位 API。
+  // 配置项集中在 head 内联脚本 window.__CFN_THEME_CFG__（dayStart/dayEnd/storageKey/minCheckIntervalMs/settleMs）。
+  var THEME_CFG = window.__CFN_THEME_CFG__ || {
+    dayStart: '06:30', dayEnd: '18:30', storageKey: 'cfn_theme',
+    minCheckIntervalMs: 1000, settleMs: 50
+  };
+  var _themeTimer = null;
+  var _lastThemeCheck = 0;
+
+  function themeMins(hhmm) {
+    var a = String(hhmm).split(':');
+    return (+a[0]) * 60 + (+a[1]);
+  }
+  function themeIsDaytime(d) {
+    var x = d.getHours() * 60 + d.getMinutes();
+    var s = themeMins(THEME_CFG.dayStart), e = themeMins(THEME_CFG.dayEnd);
+    return s <= e ? (x >= s && x < e) : (x >= s || x < e);
+  }
+  // 距下一个白天/夜晚切换点的毫秒数：今天与明天各两个切换点，取最近的未来时刻
+  function themeNextSwitchMs(now) {
+    var s = themeMins(THEME_CFG.dayStart), e = themeMins(THEME_CFG.dayEnd);
+    var y = now.getFullYear(), mo = now.getMonth(), da = now.getDate();
+    var pts = [];
+    for (var off = 0; off <= 1; off++) {
+      pts.push(new Date(y, mo, da + off, Math.floor(s / 60), s % 60, 0, 0).getTime());
+      pts.push(new Date(y, mo, da + off, Math.floor(e / 60), e % 60, 0, 0).getTime());
+    }
+    var next = Infinity, t = now.getTime();
+    for (var i = 0; i < pts.length; i++) if (pts[i] > t && pts[i] < next) next = pts[i];
+    return next === Infinity ? 0 : Math.max(0, next - t + (THEME_CFG.settleMs || 0));
+  }
+  function getThemeMode() {
+    var v = null;
+    try { v = localStorage.getItem(THEME_CFG.storageKey); } catch (e) {}
+    return (v === 'light' || v === 'dark' || v === 'auto') ? v : 'auto';
+  }
+  function applyAutoTheme() {
+    document.documentElement.setAttribute('data-theme', themeIsDaytime(new Date()) ? 'light' : 'dark');
+  }
+  function clearThemeSchedule() {
+    if (_themeTimer !== null) { clearTimeout(_themeTimer); _themeTimer = null; }
+  }
+  function scheduleAutoTheme() {
+    clearThemeSchedule();
+    if (getThemeMode() !== 'auto') return;
+    applyAutoTheme(); // 页面加载/恢复时立即判断一次，不做每分钟轮询
+    var delay = themeNextSwitchMs(new Date());
+    _themeTimer = setTimeout(function () {
+      _themeTimer = null;
+      if (getThemeMode() !== 'auto') return;
+      applyAutoTheme();
+      scheduleAutoTheme(); // 切换完成后再计算下一次切换点
+    }, delay);
+  }
+  function themeModeLabel(m) {
+    var en = (window.I18N && window.I18N.lang() === 'en');
+    if (m === 'light') return en ? 'Light' : '明亮';
+    if (m === 'dark') return en ? 'Dark' : '暗色';
+    return en ? 'Auto' : '自动';
+  }
+  function updateThemeBtn() {
+    var b = $('btnTheme');
+    if (!b) return;
+    var m = getThemeMode();
+    var en = (window.I18N && window.I18N.lang() === 'en');
+    b.textContent = themeModeLabel(m);
+    b.title = en ? 'Theme: ' + themeModeLabel(m) + ' (click to cycle)'
+                : '主题：' + themeModeLabel(m) + '（点击切换）';
+  }
+  function setThemeMode(m) {
+    if (m !== 'auto' && m !== 'light' && m !== 'dark') return;
+    try { localStorage.setItem(THEME_CFG.storageKey, m); } catch (e) {}
+    if (m === 'auto') {
+      scheduleAutoTheme(); // 重新选择自动模式后重新计算调度
+    } else {
+      clearThemeSchedule(); // 手动后取消自动调度，当天不再自动切换，刷新后仍生效，直到改回自动
+      document.documentElement.setAttribute('data-theme', m);
+    }
+    updateThemeBtn();
   }
   $('btnTheme').addEventListener('click', function () {
-    var cur = document.documentElement.getAttribute('data-theme');
-    var next = cur === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    toast(next === 'dark' ? '已切换到深色主题' : '已切换到浅色主题');
+    var order = ['auto', 'light', 'dark'];
+    var next = order[(order.indexOf(getThemeMode()) + 1) % order.length];
+    setThemeMode(next);
+    var en = (window.I18N && window.I18N.lang() === 'en');
+    toast(en ? 'Theme: ' + themeModeLabel(next) : '主题：' + themeModeLabel(next));
   });
+  // 页面从后台恢复时立即重新判断，避免后台定时器被浏览器节流后错过切换
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    var now = Date.now();
+    if (now - _lastThemeCheck < (THEME_CFG.minCheckIntervalMs || 0)) return;
+    _lastThemeCheck = now;
+    scheduleAutoTheme();
+  });
+  // 初始化：按存储模式恢复；自动模式立即判断并预约下一次切换
+  (function initThemeSchedule() {
+    var m = getThemeMode();
+    if (m === 'auto') scheduleAutoTheme();
+    else { clearThemeSchedule(); document.documentElement.setAttribute('data-theme', m); }
+    updateThemeBtn();
+  })();
 
   // L3：语言切换（偏好存 localStorage，下次打开保持）
   $('btnLang').addEventListener('click', function () {
@@ -3672,6 +3789,7 @@ ${SITE_FOOTER_HTML}
       window.I18N.setLang(next);
       window.I18N.apply();
     }
+    updateThemeBtn(); // 主题按钮文案随语言同步（自动/明亮/暗色）
     this.textContent = next === 'en' ? '中文' : 'EN';
     render();
     renderIntegrations();
@@ -7451,7 +7569,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.37';
+const VERSION = '3.8.38';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
