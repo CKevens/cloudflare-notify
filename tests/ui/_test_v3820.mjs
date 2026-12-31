@@ -1,4 +1,4 @@
-// v3.8.20 Apple/macOS 登录页基础专项（v3.8.28 迭代后同步断言：居中对称、去标题与说明段、Turnstile 自适应）。
+// v3.8.20 Apple/macOS 登录页基础专项（v3.8.29 迭代后同步断言：居中对称、去标题与说明段、Turnstile 自适应）。
 // 覆盖：令牌/结构/文案/深色/交互/真实浏览器几何，业务逻辑不变。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -17,7 +17,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name); } };
 
 console.log('=== Apple/macOS 登录页基础专项 ===');
-ok('版本 3.8.28', loginHtml.includes('3.8.28'));
+ok('版本 3.8.29', loginHtml.includes('3.8.29'));
 // 业务结构 / 文案 / 表单字段 / 底部信息保留
 ok('表单字段与按钮完整', ['id="loginForm"', 'id="loginToken"', 'id="btnEye"', 'id="loginErr"', 'id="btnLogin"'].every(s => loginHtml.includes(s)));
 ok('文案与 i18n 键保留', ['data-i18n="login.title"', 'data-i18n="login.lead"', 'data-i18n="login.badge"', 'data-i18n="login.trust"', 'data-i18n="login.enter"'].every(s => loginHtml.includes(s)));

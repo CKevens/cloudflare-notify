@@ -1,7 +1,7 @@
-// v3.8.28 专项测试：把 Turnstile 跨域 iframe 内部的 #F8F8F8 浅灰底提亮为纯白。
+// v3.8.29 专项测试：把 Turnstile 跨域 iframe 内部的 #F8F8F8 浅灰底提亮为纯白。
 // 真实 Turnstile widget 内部由 Cloudflare 画了 #F8F8F8(248) 灰底，父页面受同源策略
 // 无法改其内部样式；CSS filter 作用于 iframe 元素本身、与跨域无关，故在浅色模式用
-// brightness(1.04) 把 248 提亮到 255（与 --lg-ts-bg:#FFFFFF 融为一体），深色文字(≈10)
+// brightness(1.05) 把 248 提亮到 255（与 --lg-ts-bg:#FFFFFF 融为一体），深色文字(≈10)
 // 几乎不变，不改变点击命中与 token 校验。深色模式保留原生深灰底，不套用滤镜。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -23,9 +23,9 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.28 Turnstile 灰底提亮专项 ===');
-ok('版本 3.8.28', loginHtml.includes('3.8.28'));
-ok('浅色模式内 iframe filter: brightness(1.04)', /@media \(prefers-color-scheme: light\) \{[\s\S]{0,80}\.login-card \.ts-widget iframe \{ filter: brightness\(1\.04\); \}/.test(css));
+console.log('=== v3.8.29 Turnstile 灰底提亮专项 ===');
+ok('版本 3.8.29', loginHtml.includes('3.8.29'));
+ok('浅色模式内 iframe filter: brightness(1.05)', /@media \(prefers-color-scheme: light\) \{[\s\S]{0,80}\.login-card \.ts-widget iframe \{ filter: brightness\(1\.05\); \}/.test(css));
 ok('深色模式未套用亮度滤镜', !/@media \(prefers-color-scheme: dark\)[\s\S]{0,400}filter: brightness/.test(css));
 ok('浅色容器底色为纯白 #FFFFFF', /--lg-ts-bg: #FFFFFF;/.test(css));
 ok('深色容器底色为 #2C2C2E', /--lg-ts-bg: #2C2C2E;/.test(css));
@@ -34,7 +34,7 @@ ok('成功态 .ts-done 保持 z-index:4', css.includes('.login-card .ts-widget .
 ok('回调流转零改动', /callback: function \(t\) \{ st\.token = t; mark\(true\);/.test(src) && /"error-callback": function \(\) \{ st\.token = ""; mark\(false\);/.test(src) && src.includes('b.classList.remove("is-done")'));
 
 // 像素级断言：复现真实 widget 形状（#F8F8F8 灰底 + #D9D9D9 边 + 深字 + 橙标），
-// 浅色下 iframe 经 brightness(1.04) 后中心背景带应无 248 灰底、以纯白为主；深色下不套滤镜。
+// 浅色下 iframe 经 brightness(1.05) 后中心背景带应无 248 灰底、以纯白为主；深色下不套滤镜。
 const browser = await chromium.launch();
 async function check(dark, viewport) {
   const page = await browser.newPage({ viewport, colorScheme: dark ? 'dark' : 'light', deviceScaleFactor: 1 });

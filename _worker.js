@@ -956,12 +956,14 @@ const UI_CSS = `
     margin: -4px 0 0 -4px !important; border-radius: 0 !important;
     box-sizing: border-box;
   }
-  /* 把跨域 iframe 内部的 #F8F8F8 浅灰底（248，含 247/249 抖动）提亮为纯白 255，
-     与浅色容器底色 --lg-ts-bg:#FFFFFF 融为一体，等效于把灰底换成白色/透明；
-     CSS filter 作用于 iframe 元素本身、与跨域无关，且深色文字(≈10)几乎不变、
-     不影响点击命中与 token 校验。仅浅色模式启用，深色模式保留原生深灰底。 */
+  /* 把跨域 iframe 内部的 #F8F8F8 浅灰底（248，含 244/247/249 抖动）整体提亮为纯白 255，
+     与浅色容器底色 --lg-ts-bg:#FFFFFF 及成功态 .ts-done 覆盖层底色完全一致，使验证前后
+     底色一模一样，等效于把灰底换成白色/透明；CSS filter 作用于 iframe 元素本身、与跨域
+     无关，且深色文字(≈10)几乎不变、不影响点击命中与 token 校验。系数取 1.05 是想让最暗的
+     244 抖动也 >=255（244×1.05=256.2），避免 1.04 下残留 254 灰阶。仅浅色模式启用，
+     深色模式保留原生深灰底。 */
   @media (prefers-color-scheme: light) {
-    .login-card .ts-widget iframe { filter: brightness(1.04); }
+    .login-card .ts-widget iframe { filter: brightness(1.05); }
   }
   /* 直接抹掉跨域 iframe 内部 1px #D9D9D9 黑边：同色内描边遮罩压在 iframe 之上，
      四边各覆盖 9px（> 真实 widget 距边缘 6.5px，确保上下灰边也被盖住），
@@ -7204,7 +7206,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.28';
+const VERSION = '3.8.29';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
