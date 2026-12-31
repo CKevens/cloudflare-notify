@@ -116,16 +116,13 @@
 //      Cookie 不落地 localStorage，JS 读不到，XSS 也偷不走。
 //   3) READ_TOKEN 未配置时视为公开模式，保持零配置即可用的体验。
 
-// v3.6.6 品牌 favicon：内联 data URI，无需额外文件/请求/KV 绑定。
-// 紫色渐变圆角方块 + 白色四角星，与页面 logo 一致；CSP img-src 已允许 data:。
-// 用 encodeURIComponent 构造，避免 SVG 中的 # / < > 破坏 HTML 属性或 URL 语义。
+// 品牌 favicon：内联 data URI，无需额外文件/请求/KV 绑定。
+// Apple 蓝 #007AFF 圆角方块 + 白色四角星，与最新版页面 logo（--primary / --lg-blue）一致；
+// CSP img-src 已允许 data:。用 encodeURIComponent 构造，避免 SVG 中的 # / < > 破坏 HTML 属性或 URL 语义。
 const FAVICON_LINK = '<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,' +
   encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
-    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
-    '<stop offset="0" stop-color="#8b6cf6"/><stop offset="1" stop-color="#5b3fd6"/>' +
-    '</linearGradient></defs>' +
-    '<rect width="64" height="64" rx="16" fill="url(#g)"/>' +
+    '<rect width="64" height="64" rx="16" fill="#007AFF"/>' +
     '<path fill="#fff" d="M32 9c1.5 11 9.5 19 20.5 21-11 2-19 10-20.5 21-1.5-11-9.5-19-20.5-21C22.5 28 30.5 20 32 9z"/>' +
     '</svg>'
   ) + '" />';
@@ -7206,7 +7203,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.29';
+const VERSION = '3.8.30';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

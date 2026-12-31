@@ -46,7 +46,7 @@ import {
   decorateMessage,
 } from './messages.js';
 
-const VERSION = '3.8.29';
+const VERSION = '3.8.30';
 
 // 登录失败限速：按 IP 计数（单 isolate 内尽力而为，生产环境建议再加 WAF 规则）
 const loginAttempts = new Map();
@@ -325,7 +325,7 @@ const LOGIN_HTML = `<!DOCTYPE html>
   .auth-card { width:100%; max-width:520px; background:var(--card); border:1px solid var(--border);
     border-radius:16px; padding:30px 28px; box-shadow:0 8px 30px rgba(0,0,0,.08); }
   .brand-row { display:flex; align-items:flex-start; gap:10px; margin-bottom:18px; }
-  .logo { width:42px; height:42px; border-radius:12px; background:linear-gradient(135deg,#8b6cf6,#5b3fd6);
+  .logo { width:42px; height:42px; border-radius:12px; background:var(--primary);
     display:flex; align-items:center; justify-content:center; color:#fff; flex:none; }
   .logo svg { width:55%; height:55%; display:block; }
   .brand-main { flex:1; min-width:0; }

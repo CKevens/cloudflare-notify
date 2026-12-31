@@ -198,7 +198,7 @@ console.log('\n=== 8. favicon 注入（三页面）===');
   const src = fs.readFileSync(new URL('../../worker.js', import.meta.url), 'utf8');
   ok('定义 FAVICON_LINK 常量', src.includes('const FAVICON_LINK ='));
   ok('favicon 为内联 SVG data URI', src.includes('data:image/svg+xml,') && src.includes('encodeURIComponent('));
-  ok('favicon 用品牌紫渐变', src.includes('stop-color="#8b6cf6"') && src.includes('stop-color="#5b3fd6"'));
+  ok('favicon 用 Apple 蓝 #007AFF（与页面 logo 一致）', src.includes('rx="16" fill="#007AFF"') && !src.includes('stop-color="#8b6cf6"'));
   ok('登录页含 favicon', main.body.includes('rel="icon"') && main.body.includes('data:image/svg+xml'));
   ok('主界面含 favicon', authed.body.includes('rel="icon"') && authed.body.includes('data:image/svg+xml'));
   ok('API 文档含 favicon', docs.body.includes('rel="icon"') && docs.body.includes('data:image/svg+xml'));

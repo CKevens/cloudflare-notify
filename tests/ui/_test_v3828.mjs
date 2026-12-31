@@ -1,4 +1,4 @@
-// v3.8.29 专项测试：把 Turnstile 跨域 iframe 内部的 #F8F8F8 浅灰底提亮为纯白。
+// v3.8.30 专项测试：把 Turnstile 跨域 iframe 内部的 #F8F8F8 浅灰底提亮为纯白。
 // 真实 Turnstile widget 内部由 Cloudflare 画了 #F8F8F8(248) 灰底，父页面受同源策略
 // 无法改其内部样式；CSS filter 作用于 iframe 元素本身、与跨域无关，故在浅色模式用
 // brightness(1.05) 把 248 提亮到 255（与 --lg-ts-bg:#FFFFFF 融为一体），深色文字(≈10)
@@ -23,8 +23,8 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.29 Turnstile 灰底提亮专项 ===');
-ok('版本 3.8.29', loginHtml.includes('3.8.29'));
+console.log('=== v3.8.30 Turnstile 灰底提亮专项 ===');
+ok('版本 3.8.30', loginHtml.includes('3.8.30'));
 ok('浅色模式内 iframe filter: brightness(1.05)', /@media \(prefers-color-scheme: light\) \{[\s\S]{0,80}\.login-card \.ts-widget iframe \{ filter: brightness\(1\.05\); \}/.test(css));
 ok('深色模式未套用亮度滤镜', !/@media \(prefers-color-scheme: dark\)[\s\S]{0,400}filter: brightness/.test(css));
 ok('浅色容器底色为纯白 #FFFFFF', /--lg-ts-bg: #FFFFFF;/.test(css));
