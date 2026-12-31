@@ -1,4 +1,4 @@
-// v3.8.20 Apple/macOS 登录页基础专项（v3.8.26 迭代后同步断言：居中对称、去标题与说明段、Turnstile 自适应）。
+// v3.8.20 Apple/macOS 登录页基础专项（v3.8.27 迭代后同步断言：居中对称、去标题与说明段、Turnstile 自适应）。
 // 覆盖：令牌/结构/文案/深色/交互/真实浏览器几何，业务逻辑不变。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -17,7 +17,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name); } };
 
 console.log('=== Apple/macOS 登录页基础专项 ===');
-ok('版本 3.8.26', loginHtml.includes('3.8.26'));
+ok('版本 3.8.27', loginHtml.includes('3.8.27'));
 // 业务结构 / 文案 / 表单字段 / 底部信息保留
 ok('表单字段与按钮完整', ['id="loginForm"', 'id="loginToken"', 'id="btnEye"', 'id="loginErr"', 'id="btnLogin"'].every(s => loginHtml.includes(s)));
 ok('文案与 i18n 键保留', ['data-i18n="login.title"', 'data-i18n="login.lead"', 'data-i18n="login.badge"', 'data-i18n="login.trust"', 'data-i18n="login.enter"'].every(s => loginHtml.includes(s)));
@@ -43,7 +43,7 @@ ok('错误提示浅红圆角条 + 淡入动画', css.includes('animation: loginE
 ok('主按钮 54px / 12px / 16px 半粗 / hover #0077ED / active scale(.98)', /\.login-submit \{[\s\S]{0,320}height: 54px;[\s\S]{0,120}font-size: 16px; font-weight: 600;/.test(css) && css.includes('.login-submit:hover { background: var(--lg-blue-hover); }') && css.includes('.login-submit:active:not(:disabled) { transform: scale(.98); opacity: .85; }'));
 ok('加载旋转指示器与禁用', css.includes('.login-submit.loading .spinner { display: inline-block; }') && css.includes('.login-submit:disabled { opacity: .7;'));
 ok('安全说明 13px / #86868B / 1.6 居中', /\.login-trust \{[\s\S]{0,200}font-size: 13px; color: var\(--lg-subtle\); line-height: 1\.6;/.test(css) && loginHtml.includes('emphasizeTrust()'));
-ok('Turnstile 纯白淡边单层圆角框 + 成功覆盖层', /\.login-card \.ts-widget \{[\s\S]{0,260}position: relative; width: 100%; box-sizing: border-box; height: 65px; margin: 16px 0 0; padding: 0;[\s\S]{0,120}display: block; overflow: hidden;[\s\S]{0,160}background: var\(--lg-ts-bg\);/.test(css) && /\.login-card \.ts-widget iframe \{[\s\S]{0,120}width: calc\(100% \+ 8px\) !important; min-width: 0 !important; max-width: none !important;[\s\S]{0,120}height: calc\(65px \+ 8px\) !important; min-height: 0 !important;[\s\S]{0,120}margin: -4px 0 0 -4px !important;/.test(css) && css.includes('.login-card .ts-widget.is-done .ts-done { display: flex; }') && css.includes('.login-card .ts-widget.is-done iframe { visibility: hidden; }'));
+ok('Turnstile 纯白淡边单层圆角框 + 成功覆盖层', /\.login-card \.ts-widget \{[\s\S]{0,260}position: relative; z-index: 0; isolation: isolate;[\s\S]{0,60}width: 100%; box-sizing: border-box; height: 65px; margin: 16px 0 0; padding: 0;[\s\S]{0,120}display: block; overflow: hidden;[\s\S]{0,160}background: var\(--lg-ts-bg\);/.test(css) && /\.login-card \.ts-widget iframe \{[\s\S]{0,120}width: calc\(100% \+ 8px\) !important; min-width: 0 !important; max-width: none !important;[\s\S]{0,120}height: calc\(65px \+ 8px\) !important; min-height: 0 !important;[\s\S]{0,120}margin: -4px 0 0 -4px !important;/.test(css) && css.includes('.login-card .ts-widget.is-done .ts-done { display: flex; }') && css.includes('.login-card .ts-widget.is-done iframe { visibility: hidden; }'));
 ok('底部毛玻璃胶囊栏 18px / rgba(255,255,255,.65) / 与卡片等宽 420px', /body\.login-body \.site-foot \.foot-card \{[\s\S]{0,340}border-radius: 18px;/.test(css) && css.includes('--lg-foot-bg: rgba(255,255,255,.65);') && /body\.login-body \.site-foot \{[\s\S]{0,160}max-width: 420px;/.test(css) && css.includes('body.login-body .site-foot a:hover,'));
 ok('入场动效 280ms cubic-bezier(.25,.1,.25,1)', css.includes('animation: loginRise 280ms var(--lg-ease) both;') && css.includes('--lg-ease: cubic-bezier(.25,.1,.25,1);'));
 ok('无外部资源引用（图标内联 SVG）', !/<(link|script)[^>]+(href|src)="https?:/.test(loginHtml.replace(/<!--@[^@]+@-->/g, '')));

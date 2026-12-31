@@ -1,4 +1,4 @@
-// v3.8.26 专项测试：彻底抹掉 Turnstile 跨域 iframe 内部 1px #D9D9D9 黑边。
+// v3.8.27 专项测试：彻底抹掉 Turnstile 跨域 iframe 内部 1px #D9D9D9 黑边。
 // 根因：该 border 画在 Cloudflare 跨域 iframe 内，父页面受同源策略无法删除属性，
 // 故用「iframe 四向扩 4px + 负偏移 -4px」把边缘推出可视区，再叠「::after 6px 同色
 // 内描边遮罩」覆盖容器边缘往内 6px，等效于把该 border 改为 0，且不挡点击。
@@ -21,14 +21,14 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.26 Turnstile 黑边彻底消除专项 ===');
-ok('版本 3.8.26', loginHtml.includes('3.8.26'));
+console.log('=== v3.8.27 Turnstile 黑边彻底消除专项 ===');
+ok('版本 3.8.27', loginHtml.includes('3.8.27'));
 ok('注入真实验证组件（含 tsWidget 与 ts-done 覆盖层）', loginHtml.includes('id="tsWidget"') && loginHtml.includes('class="ts-done"'));
 ok('源码不存在 border: 1px solid #d9d9d9（属跨域 iframe 内部属性）', !/border:\s*1px solid #d9d9d9/i.test(src));
 
 // 1. 双保险核心规则
 ok('iframe 四向扩 4px + 负偏移 -4px', /\.login-card \.ts-widget iframe \{[\s\S]{0,120}width: calc\(100% \+ 8px\) !important; min-width: 0 !important; max-width: none !important;[\s\S]{0,120}height: calc\(65px \+ 8px\) !important; min-height: 0 !important;[\s\S]{0,120}margin: -4px 0 0 -4px !important; border-radius: 0 !important;/.test(css));
-ok('::after 6px 同色内描边遮罩压在 iframe 之上、pointer-events:none', /\.login-card \.ts-widget::after \{[\s\S]{0,120}content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;[\s\S]{0,120}border: 6px solid var\(--lg-ts-bg\); border-radius: inherit; box-sizing: border-box;/.test(css));
+ok('::after 9px 同色内描边遮罩压在 iframe 之上、pointer-events:none', /\.login-card \.ts-widget::after \{[\s\S]{0,120}content: ''; position: absolute; inset: 0; z-index: 3; pointer-events: none;[\s\S]{0,120}border: 9px solid var\(--lg-ts-bg\); border-radius: inherit; box-sizing: border-box;/.test(css));
 ok('清除 Turnstile wrapper/iframe 自身 border 双保险', /\.login-card \.ts-widget > div:not\(\.ts-done\),[\s\S]{0,160}\.login-card \.ts-widget iframe \{[\s\S]{0,120}border: 0 !important; outline: 0 !important; box-shadow: none !important;/.test(css));
 ok('容器 overflow:hidden + 12px 圆角统一裁出 Apple 圆弧并提供极淡边', /\.login-card \.ts-widget \{[\s\S]{0,220}display: block; overflow: hidden;[\s\S]{0,120}background: var\(--lg-ts-bg\); border: 1px solid var\(--lg-card-border\);[\s\S]{0,80}border-radius: var\(--lg-radius-ctrl\);/.test(css));
 ok('浅色/深色 --lg-ts-bg 令牌与卡片同色', css.includes('--lg-ts-bg: #FFFFFF;') && css.includes('--lg-ts-bg: #2C2C2E;'));
@@ -89,7 +89,7 @@ for (const [label, vp, dark, state] of [
 ]) {
   const g = await measure(vp, dark, state);
   ok(`${label}：iframe 四向扩边负偏移 >=3px 推出内部 1px 黑边`, g.iframeLeft <= -2 && g.iframeTop <= -2 && (g.iframeLeft + g.iframeW) >= g.w + 2 && (g.iframeTop + g.iframeH) >= g.h + 2, JSON.stringify(g));
-  ok(`${label}：::after 6px 同色遮罩生效（z-index:1 / pointer-events:none）`, g.afterBorder === '6px' && g.afterZ === '1' && g.afterPE === 'none', JSON.stringify(g));
+  ok(`${label}：::after 9px 同色遮罩生效（z-index:3 / pointer-events:none）`, g.afterBorder === '9px' && g.afterZ === '3' && g.afterPE === 'none', JSON.stringify(g));
   ok(`${label}：容器与输入框等宽、无横向溢出`, Math.abs(g.w - g.inpW) <= 1 && g.scrollW <= g.clientW, JSON.stringify(g));
   if (state === 'done') ok(`${label}：成功态覆盖层显示`, g.done === 'flex');
   if (state === 'err') ok(`${label}：失败态 Apple 浅红提示条`, g.msgBg === 'rgba(255, 59, 48, 0.1)');
