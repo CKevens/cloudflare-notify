@@ -1348,8 +1348,26 @@ const UI_CSS = `
   .code-more { display:inline-block; margin-top:6px; font-size:11px; color:var(--primary); cursor:pointer; }
   .code-more:hover { text-decoration:underline; }
 
+  /* v3.8.34：统计看板 Apple UI 图标卡（与功能菜单图标卡风格统一）。
+     4 个 KPI 卡：彩色顶条 + 图标徽章 + 标签 + 30px 大号等宽数字；
+     来源分布 / 渠道投递：浅灰分组卡 + 胶囊渐变进度条（修复 .fill 原 inline 无宽高缺陷）。 */
+  #sec-stats .tool-badge {
+    background: var(--fill); border: 0; color: var(--muted-strong);
+    font-weight: 600; font-size: 11px; padding: 3px 10px;
+  }
+  #sec-stats .tool-badge.on { background: rgba(52,199,89,.14); color: var(--ok); }
   .stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:10px; }
-  .stat-card { background:var(--bg); border:var(--line); border-radius:10px; padding:11px 13px; }
+  #sec-stats .stats-grid { gap:12px; margin-bottom:14px; }
+  #sec-stats .stat-card {
+    position: relative; overflow: hidden;
+    background: var(--card-solid); border: 1px solid var(--border);
+    border-radius: 16px; padding: 14px 15px 13px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.05);
+  }
+  #sec-stats .stat-card:not(.sk)::before {
+    content: ''; position: absolute; left: 0; right: 0; top: 0; height: 3px;
+    background: var(--sc, var(--primary));
+  }
   /* 首屏骨架占位：与统计卡片同形，避免裸「加载中…」文字 */
   .sk { position:relative; overflow:hidden; }
   .sk::after { content:""; position:absolute; inset:0; transform:translateX(-100%);
@@ -1358,20 +1376,33 @@ const UI_CSS = `
   .sk-line.wide { width:72%; }
   @keyframes sk-shimmer { 100% { transform:translateX(100%); } }
   @media (prefers-reduced-motion: reduce) { .sk::after { animation:none; } }
-  .stat-card .v { font-size:20px; font-weight:700; line-height:1.2; font-variant-numeric:tabular-nums; letter-spacing:-.3px; }
-  .stat-card .k { font-size:11.5px; color:var(--muted-strong); margin-top:4px; font-weight:500; }
+  #sec-stats .stat-card .stat-top { display: flex; align-items: center; gap: 7px; }
+  #sec-stats .stat-card .stat-ico {
+    width: 22px; height: 22px; flex: none; border-radius: 7px;
+    background: var(--sc, var(--primary));
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 6px color-mix(in srgb, var(--sc, var(--primary)) 32%, transparent);
+  }
+  #sec-stats .stat-card .stat-ico::after {
+    content: ''; width: 8px; height: 8px; border-radius: 2.5px; background: rgba(255,255,255,.94);
+  }
+  #sec-stats .stat-card .k { font-size:11.5px; color:var(--muted); margin:0; font-weight:600; letter-spacing:-.1px; }
+  #sec-stats .stat-card .v { font-size:30px; font-weight:700; line-height:1.15; letter-spacing:-.8px; margin-top:10px; font-variant-numeric:tabular-nums; color: var(--text); }
   /* v3.8.16：去掉两个柱状图后压缩统计看板占用，保留来源分布/渠道投递与采样脚注 */
-  /* v3.8.18：来源分布与渠道投递左右两列并排，进一步压缩统计看板纵向占用 */
-  .stat-split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:10px; }
-  .stat-split .stat-block { margin-top:0; min-width:0; }
-  .stat-block { margin-top:10px; }
-  .stat-block h3 { font-size:12px; margin:0 0 6px; color:var(--muted-strong); font-weight:650; }
-  .stat-row { display:flex; align-items:center; gap:9px; font-size:12px; margin:5px 0; }
-  .stat-row .n { flex:0 1 auto; min-width:0; max-width:60%; color:var(--text); overflow-wrap:anywhere; line-height:1.35; }
-  .stat-row .track { flex:1 1 auto; min-width:40px; height:8px; background:var(--bg); border-radius:4px; overflow:hidden; }
-  .stat-row .fill { height:100%; background:var(--primary); border-radius:4px; }
-  .stat-row .c { flex:0 0 46px; text-align:right; color:var(--muted-strong); font-variant-numeric:tabular-nums; font-weight:600; }
-  .stat-foot { font-size:11px; color:var(--muted-strong); margin-top:8px; line-height:1.5; }
+  /* v3.8.18：来源分布与渠道投递左右两列并排；v3.8.34 改为浅灰分组卡 */
+  #sec-stats .stat-split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:0; }
+  #sec-stats .stat-split .stat-block { margin-top:0; min-width:0; }
+  #sec-stats .stat-block { margin-top:10px; background: var(--fill); border-radius: 14px; padding: 13px 15px 14px; }
+  #sec-stats .stat-block h3 { font-size:12px; margin:0 0 10px; color:var(--muted-strong); font-weight:600; letter-spacing:-.1px; }
+  #sec-stats .stat-row { display:flex; align-items:center; gap:10px; font-size:12px; margin:7px 0; }
+  #sec-stats .stat-row .n { flex:0 1 auto; min-width:0; max-width:60%; color:var(--text); font-weight:500; overflow-wrap:anywhere; line-height:1.35; }
+  #sec-stats .stat-row .track { flex:1 1 auto; min-width:40px; height:8px; background:var(--card-solid); border-radius:999px; overflow:hidden; box-shadow: inset 0 0 0 1px var(--border); }
+  #sec-stats .stat-row .fill { display:block; height:100%; border-radius:999px;
+    background: linear-gradient(90deg, var(--bc, #007AFF), color-mix(in srgb, var(--bc, #007AFF) 76%, #fff)); }
+  #statsSources { --bc: #007AFF; }
+  #statsChannels { --bc: #34C759; }
+  #sec-stats .stat-row .c { flex:0 0 46px; text-align:right; color:var(--muted-strong); font-variant-numeric:tabular-nums; font-weight:600; }
+  #sec-stats .stat-foot { font-size:11px; color:var(--muted); margin-top:12px; line-height:1.5; text-align:center; }
 
   .doc-table { overflow-x:auto; }
   .doc-table table { width:100%; border-collapse:collapse; font-size:12px; }
@@ -1389,8 +1420,8 @@ const UI_CSS = `
 
   @media (max-width: 600px) {
     .stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .stat-split { grid-template-columns:1fr; gap:10px; }
-    .stat-row .n { max-width:52%; }
+    #sec-stats .stat-split { grid-template-columns:1fr; gap:12px; }
+    #sec-stats .stat-row .n { max-width:52%; }
     .doc-table { font-size:11px; }
   }
 
@@ -2941,11 +2972,17 @@ ${SITE_FOOTER_HTML}
       badge.textContent = s.total + ' 条';
       badge.className = 'tool-badge' + (s.total ? ' on' : '');
       var NL = String.fromCharCode(10);
+      // v3.8.34：Apple UI 图标卡（彩色顶条 + 图标徽章 + 标签 + 大号等宽数字）
+      var statCard = function (v, k, color) {
+        return '<div class="stat-card" style="--sc:' + color + '"><div class="stat-top">' +
+          '<span class="stat-ico"></span><div class="k">' + esc(k) + '</div></div>' +
+          '<div class="v">' + v + '</div></div>';
+      };
       $('statsCards').innerHTML =
-        '<div class="stat-card"><div class="v">' + s.total + '</div><div class="k">' + esc(T('stats.total')) + '</div></div>' +
-        '<div class="stat-card"><div class="v">' + (s.daily.length ? s.daily[s.daily.length - 1].count : 0) + '</div><div class="k">' + esc(T('stats.today')) + '</div></div>' +
-        '<div class="stat-card"><div class="v">' + s.sources.length + '</div><div class="k">' + esc(T('stats.sources')) + '</div></div>' +
-        '<div class="stat-card"><div class="v">' + s.channels.filter(function (c) { return c.ok + c.fail > 0; }).length + '</div><div class="k">' + esc(T('stats.channels')) + '</div></div>';
+        statCard(s.total, T('stats.total'), '#007AFF') +
+        statCard(s.daily.length ? s.daily[s.daily.length - 1].count : 0, T('stats.today'), '#34C759') +
+        statCard(s.sources.length, T('stats.sources'), '#FF9500') +
+        statCard(s.channels.filter(function (c) { return c.ok + c.fail > 0; }).length, T('stats.channels'), '#AF52DE');
       var smax = 1;
       for (var j = 0; j < s.sources.length; j++) smax = Math.max(smax, s.sources[j].count);
       $('statsSources').innerHTML = s.sources.length
@@ -7216,7 +7253,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.33';
+const VERSION = '3.8.34';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

@@ -4,7 +4,7 @@ if ((await (await import('node:fs/promises')).readFile(new URL('../../worker.js'
   console.log('SKIP: v3.8.31 已移除 Turnstile 美化/说明文字，本历史专项不适用');
   process.exit(0);
 }
-// v3.8.33 专项测试：Turnstile 全状态 Apple 美化 + 消除待验证态 1px #D9D9D9 黑边。
+// v3.8.34 专项测试：Turnstile 全状态 Apple 美化 + 消除待验证态 1px #D9D9D9 黑边。
 // 真实 Turnstile 跨域 iframe 内部由 Cloudflare 画 1px 边框，父页面 CSS 无法改色，
 // 故用「iframe 四向扩 2px + 负偏移 -2px + 容器 overflow:hidden 裁角」把黑边物理裁出可视区；
 // 并清除 wrapper/iframe 自身 border，统一 .ts-msg 为 Apple 浅红/浅蓝圆角提示条。
@@ -27,8 +27,8 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.33 Turnstile 全状态 Apple 美化 + 消除黑边专项 ===');
-ok('版本 3.8.33', loginHtml.includes('3.8.33'));
+console.log('=== v3.8.34 Turnstile 全状态 Apple 美化 + 消除黑边专项 ===');
+ok('版本 3.8.34', loginHtml.includes('3.8.34'));
 ok('注入真实验证组件（含 tsWidget 与 ts-done 覆盖层）', loginHtml.includes('id="tsWidget"') && loginHtml.includes('class="ts-done"'));
 
 // 1. 消除黑边的核心规则

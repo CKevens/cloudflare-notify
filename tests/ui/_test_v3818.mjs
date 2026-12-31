@@ -23,8 +23,8 @@ ok('来源分布与渠道投递包在 .stat-split 内',
   split.includes('data-i18n="stats.sources"') && split.includes('data-i18n="stats.channels"'));
 ok('采样脚注仍在 .stat-split 之外', html.includes('<div class="stat-foot" id="statsNote"></div>'));
 // 2. CSS：桌面两列、窄屏单列
-ok('.stat-split 两列并排', css.includes('.stat-split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:10px; }'));
+ok('.stat-split 两列并排', css.includes('#sec-stats .stat-split { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:0; }'));
 ok('.stat-split 子块不再叠加 margin-top 且可收缩', css.includes('.stat-split .stat-block { margin-top:0; min-width:0; }'));
-ok('600px 以下回退单列', css.includes('.stat-split { grid-template-columns:1fr; gap:10px; }'));
+ok('600px 以下回退单列', css.includes('#sec-stats .stat-split { grid-template-columns:1fr; gap:12px; }'));
 console.log(`\n结果：pass=${pass} fail=${fail}`);
 if (fail) process.exit(1);

@@ -27,7 +27,7 @@ ok('保留统计卡片/来源分布/渠道投递/采样脚注',
   html.includes('id="statsCards"') && html.includes('id="statsSources"') &&
   html.includes('id="statsChannels"') && html.includes('id="statsNote"'));
 ok('压缩统计看板间距', css.includes('.stats-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-bottom:10px; }') &&
-  css.includes('.stat-block { margin-top:10px; }'));
+  css.includes('#sec-stats .stat-block { margin-top:10px; background: var(--fill); border-radius: 14px; padding: 13px 15px 14px; }'));
 // 2. 最近通知默认 10 条
 ok('默认每页 10 条', html.includes('pageSize: 10'));
 ok('下拉默认选中 10 条', html.includes('<option value="10" selected>10 条</option>'));

@@ -11,7 +11,7 @@ function ok(name, cond, extra = '') {
 }
 
 console.log('=== 静态检查 ===');
-ok('版本号 3.8.33', src.includes("const VERSION = '3.8.33';"));
+ok('版本号 3.8.34', src.includes("const VERSION = '3.8.34';"));
 ok('消息列表顶部对齐', src.includes(
   '#list { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; }'));
 ok('移除垂直均匀分布', !src.includes('justify-content: space-evenly'));
