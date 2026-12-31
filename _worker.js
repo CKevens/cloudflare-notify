@@ -758,7 +758,7 @@ const UI_CSS = `
   .auth-err.show { display: block; }
 
   /* ---------- 独立登录页：Apple / macOS 风格（作用域限定 body.login-body / .login-*，不影响主界面） ---------- */
-  /* v3.8.22：居中对称、去标题与说明段、占位符补全；颜色/圆角/间距/阴影集中到 --lg-* 变量，深色自动适配 */
+  /* v3.8.23：居中对称、去标题与说明段、占位符补全；颜色/圆角/间距/阴影集中到 --lg-* 变量，深色自动适配 */
   body.login-body { display: flex; flex-direction: column; min-height: 100vh;
     --lg-bg: #F5F5F7;
     --lg-card: rgba(255,255,255,.94);
@@ -770,6 +770,7 @@ const UI_CSS = `
     --lg-placeholder: #AEAEB2;
     --lg-fill: #F5F5F7;
     --lg-fill-hover: #ECECF0;
+    --lg-ts-bg: #FFFFFF;
     --lg-blue: #007AFF;
     --lg-blue-hover: #0077ED;
     --lg-focus-ring: rgba(0,122,255,.18);
@@ -801,6 +802,7 @@ const UI_CSS = `
       --lg-placeholder: #636366;
       --lg-fill: #2C2C2E;
       --lg-fill-hover: #3A3A3C;
+      --lg-ts-bg: #2C2C2E;
       --lg-blue: #0A84FF;
       --lg-blue-hover: #409CFF;
       --lg-focus-ring: rgba(10,132,255,.22);
@@ -921,19 +923,23 @@ const UI_CSS = `
     font-size: 13px; color: var(--lg-subtle); line-height: 1.6;
   }
   .login-trust .trust-key { color: var(--lg-subtle); font-weight: 400; }
-  /* 登录页 Turnstile：铺满整个浅灰背景框、四角与背景框同圆弧角（容器去内边距 + overflow:hidden 裁角，内部 iframe 铺满） */
+  /* 登录页 Turnstile：铺满背景框 + 四角同圆弧角。
+     真实 Turnstile iframe（size:flexible）内部 Cloudflare 卡片自带约 8px 留白与细边框，
+     故容器底色与卡片一致并固定高度裁切，iframe 四向各扩 8px 负偏移把留白挤出可视区，
+     再由容器 overflow:hidden + border-radius 统一裁出圆弧。 */
   .login-card .ts-widget {
-    width: 100%; box-sizing: border-box; min-height: 0; height: auto; margin: 16px 0 0; padding: 0;
+    width: 100%; box-sizing: border-box; height: 65px; margin: 16px 0 0; padding: 0;
     display: block; overflow: hidden;
-    background: var(--lg-fill); border: 1px solid var(--lg-card-border);
+    background: var(--lg-ts-bg); border: 1px solid var(--lg-card-border);
     border-radius: var(--lg-radius-ctrl);
     transition: background 180ms var(--lg-ease), border-color 180ms var(--lg-ease);
   }
   .login-card .ts-widget:hover { border-color: var(--lg-focus-ring); }
   .login-card .ts-widget iframe {
-    display: block; width: 100% !important; max-width: 100% !important;
-    min-height: 65px; height: 65px; border: 0 !important; margin: 0 !important;
-    border-radius: var(--lg-radius-ctrl) !important; box-sizing: border-box;
+    display: block; width: calc(100% + 16px) !important; min-width: 0 !important; max-width: none !important;
+    height: calc(65px + 16px) !important; min-height: 0 !important;
+    margin: -8px 0 0 -8px !important; border: 0 !important; border-radius: 0 !important;
+    box-sizing: border-box;
   }
   .login-card .ts-widget ~ .login-submit { margin-top: 16px; }
   /* 登录页底部信息栏：保留原半透明毛玻璃胶囊样式，收窄到与登录卡片等宽并优化自适应换行 */
@@ -7128,7 +7134,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.22';
+const VERSION = '3.8.23';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
