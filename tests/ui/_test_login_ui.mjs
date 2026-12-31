@@ -1,7 +1,7 @@
 // v3.8.31 归档守卫：用户要求移除 Turnstile 边框/美化与底部说明文字，
 // 本历史专项针对已删除功能，检测到当前版本后跳过（保留文件以便回退时复用）。
 const _curSrc = await (await import('node:fs/promises')).readFile(new URL('../../worker.js', import.meta.url), 'utf8');
-if (_curSrc.includes("const VERSION = '3.8.31'") || _curSrc.includes("const VERSION = '3.8.32'") || _curSrc.includes("const VERSION = '3.8.33'") || _curSrc.includes("const VERSION = '3.8.34'") || _curSrc.includes("const VERSION = '3.8.35'") || _curSrc.includes("const VERSION = '3.8.36'")) {
+if (_curSrc.includes("const VERSION = '3.8.31'") || _curSrc.includes("const VERSION = '3.8.32'") || _curSrc.includes("const VERSION = '3.8.33'") || _curSrc.includes("const VERSION = '3.8.34'") || _curSrc.includes("const VERSION = '3.8.35'") || _curSrc.includes("const VERSION = '3.8.36'") || _curSrc.includes("const VERSION = '3.8.37'")) {
   console.log('SKIP: v3.8.31+ 已移除说明文字/按钮样式已变更，本历史专项不适用');
   process.exit(0);
 }

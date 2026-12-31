@@ -1272,18 +1272,22 @@ const UI_CSS = `
   .ts-msg.info { background: rgba(79,140,255,.10); color: var(--primary); }
   .primary:disabled { opacity: .55; cursor: not-allowed; }
 
-  /* ---------- v2.0：手动主题覆盖（优先级高于系统偏好） ---------- */
+  /* ---------- v2.0：手动主题覆盖（优先级高于系统偏好）；v3.8.37 补全 --fill 与阴影令牌，修复手动切暗色时卡片发白 ---------- */
   :root[data-theme="light"] {
     color-scheme: light; --bg:#F5F5F7; --card:rgba(255,255,255,.78); --card-solid:#ffffff;
-    --glass:rgba(255,255,255,.72); --glass-border:rgba(0,0,0,.08);
+    --glass:rgba(255,255,255,.72); --fill:#F2F2F7; --glass-border:rgba(0,0,0,.08);
     --text:#1D1D1F; --muted:#6E6E73; --muted-strong:#424245; --border:rgba(0,0,0,.09);
     --primary:#007AFF; --primary-hover:#0066D6; --danger:#FF3B30; --ok:#34C759; --orange:#FF9500;
+    --shadow:0 8px 30px rgba(0,0,0,.08); --card-shadow:0 8px 30px rgba(0,0,0,.08);
+    --card-shadow-hover:0 12px 36px rgba(0,0,0,.11);
   }
   :root[data-theme="dark"] {
     color-scheme: dark; --bg:#000000; --card:rgba(44,44,46,.82); --card-solid:#2C2C2E;
-    --glass:rgba(44,44,46,.76); --glass-border:rgba(255,255,255,.12);
+    --glass:rgba(44,44,46,.76); --fill:#1C1C1E; --glass-border:rgba(255,255,255,.12);
     --text:#F5F5F7; --muted:#98989D; --muted-strong:#D1D1D6; --border:rgba(255,255,255,.12);
     --primary:#0A84FF; --primary-hover:#409CFF; --danger:#FF453A; --ok:#30D158; --orange:#FF9F0A;
+    --shadow:0 8px 30px rgba(0,0,0,.45); --card-shadow:0 8px 30px rgba(0,0,0,.45);
+    --card-shadow-hover:0 12px 36px rgba(0,0,0,.55);
   }
 
   /* ---------- v3.4：快捷工具栏；v3.8.12 去掉重复分区导航，改为全局快捷操作 ---------- */
@@ -7447,7 +7451,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.36';
+const VERSION = '3.8.37';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
