@@ -1,4 +1,4 @@
-// v3.8.25 专项测试：Turnstile 成功态纯白淡边覆盖层，达成与未验证态一致的干净视觉。
+// v3.8.26 专项测试：Turnstile 成功态纯白淡边覆盖层，达成与未验证态一致的干净视觉。
 // 覆盖 callback / expired / timeout / error / reset 的 is-done 切换，业务与 token 校验零改动。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -19,8 +19,8 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.25 Turnstile 成功态覆盖层专项 ===');
-ok('版本 3.8.25', loginHtml.includes('3.8.25'));
+console.log('=== v3.8.26 Turnstile 成功态覆盖层专项 ===');
+ok('版本 3.8.26', loginHtml.includes('3.8.26'));
 ok('注入真实验证组件（含 tsWidget 与 ts-done 覆盖层）', loginHtml.includes('id="tsWidget"') && loginHtml.includes('class="ts-done"'));
 ok('覆盖层为内联 SVG 图标，无外部资源', loginHtml.includes('ts-done-check') && loginHtml.includes('viewBox="0 0 24 24"') && !/<img[^>]+src="https?:/.test(loginHtml));
 ok('容器与覆盖层均用 --lg-ts-bg 与卡片融合', /\.login-card \.ts-widget \{[\s\S]{0,300}background: var\(--lg-ts-bg\);/.test(css) && /\.login-card \.ts-widget \.ts-done \{[\s\S]{0,260}background: var\(--lg-ts-bg\);/.test(css));

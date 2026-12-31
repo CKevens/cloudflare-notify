@@ -1,4 +1,4 @@
-// v3.8.25 专项测试：按确认设计落地登录页 —— 居中对称、去「访问验证」标题与说明段、
+// v3.8.26 专项测试：按确认设计落地登录页 —— 居中对称、去「访问验证」标题与说明段、
 // 占位符「请输入查看密钥（READ_TOKEN）」、头部饱满、Turnstile 自适应、底部栏与登录卡片等宽对齐。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -16,15 +16,15 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.25 登录页确认设计专项 ===');
-ok('版本 3.8.25', loginHtml.includes('3.8.25'));
+console.log('=== v3.8.26 登录页确认设计专项 ===');
+ok('版本 3.8.26', loginHtml.includes('3.8.26'));
 ok('占位符为「请输入查看密钥（READ_TOKEN）」', loginHtml.includes('placeholder="请输入查看密钥（READ_TOKEN）"') && loginHtml.includes("'login.token.ph': '请输入查看密钥（READ_TOKEN）'"));
 ok('英文占位符同步', loginHtml.includes("'login.token.ph': 'Enter your read token (READ_TOKEN)'"));
 ok('隐藏 access-verification 标题与说明段', /\.login-title \{ display: none; \}/.test(css) && /\.login-lead \{ display: none; \}/.test(css));
 ok('DOM 保留标题与说明段文案（业务结构不变）', loginHtml.includes('data-i18n="login.title"') && loginHtml.includes('data-i18n="login.lead"'));
 ok('纯色浅灰背景无渐变', css.includes('background: var(--lg-bg);') && !/body\.login-body \{[\s\S]{0,700}linear-gradient/.test(css));
 ok('底部栏收窄到与登录卡片等宽 420px', /\.login-card \{[\s\S]{0,120}max-width: 420px;/.test(css) && /body\.login-body \.site-foot \{[\s\S]{0,160}max-width: 420px;/.test(css));
-ok('Turnstile 纯白淡边单层圆角框 + 成功覆盖层', css.includes('position: relative; width: 100%; box-sizing: border-box; height: 65px;') && css.includes('padding: 0;') && css.includes('display: block; overflow: hidden;') && /\.login-card \.ts-widget iframe \{[\s\S]{0,240}width: calc\(100% \+ 4px\) !important;[\s\S]{0,160}margin: -2px 0 0 -2px !important;/.test(css) && css.includes('.login-card .ts-widget.is-done .ts-done { display: flex; }'));
+ok('Turnstile 纯白淡边单层圆角框 + 成功覆盖层', css.includes('position: relative; width: 100%; box-sizing: border-box; height: 65px;') && css.includes('padding: 0;') && css.includes('display: block; overflow: hidden;') && /\.login-card \.ts-widget iframe \{[\s\S]{0,240}width: calc\(100% \+ 8px\) !important;[\s\S]{0,160}margin: -4px 0 0 -4px !important;/.test(css) && css.includes('.login-card .ts-widget.is-done .ts-done { display: flex; }'));
 
 const browser = await chromium.launch();
 function injectTurnstile(dark) {

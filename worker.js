@@ -925,10 +925,13 @@ const UI_CSS = `
   .login-trust .trust-key { color: var(--lg-subtle); font-weight: 400; }
   /* 登录页 Turnstile：全状态 Apple 淡边单层圆角框，与输入框同宽对齐。
      真实 Turnstile 的跨域 iframe 内部（如 #_5e0dca…）由 Cloudflare 画了一圈 1px #D9D9D9
-     灰黑边框 + #F8F8F8 灰底，父页面 CSS 无法穿透改色。故用「iframe 四向各扩 2px + 负偏移 -2px」
-     把那圈 1px 边框挤出容器可视区，再由容器 overflow:hidden + 12px 圆角统一裁出 Apple 圆弧、
-     提供极淡边框；成功回调后用同款纯白淡边覆盖层（.ts-done）接管成功态视觉。
-     待验证 / 加载 / 失败 / 过期 / 超时各态均呈现干净的单层圆角框，无黑边。 */
+     灰黑边框，父页面受同源策略限制无法穿透删除该属性（源码里并不存在这条 border）。
+     故用双保险从视觉上彻底抹掉它：① iframe 四向各扩 4px + 负偏移 -4px，把 iframe 边缘
+     连同其内侧那圈灰边一起推出容器可视区；② 在 iframe 之上叠加一层与容器底色同色的
+     内描边遮罩（::after，6px，pointer-events:none），把容器边缘往内 6px 全覆盖成背景色，
+     等效于把该 border 改为 0，且不遮挡 Turnstile 复选框。容器 overflow:hidden + 12px 圆角
+     统一裁出 Apple 圆弧、提供极淡边框；成功回调后用同款纯白淡边覆盖层（.ts-done）接管
+     成功态视觉。待验证 / 加载 / 失败 / 过期 / 超时各态均呈现干净的单层圆角框，无黑边。 */
   .login-card .ts-widget {
     position: relative; width: 100%; box-sizing: border-box; height: 65px; margin: 16px 0 0; padding: 0;
     display: block; overflow: hidden;
@@ -945,10 +948,18 @@ const UI_CSS = `
   }
   .login-card .ts-widget iframe {
     display: block;
-    width: calc(100% + 4px) !important; min-width: 0 !important; max-width: none !important;
-    height: calc(65px + 4px) !important; min-height: 0 !important;
-    margin: -2px 0 0 -2px !important; border-radius: 0 !important;
+    width: calc(100% + 8px) !important; min-width: 0 !important; max-width: none !important;
+    height: calc(65px + 8px) !important; min-height: 0 !important;
+    margin: -4px 0 0 -4px !important; border-radius: 0 !important;
     box-sizing: border-box;
+  }
+  /* 直接抹掉跨域 iframe 内部 1px #D9D9D9 黑边：同色内描边遮罩压在 iframe 之上，
+     四边各覆盖 6px，把容器边缘往内 6px 连同距边缘的灰边一起盖成背景色，
+     等效于把该 border 改为 0；pointer-events:none 不影响 Turnstile 点击交互。
+     z-index:1 位于 iframe(auto) 之上、成功态 .ts-done(z-index:2) 之下。 */
+  .login-card .ts-widget::after {
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    border: 6px solid var(--lg-ts-bg); border-radius: inherit; box-sizing: border-box;
   }
   /* 成功态纯白淡边覆盖层：与未验证态同款视觉，遮住 iframe 自身灰底灰边 */
   .login-card .ts-widget .ts-done {
@@ -7183,7 +7194,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.25';
+const VERSION = '3.8.26';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

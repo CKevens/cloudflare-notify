@@ -1,4 +1,4 @@
-// v3.8.25 专项测试：Turnstile 全状态 Apple 美化 + 消除待验证态 1px #D9D9D9 黑边。
+// v3.8.26 专项测试：Turnstile 全状态 Apple 美化 + 消除待验证态 1px #D9D9D9 黑边。
 // 真实 Turnstile 跨域 iframe 内部由 Cloudflare 画 1px 边框，父页面 CSS 无法改色，
 // 故用「iframe 四向扩 2px + 负偏移 -2px + 容器 overflow:hidden 裁角」把黑边物理裁出可视区；
 // 并清除 wrapper/iframe 自身 border，统一 .ts-msg 为 Apple 浅红/浅蓝圆角提示条。
@@ -21,13 +21,13 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.25 Turnstile 全状态 Apple 美化 + 消除黑边专项 ===');
-ok('版本 3.8.25', loginHtml.includes('3.8.25'));
+console.log('=== v3.8.26 Turnstile 全状态 Apple 美化 + 消除黑边专项 ===');
+ok('版本 3.8.26', loginHtml.includes('3.8.26'));
 ok('注入真实验证组件（含 tsWidget 与 ts-done 覆盖层）', loginHtml.includes('id="tsWidget"') && loginHtml.includes('class="ts-done"'));
 
 // 1. 消除黑边的核心规则
 ok('清除 Turnstile wrapper/iframe 自身 border 双保险', /\.login-card \.ts-widget > div:not\(\.ts-done\),[\s\S]{0,160}\.login-card \.ts-widget iframe \{[\s\S]{0,120}border: 0 !important; outline: 0 !important; box-shadow: none !important;/.test(css));
-ok('iframe 四向扩 2px + 负偏移 -2px 裁掉内部 1px 黑边', /\.login-card \.ts-widget iframe \{[\s\S]{0,120}width: calc\(100% \+ 4px\) !important; min-width: 0 !important; max-width: none !important;[\s\S]{0,120}height: calc\(65px \+ 4px\) !important; min-height: 0 !important;[\s\S]{0,120}margin: -2px 0 0 -2px !important; border-radius: 0 !important;/.test(css));
+ok('iframe 四向扩 4px + 负偏移 -4px 裁掉内部 1px 黑边', /\.login-card \.ts-widget iframe \{[\s\S]{0,120}width: calc\(100% \+ 8px\) !important; min-width: 0 !important; max-width: none !important;[\s\S]{0,120}height: calc\(65px \+ 8px\) !important; min-height: 0 !important;[\s\S]{0,120}margin: -4px 0 0 -4px !important; border-radius: 0 !important;/.test(css));
 ok('容器 overflow:hidden + 12px 圆角统一裁出 Apple 圆弧并提供极淡边', /\.login-card \.ts-widget \{[\s\S]{0,220}display: block; overflow: hidden;[\s\S]{0,120}background: var\(--lg-ts-bg\); border: 1px solid var\(--lg-card-border\);[\s\S]{0,80}border-radius: var\(--lg-radius-ctrl\);/.test(css));
 ok('浅色/深色 --lg-ts-bg 令牌与卡片同色', css.includes('--lg-ts-bg: #FFFFFF;') && css.includes('--lg-ts-bg: #2C2C2E;'));
 
@@ -85,7 +85,7 @@ for (const [label, vp, dark, state] of [
   ['360px 窄屏待验证态', { width: 360, height: 780 }, false, 'pending'],
 ]) {
   const g = await measure(vp, dark, state);
-  ok(`${label}：iframe 四向扩边负偏移裁掉内部 1px 黑边`, g.iframeLeft <= -1 && g.iframeTop <= -1 && (g.iframeLeft + g.iframeW) >= g.w + 1 && (g.iframeTop + g.iframeH) >= g.h + 1, JSON.stringify(g));
+  ok(`${label}：iframe 四向扩边负偏移裁掉内部 1px 黑边`, g.iframeLeft <= -2 && g.iframeTop <= -2 && (g.iframeLeft + g.iframeW) >= g.w + 2 && (g.iframeTop + g.iframeH) >= g.h + 2, JSON.stringify(g));
   ok(`${label}：容器与输入框等宽、无横向溢出`, Math.abs(g.w - g.inpW) <= 1 && g.scrollW <= g.clientW, JSON.stringify(g));
   if (state === 'done') ok(`${label}：成功态覆盖层显示`, g.done === 'flex');
   if (state === 'err') ok(`${label}：失败态 Apple 浅红提示条`, g.msgBg === 'rgba(255, 59, 48, 0.1)');
