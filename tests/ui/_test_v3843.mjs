@@ -1,4 +1,4 @@
-// v3.8.44 专项测试：配置自检顶部说明条改为与服务状态同款 Apple UI 汇总卡
+// v3.8.45 专项测试：配置自检顶部说明条改为与服务状态同款 Apple UI 汇总卡
 import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -25,7 +25,7 @@ function makeDom(diagnostics) {
       window.fetch = async (u) => ({
         ok: true, status: 200,
         json: async () => String(u).includes('/api/status')
-          ? { ok: true, needSendToken: false, wecomConfigured: true, adminMode: true, version: '3.8.44',
+          ? { ok: true, needSendToken: false, wecomConfigured: true, adminMode: true, version: '3.8.45',
               channels: [{ id: 'wecom', configured: true, enabled: true }], diagnostics }
           : { ok: true, messages: [], settings: null },
       });

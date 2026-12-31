@@ -1,4 +1,4 @@
-// v3.8.44 团队版 Apple UI 专项测试
+// v3.8.45 团队版 Apple UI 专项测试
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { webcrypto } from 'node:crypto';
@@ -14,7 +14,7 @@ function ok(name, cond) {
   else { fail++; console.log('✗', name); }
 }
 
-ok('版本 3.8.44', src.includes("const VERSION = '3.8.44';"));
+ok('版本 3.8.45', src.includes("const VERSION = '3.8.45';"));
 ok('团队版强调色 #5856D6 保留', src.includes('#sec-team { --accent: #5856D6; }'));
 ok('标题图标徽章 h2::before 26px 圆角 8px + order -1',
   /#sec-team \.tool-head h2::before \{[\s\S]{0,220}width: 26px; height: 26px; flex: none; border-radius: 8px; order: -1;[\s\S]{0,160}background: var\(--accent\);/.test(src));

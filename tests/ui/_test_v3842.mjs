@@ -1,4 +1,4 @@
-// v3.8.44 专项测试：配置自检改为与服务状态一致的左右双排紧凑卡
+// v3.8.45 专项测试：配置自检改为与服务状态一致的左右双排紧凑卡
 import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -18,7 +18,7 @@ const vc = new VirtualConsole();
 vc.on('jsdomError', e => errors.push('jsdomError: ' + (e.message || e)));
 vc.on('error', (...a) => errors.push('console.error: ' + a.join(' ')));
 const STATUS = {
-  ok: true, needSendToken: false, wecomConfigured: true, adminMode: true, version: '3.8.44',
+  ok: true, needSendToken: false, wecomConfigured: true, adminMode: true, version: '3.8.45',
   channels: [{ id: 'wecom', configured: true, enabled: true }],
   diagnostics: {
     kvOk: false, sendTokenSet: true, readTokenSet: true, wecomWebhookSet: true,

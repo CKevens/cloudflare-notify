@@ -1,4 +1,4 @@
-// v3.8.44 专项测试：推送接入示例代码块 Apple UI 字体美化（正体注释、加大字号行高、Xcode 语义配色）
+// v3.8.45 专项测试：推送接入示例代码块 Apple UI 字体美化（正体注释、加大字号行高、Xcode 语义配色）
 import fs from 'node:fs';
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -24,7 +24,7 @@ const dom = new JSDOM(html, {
     window.fetch = async (u) => ({
       ok: true, status: 200,
       json: async () => String(u).includes('/api/status')
-        ? { ok: true, needSendToken: false, wecomConfigured: true, adminMode: true, version: '3.8.44',
+        ? { ok: true, needSendToken: false, wecomConfigured: true, adminMode: true, version: '3.8.45',
             channels: [{ id: 'wecom', configured: true, enabled: true }],
             diagnostics: { kvOk: true, sendTokenSet: true, readTokenSet: true, wecomWebhookSet: true,
               turnstileEnabled: true, turnstileMisconfigured: false, delivery: { consecutiveFailures: 0 } } }
@@ -39,7 +39,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
 console.log('=== 1. 版本与代码块结构 ===');
-ok('版本号 3.8.44', src.includes("const VERSION = '3.8.44'"));
+ok('版本号 3.8.45', src.includes("const VERSION = '3.8.45'"));
 ok('代码块容器 .code-body + .intg-code 存在', !!d.querySelector('.code-body > pre.intg-code#intgCode'));
 ok('代码块在推送接入弹窗 section 内', !!d.querySelector('#sec-integration .code-body #intgCode'));
 ok('11 种示例标签渲染', d.querySelectorAll('#intgTabs .intg-tab').length === 11,
