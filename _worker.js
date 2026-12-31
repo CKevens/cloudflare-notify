@@ -1336,7 +1336,7 @@ const UI_CSS = `
     .quick-nav .nav-status { flex:1 1 100%; margin-left:0; padding-left:2px; }
   }
 
-  /* ---------- 配置自检 / 服务状态：Apple UI 双排分组卡弹窗（v3.8.42） ---------- */
+  /* ---------- 配置自检 / 服务状态：Apple UI 双排分组卡弹窗（v3.8.43） ---------- */
   #sec-diag, #sec-health { padding: 2px 2px 0; }
   .side-popup-body #sec-diag.active,
   .side-popup-body #sec-health.active { display: block; animation: apple-pop-in .26s var(--ease-spring) both; }
@@ -2579,7 +2579,7 @@ window.__CFN_THEME_CFG__ = {
         </section>
         <section class="section" id="sec-diag">
           <div class="tool-head"><h2 data-i18n="header.diag">配置自检</h2><span class="tool-badge" id="diagBadge">检查中</span></div>
-          <p class="status-lead"><b>关键配置一览</b>：逐项检查 Worker、KV 绑定与密钥是否就绪，异常项会标红并给出处理建议。</p>
+          <div class="health-summary" id="diagSummary"></div>
           <div class="status-group-label">检查项</div>
           <div class="status-list" id="diagBody"></div>
           <div class="status-warn" id="diagWarn" hidden></div>
@@ -3145,10 +3145,11 @@ ${SITE_FOOTER_HTML}
         d.turnstileEnabled ? '已启用，登录需完成人机验证'
           : (d.turnstileMisconfigured ? '配置不完整：TURNSTILE_SITE_KEY 与 TURNSTILE_SECRET_KEY 必须同时设置'
                                        : '未启用（可选）')],    ];
-    var allOk = true;
+    var allOk = true, good = 0;
     var html = '';
     for (var i = 0; i < rows.length; i++) {
       var label = rows[i][0], okFlag = rows[i][1], note = rows[i][2];
+      if (okFlag) good++;
       if (!okFlag && label !== '查看密钥 READ_TOKEN' && label !== '企微推送渠道') allOk = false;
       html += '<div class="status-row' + (okFlag ? '' : ' bad') + '">' +
         '<span class="status-row-ico">' + (okFlag
@@ -3158,6 +3159,13 @@ ${SITE_FOOTER_HTML}
         '<span class="status-pill">' + (okFlag ? '正常' : '异常') + '</span></div>';
     }
     $('diagBody').innerHTML = html;
+    $('diagSummary').className = 'health-summary' + (allOk ? '' : ' bad');
+    $('diagSummary').innerHTML =
+      '<span class="health-summary-ico">' + (allOk
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 8v5M12 17h.01"/></svg>') + '</span>' +
+      '<div class="health-summary-body"><b>' + (allOk ? '配置检查正常' : '部分配置需要关注') + '</b>' +
+      '<p>' + good + ' / ' + rows.length + ' 项检查通过' + (allOk ? '，关键配置已就绪' : '，请查看标红项并处理') + '</p></div>';
     $('diagBadge').textContent = allOk ? '全部正常' : '发现异常';
     $('diagBadge').className = 'tool-badge' + (allOk ? ' on' : '');
     var warn = $('diagWarn');
@@ -4125,7 +4133,7 @@ ${SITE_FOOTER_HTML}
       state.idlePolls = 0;
       loadMessages().then(function () { loadStats(); }).then(function () { toast(T('quick.refreshed')); });
     });
-    // v3.8.42：配置自检 / 服务状态改为 Apple UI 弹窗，复用功能菜单弹窗
+    // v3.8.43：配置自检 / 服务状态改为 Apple UI 弹窗，复用功能菜单弹窗
     var btnDiag = $('btnDiag'), btnHealth = $('btnHealth');
     if (btnDiag) btnDiag.addEventListener('click', function () { openSidePopup('sec-diag'); });
     if (btnHealth) btnHealth.addEventListener('click', function () { openSidePopup('sec-health'); });
@@ -7846,7 +7854,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.42';
+const VERSION = '3.8.43';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

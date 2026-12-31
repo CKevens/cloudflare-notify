@@ -1,4 +1,4 @@
-// v3.8.19 专项测试（v3.8.42 Apple/macOS 重构后适配）：移动端登录页徽标与标题不挤压/不重叠，徽章独占一行保留胶囊宽度。
+// v3.8.19 专项测试（v3.8.43 Apple/macOS 重构后适配）：移动端登录页徽标与标题不挤压/不重叠，徽章独占一行保留胶囊宽度。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
 const require = createRequire('file:///C:/Users/Administrator/.workbuddy/binaries/node/workspace/');
@@ -16,7 +16,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name); } };
 
 console.log('=== 登录页徽标与标题不挤压专项 ===');
-ok('版本 3.8.42', loginHtml.includes('3.8.42'));
+ok('版本 3.8.43', loginHtml.includes('3.8.43'));
 ok('品牌区居中纵向排列', /\.login-card \.brand \{[\s\S]{0,160}flex-direction: column; align-items: center;/.test(css));
 ok('brand-text 居中', /\.login-card \.brand \.brand-text \{ flex: 0 0 auto; min-width: 0; text-align: center; \}/.test(css));
 ok('徽章保留胶囊宽度并独立成行', css.includes('.login-badge {'));
