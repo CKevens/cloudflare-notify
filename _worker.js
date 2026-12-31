@@ -758,7 +758,7 @@ const UI_CSS = `
   .auth-err.show { display: block; }
 
   /* ---------- 独立登录页：Apple / macOS 风格（作用域限定 body.login-body / .login-*，不影响主界面） ---------- */
-  /* v3.8.21：居中对称、去标题与说明段、占位符补全；颜色/圆角/间距/阴影集中到 --lg-* 变量，深色自动适配 */
+  /* v3.8.22：居中对称、去标题与说明段、占位符补全；颜色/圆角/间距/阴影集中到 --lg-* 变量，深色自动适配 */
   body.login-body { display: flex; flex-direction: column; min-height: 100vh;
     --lg-bg: #F5F5F7;
     --lg-card: rgba(255,255,255,.94);
@@ -921,16 +921,20 @@ const UI_CSS = `
     font-size: 13px; color: var(--lg-subtle); line-height: 1.6;
   }
   .login-trust .trust-key { color: var(--lg-subtle); font-weight: 400; }
-  /* 登录页 Turnstile：宽度 100% 贴合输入框、高度随组件内容自适应，不裁切不溢出（仅作用于登录卡片） */
+  /* 登录页 Turnstile：铺满整个浅灰背景框、四角与背景框同圆弧角（容器去内边距 + overflow:hidden 裁角，内部 iframe 铺满） */
   .login-card .ts-widget {
-    width: 100%; box-sizing: border-box; min-height: 0; height: auto; margin: 16px 0 0; padding: 6px 8px;
-    display: flex; align-items: center; justify-content: center;
+    width: 100%; box-sizing: border-box; min-height: 0; height: auto; margin: 16px 0 0; padding: 0;
+    display: block; overflow: hidden;
     background: var(--lg-fill); border: 1px solid var(--lg-card-border);
     border-radius: var(--lg-radius-ctrl);
     transition: background 180ms var(--lg-ease), border-color 180ms var(--lg-ease);
   }
   .login-card .ts-widget:hover { border-color: var(--lg-focus-ring); }
-  .login-card .ts-widget iframe { max-width: 100% !important; }
+  .login-card .ts-widget iframe {
+    display: block; width: 100% !important; max-width: 100% !important;
+    min-height: 65px; height: 65px; border: 0 !important; margin: 0 !important;
+    border-radius: var(--lg-radius-ctrl) !important; box-sizing: border-box;
+  }
   .login-card .ts-widget ~ .login-submit { margin-top: 16px; }
   /* 登录页底部信息栏：保留原半透明毛玻璃胶囊样式，收窄到与登录卡片等宽并优化自适应换行 */
   body.login-body .site-foot {
@@ -7124,7 +7128,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.21';
+const VERSION = '3.8.22';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

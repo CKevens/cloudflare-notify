@@ -1,4 +1,4 @@
-// v3.8.21 专项测试：按确认设计落地登录页 —— 居中对称、去「访问验证」标题与说明段、
+// v3.8.22 专项测试：按确认设计落地登录页 —— 居中对称、去「访问验证」标题与说明段、
 // 占位符「请输入查看密钥（READ_TOKEN）」、头部饱满、Turnstile 自适应、底部栏与登录卡片等宽对齐。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -16,15 +16,15 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.21 登录页确认设计专项 ===');
-ok('版本 3.8.21', loginHtml.includes('3.8.21'));
+console.log('=== v3.8.22 登录页确认设计专项 ===');
+ok('版本 3.8.22', loginHtml.includes('3.8.22'));
 ok('占位符为「请输入查看密钥（READ_TOKEN）」', loginHtml.includes('placeholder="请输入查看密钥（READ_TOKEN）"') && loginHtml.includes("'login.token.ph': '请输入查看密钥（READ_TOKEN）'"));
 ok('英文占位符同步', loginHtml.includes("'login.token.ph': 'Enter your read token (READ_TOKEN)'"));
 ok('隐藏 access-verification 标题与说明段', /\.login-title \{ display: none; \}/.test(css) && /\.login-lead \{ display: none; \}/.test(css));
 ok('DOM 保留标题与说明段文案（业务结构不变）', loginHtml.includes('data-i18n="login.title"') && loginHtml.includes('data-i18n="login.lead"'));
 ok('纯色浅灰背景无渐变', css.includes('background: var(--lg-bg);') && !/body\.login-body \{[\s\S]{0,700}linear-gradient/.test(css));
 ok('底部栏收窄到与登录卡片等宽 420px', /\.login-card \{[\s\S]{0,120}max-width: 420px;/.test(css) && /body\.login-body \.site-foot \{[\s\S]{0,160}max-width: 420px;/.test(css));
-ok('Turnstile 自适应规则完整', css.includes('width: 100%; box-sizing: border-box; min-height: 0; height: auto;') && css.includes('.login-card .ts-widget iframe { max-width: 100% !important; }'));
+ok('Turnstile 铺满背景框 + 同圆弧角', css.includes('width: 100%; box-sizing: border-box; min-height: 0; height: auto;') && css.includes('padding: 0;') && css.includes('display: block; overflow: hidden;') && /\.login-card \.ts-widget iframe \{[\s\S]{0,240}width: 100% !important; max-width: 100% !important;[\s\S]{0,160}border-radius: var\(--lg-radius-ctrl\) !important;/.test(css));
 
 const browser = await chromium.launch();
 function injectTurnstile(dark) {
