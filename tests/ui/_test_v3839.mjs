@@ -1,4 +1,4 @@
-// v3.8.40 专项测试：功能菜单 7 个专属 Apple UI 图标 + 弹窗重复大标题去重
+// v3.8.41 专项测试：功能菜单 7 个专属 Apple UI 图标 + 弹窗重复大标题去重
 // 1) 7 个功能按钮各嵌专属 SVG 线性图标（纸飞机/钥匙/铃铛/闪电/手机/滑块/问号）
 // 2) 弹窗顶部标题栏承载图标徽章 + 功能名 + 状态胶囊，内容区 .tool-head 去重隐藏
 // 3) 状态胶囊搬移到顶部后仍可被动态更新与 i18n 找到，关闭/切换时归还
@@ -36,7 +36,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('  ✓ ' + n
 console.log('\n=== 1. 7 个专属图标 ===');
 const POPUPS = ['sec-integration','sec-key','sec-channels','sec-send','sec-reach','sec-rules','sec-tips'];
 const items = Array.from(d.querySelectorAll('#sideMenuGrid .side-item'));
-ok('版本 3.8.40', src.includes("const VERSION = '3.8.40';"));
+ok('版本 3.8.41', src.includes("const VERSION = '3.8.41';"));
 ok('7 个入口按钮齐全', items.length === 7);
 ok('每个 .side-dot 内嵌专属 SVG 图标', items.every(b => {
   const svg = b.querySelector('.side-dot svg');

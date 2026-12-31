@@ -1,4 +1,4 @@
-// v3.8.40 主题按系统时间自动切换 + 手动三模式专项（可控假时钟，不依赖真实时间）
+// v3.8.41 主题按系统时间自动切换 + 手动三模式专项（可控假时钟，不依赖真实时间）
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
 const require = createRequire('file:///C:/Users/Administrator/.workbuddy/binaries/node/workspace/');
@@ -63,7 +63,7 @@ await page.route('**/*', r => {
   const u = r.request().url();
   if (u === 'https://example.com/' || u === 'https://example.com')
     return r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
-  return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"messages":[],"total":0,"settings":null,"version":"3.8.40","adminMode":false}' });
+  return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"messages":[],"total":0,"settings":null,"version":"3.8.41","adminMode":false}' });
 });
 await page.goto('https://example.com/');
 await page.waitForTimeout(300);

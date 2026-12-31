@@ -28,7 +28,7 @@ ok('超宽屏保持 960px 居中限宽', /@media \(min-width: 1600px\)\s*\{[^}]*
 ok('笔记本统计卡片收窄为两列', css.includes('.stats-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }'));
 ok('平板单列', css.includes('.panel-cols { grid-template-columns:1fr; }'));
 ok('统计卡片自适应', css.includes('grid-template-columns:repeat(auto-fit,minmax(150px,1fr))'));
-ok('服务状态自适应', css.includes('grid-template-columns:repeat(auto-fit,minmax(140px,1fr))'));
+ok('服务状态弹窗两列自适应', css.includes('.health-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }'));
 ok('接入方式窄屏两列', css.includes('.intg-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }'));
 
 // 3. 溢出防护

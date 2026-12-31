@@ -705,11 +705,6 @@ const UI_CSS = `
   button:disabled { opacity: .5; cursor: not-allowed; }
   .row { display: flex; gap: 8px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
 
-  /* ---------- 自检条 ---------- */
-  .diag-strip { border-bottom: var(--line); background: rgba(79,140,255,.05); }
-  .diag-strip[hidden] { display: none; }
-  .diag-inner { padding: 16px 24px; font-size: 13px; line-height: 1.9; }
-
   /* ---------- 通知列表 ---------- */
   .list-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -1341,19 +1336,76 @@ const UI_CSS = `
     .quick-nav .nav-status { flex:1 1 100%; margin-left:0; padding-left:2px; }
   }
 
-  /* ---------- 服务状态横条：与配置自检同款，顶部按钮点击显示 ---------- */
-  .health-strip { border-bottom: var(--line); background: rgba(34,197,94,.06); }
-  .health-strip[hidden] { display: none; }
-  .health-inner { padding:14px 24px 16px; }
-  .health-head { display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:13px; color:var(--muted-strong); }
-  .health-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:6px; }
-  .health-item {
-    display:flex; align-items:center; gap:7px; font-size:12px; padding:7px 10px;
-    border:var(--line); border-radius:8px; background:var(--bg); min-width:0; color:var(--text);
+  /* ---------- 配置自检 / 服务状态：Apple UI 分组卡弹窗（v3.8.41） ---------- */
+  #sec-diag, #sec-health { padding: 2px 2px 0; }
+  .side-popup-body #sec-diag.active,
+  .side-popup-body #sec-health.active { display: block; animation: apple-pop-in .26s var(--ease-spring) both; }
+  .status-lead {
+    margin: 0 0 16px; font-size: 12.5px; line-height: 1.7; color: var(--muted-strong);
+    padding: 12px 14px; border-radius: 12px; background: var(--fill); border: 1px solid var(--border);
   }
-  .health-item .flag { color:var(--ok); font-weight:700; flex:none; }
-  .health-item.bad .flag { color:var(--danger); }
-  .health-item span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .status-lead b { color: var(--text); font-weight: 700; }
+  .status-group-label {
+    display: flex; align-items: center; gap: 8px; margin: 0 0 10px;
+    font-size: 12px; font-weight: 700; color: var(--muted);
+  }
+  .status-list { display: grid; gap: 8px; min-width: 0; }
+  .status-row {
+    display: flex; align-items: flex-start; gap: 11px; padding: 12px 13px; border-radius: 13px;
+    background: var(--card-solid); border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,.04); min-width: 0;
+  }
+  .status-row-ico {
+    flex: none; width: 28px; height: 28px; border-radius: 9px; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #34C759; box-shadow: 0 3px 8px rgba(52,199,89,.30);
+  }
+  .status-row.bad .status-row-ico { background: #FF3B30; box-shadow: 0 3px 8px rgba(255,59,48,.30); }
+  .status-row-ico svg { width: 16px; height: 16px; }
+  .status-row-body { flex: 1 1 auto; min-width: 0; }
+  .status-row-body b { display: block; font-size: 12.5px; color: var(--text); margin-bottom: 3px; }
+  .status-row-body p { margin: 0; font-size: 11.5px; line-height: 1.6; color: var(--muted-strong); word-break: break-word; }
+  .status-pill {
+    flex: none; font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+    background: rgba(52,199,89,.14); color: #34C759; white-space: nowrap;
+  }
+  .status-row.bad .status-pill { background: rgba(255,59,48,.13); color: #FF3B30; }
+  .status-warn {
+    margin-top: 12px; padding: 11px 13px; border-radius: 12px;
+    background: rgba(255,59,48,.08); border: 1px solid rgba(255,59,48,.22);
+    font-size: 11.5px; line-height: 1.65; color: var(--muted-strong);
+  }
+  .status-warn b { color: #FF3B30; }
+  .health-summary {
+    display: flex; align-items: center; gap: 13px; margin-bottom: 14px; padding: 15px 16px;
+    border-radius: 14px; background: rgba(52,199,89,.09); border: 1px solid rgba(52,199,89,.24);
+  }
+  .health-summary.bad { background: rgba(255,59,48,.08); border-color: rgba(255,59,48,.24); }
+  .health-summary-ico {
+    flex: none; width: 40px; height: 40px; border-radius: 12px; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: #34C759; box-shadow: 0 4px 12px rgba(52,199,89,.34);
+  }
+  .health-summary.bad .health-summary-ico { background: #FF3B30; box-shadow: 0 4px 12px rgba(255,59,48,.32); }
+  .health-summary-ico svg { width: 22px; height: 22px; }
+  .health-summary-body { flex: 1 1 auto; min-width: 0; }
+  .health-summary-body b { display: block; font-size: 14px; color: var(--text); margin-bottom: 3px; }
+  .health-summary-body p { margin: 0; font-size: 11.5px; color: var(--muted-strong); }
+  .health-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+  .health-item {
+    display: flex; align-items: center; gap: 9px; padding: 11px 12px; border-radius: 12px;
+    background: var(--card-solid); border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,.04); min-width: 0;
+  }
+  .health-item .flag {
+    flex: none; width: 24px; height: 24px; border-radius: 8px; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; background: #34C759; box-shadow: 0 2px 6px rgba(52,199,89,.30);
+  }
+  .health-item.bad .flag { background: #FF3B30; box-shadow: 0 2px 6px rgba(255,59,48,.30); }
+  .health-item .h-name { flex: 1 1 auto; font-size: 12px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .health-item .h-state { flex: none; font-size: 10px; font-weight: 700; color: #34C759; }
+  .health-item.bad .h-state { color: #FF3B30; }
 
   /* ---------- 使用帮助：Apple UI 分组卡上手指南（v3.8.40） ---------- */
   #sec-tips { padding: 2px 2px 0; }
@@ -1599,7 +1651,6 @@ const UI_CSS = `
     .list-actions { width:100%; }
     .list-actions button { flex:1 1 auto; }
     .search-box { flex-basis:100%; }
-    .health-grid { grid-template-columns:1fr; }
     .bottom-bar {
       position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; gap:6px;
       padding:8px 12px calc(8px + env(safe-area-inset-bottom)); border-top:var(--line);
@@ -1788,7 +1839,6 @@ const UI_CSS = `
     .panel-cols { grid-template-columns:1fr; }
     .stats-grid { grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); }
     .stat-card { padding:12px; }
-    .health-grid { grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); }
   }
   /* 小平板 / 大手机：长标题换行，头部与详情留白收紧 */
   @media (max-width: 760px) {
@@ -2215,16 +2265,6 @@ window.__CFN_THEME_CFG__ = {
   </nav>
 
   <div class="panel">
-    <div class="diag-strip" id="diagStrip" hidden>
-      <div class="diag-inner" id="diagBody"></div>
-    </div>
-    <div class="health-strip" id="healthStrip" hidden>
-      <div class="health-inner">
-        <div class="health-head"><b data-i18n="header.health">服务状态</b><span class="tool-badge" id="healthBadge">检查中</span></div>
-        <div class="health-grid" id="healthGrid"></div>
-      </div>
-    </div>
-
     <div class="panel-cols">
       <div class="panel-side">
         <!-- v3.8.9：左侧功能入口菜单（点击弹出对应功能窗，DUX 登录弹窗风格） -->
@@ -2519,6 +2559,20 @@ window.__CFN_THEME_CFG__ = {
             <a href="https://github.com/CKevens/cloudflare-notify" target="_blank" rel="noopener noreferrer">GitHub</a>
             <span data-i18n="tips.selfhost">单文件 · 自托管</span>
           </div>
+        </section>
+        <section class="section" id="sec-diag">
+          <div class="tool-head"><h2 data-i18n="header.diag">配置自检</h2><span class="tool-badge" id="diagBadge">检查中</span></div>
+          <p class="status-lead"><b>关键配置一览</b>：逐项检查 Worker、KV 绑定与密钥是否就绪，异常项会标红并给出处理建议。</p>
+          <div class="status-group-label">检查项</div>
+          <div class="status-list" id="diagBody"></div>
+          <div class="status-warn" id="diagWarn" hidden></div>
+        </section>
+        <section class="section" id="sec-health">
+          <div class="tool-head"><h2 data-i18n="header.health">服务状态</h2><span class="tool-badge" id="healthBadge">检查中</span></div>
+          <div class="health-summary" id="healthSummary"></div>
+          <div class="status-group-label">运行指标</div>
+          <div class="health-grid" id="healthGrid"></div>
+          <p class="status-lead" style="margin:14px 0 0">全部消息都会保留在「最近通知」中，即使外部渠道暂时不可用也不会丢失。</p>
         </section>
             </div>
           </div>
@@ -3079,29 +3133,26 @@ ${SITE_FOOTER_HTML}
     for (var i = 0; i < rows.length; i++) {
       var label = rows[i][0], okFlag = rows[i][1], note = rows[i][2];
       if (!okFlag && label !== '查看密钥 READ_TOKEN' && label !== '企微推送渠道') allOk = false;
-      var color = okFlag ? 'var(--ok)' : 'var(--danger)';
-      html += '<div style="display:flex;gap:9px;align-items:flex-start">' +
-        '<span style="color:' + color + ';font-weight:600;white-space:nowrap">' + (okFlag ? '● 正常' : '● 异常') + '</span>' +
-        '<span><b>' + esc(label) + '</b> — ' + esc(note) + '</span></div>';
-    }
-    if (!allOk) {
-      html += '<div style="margin-top:10px;padding:9px 11px;border-radius:9px;background:rgba(220,38,38,.08);font-size:12px">' +
-        '存在异常项。若访问的是 *.workers.dev 地址且打不开，多为网络原因，建议绑定自定义域名（Settings → Triggers → Custom Domains）。' +
-        '</div>';
+      html += '<div class="status-row' + (okFlag ? '' : ' bad') + '">' +
+        '<span class="status-row-ico">' + (okFlag
+          ? '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.2 8.4 3 3 6.6-6.8"/></svg>'
+          : '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>') + '</span>' +
+        '<div class="status-row-body"><b>' + esc(label) + '</b><p>' + esc(note) + '</p></div>' +
+        '<span class="status-pill">' + (okFlag ? '正常' : '异常') + '</span></div>';
     }
     $('diagBody').innerHTML = html;
+    $('diagBadge').textContent = allOk ? '全部正常' : '发现异常';
+    $('diagBadge').className = 'tool-badge' + (allOk ? ' on' : '');
+    var warn = $('diagWarn');
+    if (!allOk) {
+      warn.innerHTML = '<b>存在异常项</b>。若访问的是 *.workers.dev 地址且打不开，多为网络原因，建议绑定自定义域名（Settings → Triggers → Custom Domains）。';
+      warn.hidden = false;
+    } else warn.hidden = true;
     $('btnDiag').style.display = 'flex';
-    if (!allOk) $('diagStrip').hidden = false;
-    if (!$('btnDiag').dataset.bound) {
-      $('btnDiag').dataset.bound = '1';
-      $('btnDiag').addEventListener('click', function () {
-        $('diagStrip').hidden = !$('diagStrip').hidden;
-      });
-    }
     renderHealth(s, allOk);
   }
 
-  // 服务状态横条：顶部按钮点击显示，与配置自检同款；异常项用红色标识。
+  // 服务状态：顶部按钮点击弹出 Apple UI 分组卡弹窗；异常项用红色标识。
   function renderHealth(s, allOk) {
     if (!s || !s.diagnostics) return;
     var d = s.diagnostics;
@@ -3121,19 +3172,22 @@ ${SITE_FOOTER_HTML}
       var ok = Boolean(items[i][1]);
       if (ok) good++;
       html += '<div class="health-item' + (ok ? '' : ' bad') + '">' +
-        '<span class="flag">' + (ok ? '✓' : '✕') + '</span><span>' + esc(items[i][0]) + '</span></div>';
+        '<span class="flag">' + (ok ? '✓' : '✕') + '</span>' +
+        '<span class="h-name">' + esc(items[i][0]) + '</span>' +
+        '<span class="h-state">' + (ok ? '正常' : '异常') + '</span></div>';
     }
     $('healthGrid').innerHTML = html;
+    var allGood = good === items.length;
+    $('healthSummary').className = 'health-summary' + (allGood ? '' : ' bad');
+    $('healthSummary').innerHTML =
+      '<span class="health-summary-ico">' + (allGood
+        ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 8v5M12 17h.01"/></svg>') + '</span>' +
+      '<div class="health-summary-body"><b>' + (allGood ? '服务运行正常' : '部分服务需要关注') + '</b>' +
+      '<p>' + good + ' / ' + items.length + ' 项检查通过' + (allGood ? '，消息收发链路已就绪' : '，请查看配置自检定位异常项') + '</p></div>';
     $('healthBadge').textContent = good + '/' + items.length + ' 正常';
-    $('healthBadge').className = 'tool-badge' + (good === items.length ? ' on' : '');
+    $('healthBadge').className = 'tool-badge' + (allGood ? ' on' : '');
     $('btnHealth').style.display = 'flex';
-    if (good !== items.length) $('healthStrip').hidden = false;
-    if (!$('btnHealth').dataset.bound) {
-      $('btnHealth').dataset.bound = '1';
-      $('btnHealth').addEventListener('click', function () {
-        $('healthStrip').hidden = !$('healthStrip').hidden;
-      });
-    }
   }
 
   function renderServerchanUrl() {
@@ -3969,7 +4023,8 @@ ${SITE_FOOTER_HTML}
   // v3.8.9：左侧功能菜单 → DUX 风格点击弹出窗
   // 7 个功能 section 常驻在 #sidePopupBody 内，打开时切 .active，关闭时全部收起
   // v3.8.39：顶部标题栏承载专属图标徽章 + 功能名 + 状态胶囊，内容区 .tool-head 去重隐藏
-  var POPUP_SECTIONS = ['sec-integration','sec-key','sec-channels','sec-send','sec-reach','sec-rules','sec-tips'];
+  var POPUP_SECTIONS = ['sec-integration','sec-key','sec-channels','sec-send','sec-reach','sec-rules','sec-tips','sec-diag','sec-health'];
+  var POPUP_ACCENTS = { 'sec-diag': '#007AFF', 'sec-health': '#34C759' };
   var POPUP_ICONS = {
     'sec-integration': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 3 10.5 13.5M21 3l-6.6 18-3.9-7.5L3 9.6 21 3z"/></svg>',
     'sec-key': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M21 12v2"/></svg>',
@@ -3977,7 +4032,9 @@ ${SITE_FOOTER_HTML}
     'sec-send': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>',
     'sec-reach': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>',
     'sec-rules': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
-    'sec-tips': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.9.7-1.5 1.2-1.5 2.3M12 17h.01"/></svg>'
+    'sec-tips': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4 2c-.9.7-1.5 1.2-1.5 2.3M12 17h.01"/></svg>',
+    'sec-diag': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 20 5v6c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V5z"/><path d="m8.8 12 2.2 2.2 4.4-4.5"/></svg>',
+    'sec-health': '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h4l2.4-6 3.6 12 2.4-6H22"/></svg>'
   };
   var activePopup = null;
   // 状态胶囊搬移到顶部标题栏；关闭或切换时归还各自 .tool-head，保证动态更新与 i18n 不受影响
@@ -4023,7 +4080,7 @@ ${SITE_FOOTER_HTML}
       b.classList.toggle('active', b.getAttribute('data-popup') === id);
     });
     var btn = document.querySelector('#sideMenuGrid .side-item[data-popup="' + id + '"]');
-    var accent = btn ? getComputedStyle(btn).getPropertyValue('--accent').trim() : '';
+    var accent = btn ? getComputedStyle(btn).getPropertyValue('--accent').trim() : (POPUP_ACCENTS[id] || '');
     $('sidePopupHead').style.setProperty('--popup-accent', accent || '#007AFF');
     $('popupIco').innerHTML = POPUP_ICONS[id] || '';
     var h2 = target.querySelector('.tool-head h2');
@@ -4051,6 +4108,10 @@ ${SITE_FOOTER_HTML}
       state.idlePolls = 0;
       loadMessages().then(function () { loadStats(); }).then(function () { toast(T('quick.refreshed')); });
     });
+    // v3.8.41：配置自检 / 服务状态改为 Apple UI 弹窗，复用功能菜单弹窗
+    var btnDiag = $('btnDiag'), btnHealth = $('btnHealth');
+    if (btnDiag) btnDiag.addEventListener('click', function () { openSidePopup('sec-diag'); });
+    if (btnHealth) btnHealth.addEventListener('click', function () { openSidePopup('sec-health'); });
   })();
 
   $('fSearch').addEventListener('input', function () {
@@ -7768,7 +7829,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.40';
+const VERSION = '3.8.41';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {
