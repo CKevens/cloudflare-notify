@@ -1355,27 +1355,124 @@ const UI_CSS = `
   .health-item.bad .flag { color:var(--danger); }
   .health-item span:last-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
-  /* ---------- 左列底部：使用小贴士（填充空白 + 实用信息） ---------- */
-  .tips-list { display:grid; gap:8px; }
-  .tips-item {
-    display:flex; gap:10px; align-items:flex-start; padding:10px 12px;
-    border:var(--line); border-radius:9px; background:var(--bg);
+  /* ---------- 使用帮助：Apple UI 分组卡上手指南（v3.8.40） ---------- */
+  #sec-tips { padding: 2px 2px 0; }
+  .side-popup-body #sec-tips.active { display: block; }
+  #sec-tips .help-lead {
+    margin: 0 0 16px; font-size: 12.5px; line-height: 1.7; color: var(--muted-strong);
+    padding: 12px 14px; border-radius: 12px; background: var(--fill); border: 1px solid var(--border);
   }
-  .tips-item .tips-ico {
-    flex:none; width:22px; height:22px; border-radius:7px; display:flex;
-    align-items:center; justify-content:center; font-size:11px; font-weight:700;
-    background:rgba(79,140,255,.12); color:var(--primary);
+  #sec-tips .help-lead b { color: var(--text); font-weight: 700; }
+  #sec-tips .help-group { margin-bottom: 16px; min-width: 0; }
+  #sec-tips .help-group-head {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 10px;
+    font-size: 13px; font-weight: 700; color: var(--text);
   }
-  .tips-item .tips-txt { font-size:11.5px; color:var(--muted-strong); line-height:1.6; }
+  #sec-tips .help-sec-ico {
+    width: 22px; height: 22px; flex: none; border-radius: 7px; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+  #sec-tips .help-sec-ico.c-blue { background: #007AFF; box-shadow: 0 2px 6px rgba(0,122,255,.32); }
+  #sec-tips .help-sec-ico.c-red { background: #FF3B30; box-shadow: 0 2px 6px rgba(255,59,48,.30); }
+  #sec-tips .help-sec-ico.c-green { background: #34C759; box-shadow: 0 2px 6px rgba(52,199,89,.30); }
+  #sec-tips .help-sec-ico.c-orange { background: #FF9500; box-shadow: 0 2px 6px rgba(255,149,0,.30); }
+  #sec-tips .help-sec-ico.c-gray { background: #8E8E93; box-shadow: 0 2px 6px rgba(142,142,147,.30); }
+
+  #sec-tips .help-steps { display: grid; gap: 8px; min-width: 0; }
+  #sec-tips .help-step {
+    display: flex; gap: 11px; padding: 12px 13px; border-radius: 12px; min-width: 0;
+    background: var(--card-solid); border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  }
+  #sec-tips .help-step-no {
+    flex: none; font-size: 12px; font-weight: 800; color: var(--primary);
+    background: color-mix(in srgb, var(--primary) 12%, transparent);
+    width: 26px; height: 26px; border-radius: 8px; display: inline-flex;
+    align-items: center; justify-content: center; font-variant-numeric: tabular-nums;
+  }
+  #sec-tips .help-step-body { flex: 1 1 auto; min-width: 0; }
+  #sec-tips .help-step-body b { display: block; font-size: 12.5px; color: var(--text); margin-bottom: 3px; }
+  #sec-tips .help-step-body p { margin: 0; font-size: 11.5px; line-height: 1.65; color: var(--muted-strong); }
+  #sec-tips .help-step-body code, #sec-tips .help-card code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+    padding: 1px 5px; border-radius: 5px; background: var(--fill); color: var(--primary);
+  }
+  #sec-tips .help-code {
+    margin-top: 8px; padding: 9px 11px; border-radius: 9px; background: var(--fill);
+    border: 1px solid var(--border); overflow-x: auto; max-width: 100%; min-width: 0;
+  }
+  #sec-tips .help-code code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px;
+    color: var(--text); white-space: nowrap; background: none; padding: 0;
+  }
+
+  #sec-tips .help-kv {
+    display: grid; gap: 7px; padding: 11px 13px; border-radius: 12px;
+    background: var(--card-solid); border: 1px solid var(--border);
+  }
+  #sec-tips .help-kv-row { display: flex; align-items: flex-start; gap: 9px; font-size: 11.5px; line-height: 1.6; color: var(--muted-strong); }
+  #sec-tips .help-kv-row b { color: var(--text); }
+  #sec-tips .help-key-tag {
+    flex: none; font-size: 10.5px; font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    padding: 3px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  #sec-tips .help-key-tag.t-admin { background: rgba(255,59,48,.13); color: #FF3B30; }
+  #sec-tips .help-key-tag.t-rotate { background: rgba(52,199,89,.14); color: #34C759; }
+  #sec-tips .help-key-tag.t-read { background: rgba(0,122,255,.13); color: #007AFF; }
+
+  #sec-tips .help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #sec-tips .help-card {
+    display: flex; gap: 9px; padding: 11px 12px; border-radius: 12px;
+    background: var(--card-solid); border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  }
+  #sec-tips .help-card-ico {
+    flex: none; width: 26px; height: 26px; border-radius: 8px; color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 800;
+  }
+  #sec-tips .help-card-ico.i-blue { background: #007AFF; }
+  #sec-tips .help-card-ico.i-orange { background: #FF9500; }
+  #sec-tips .help-card-ico.i-cyan { background: #5AC8FA; }
+  #sec-tips .help-card-ico.i-purple { background: #AF52DE; }
+  #sec-tips .help-card b { display: block; font-size: 12px; color: var(--text); margin-bottom: 3px; }
+  #sec-tips .help-card p { margin: 0; font-size: 11px; line-height: 1.6; color: var(--muted-strong); }
+
+  #sec-tips .help-menu {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px;
+    padding: 8px 13px; border-radius: 12px; background: var(--card-solid); border: 1px solid var(--border);
+  }
+  #sec-tips .help-menu > div {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
+    padding: 7px 0; border-bottom: 1px solid var(--border);
+  }
+  #sec-tips .help-menu > div:nth-last-child(-n+2) { border-bottom: 0; }
+  #sec-tips .help-menu b { font-size: 11.5px; color: var(--text); font-weight: 600; white-space: nowrap; }
+  #sec-tips .help-menu span { font-size: 10.5px; color: var(--muted); text-align: right; }
+
+  #sec-tips .help-faq {
+    display: grid; gap: 7px; padding: 11px 13px; border-radius: 12px;
+    background: var(--card-solid); border: 1px solid var(--border);
+  }
+  #sec-tips .help-faq > div { font-size: 11.5px; line-height: 1.6; color: var(--muted-strong); }
+  #sec-tips .help-faq b { color: var(--text); margin-right: 6px; }
+
   .tips-foot { display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
   .tips-foot a, .tips-foot span {
     font-size:11px; color:var(--muted); text-decoration:none;
     border:var(--line); border-radius:999px; padding:5px 10px; background:transparent;
   }
   .tips-foot a:hover { color:var(--primary); border-color:var(--primary); }
-  /* v3.6.1：贴士卡片作为右列等高填充卡，拉伸时内容均匀铺开、页脚沉底，避免大片空白 */
-  #sec-tips { display:flex; flex-direction:column; }
-  #sec-tips .tips-list { flex:1 1 auto; align-content:space-evenly; }
+  #sec-tips .tips-foot { margin-top: 4px; }
+  :root[data-theme="dark"] #sec-tips .help-key-tag.t-admin { color: #FF6961; }
+  :root[data-theme="dark"] #sec-tips .help-key-tag.t-rotate { color: #30D158; }
+  :root[data-theme="dark"] #sec-tips .help-key-tag.t-read { color: #409CFF; }
+  @media (max-width: 600px) {
+    #sec-tips .help-grid, #sec-tips .help-menu { grid-template-columns: 1fr; }
+    #sec-tips .help-menu > div { border-bottom: 1px solid var(--border); }
+    #sec-tips .help-menu > div:last-child { border-bottom: 0; }
+  }
 
   /* ---------- v2.0：渠道配置卡片 ---------- */
   .channel-card { border:var(--line); border-radius:10px; padding:11px; background:var(--bg); margin-bottom:9px; }
@@ -1807,10 +1904,7 @@ const I18N_JS = `
       'header.theme': '主题', 'header.diag': '配置自检', 'header.health': '服务状态', 'header.logout': '退出', 'header.lang': 'EN', 'header.more': '更多',
       'header.github': 'GitHub 项目主页', 'header.backTop': '回到顶部',
       'tips.title': '使用小贴士', 'tips.badge': '快速上手', 'tips.selfhost': '单文件 · 自托管',
-      'tips.1': '软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，不要填进任何客户端或软件。',
-      'tips.2': '密钥泄露后在「密钥与轮换」一键生成新密钥，旧密钥立即作废，无需改动其它配置。',
-      'tips.3': '企微 / 钉钉 / 飞书可同时启用；消息默认存入通知中心，静默时段只暂停外部推送。',
-      'tips.4': '把「通知中心」地址收藏到手机桌面，或复制上方 curl 接入现有脚本，几秒即可完成迁移。',
+      'tips.help': '<p class="help-lead">欢迎使用 <b>Cloudflare Notify</b> —— 数据存于自有 Cloudflare KV 的单文件通知中心。按下面几步，几分钟即可完成上手。</p>    <div class="help-group">     <div class="help-group-head"><span class="help-sec-ico c-blue">1</span><b>三步快速开始</b></div>     <div class="help-steps">       <div class="help-step"><span class="help-step-no">01</span><div class="help-step-body">         <b>登录通知中心</b>         <p>打开部署后的域名，输入「查看密钥（READ_TOKEN）」即可进入收件箱；该查看密钥在 Cloudflare Worker 环境变量中配置。</p>       </div></div>       <div class="help-step"><span class="help-step-no">02</span><div class="help-step-body">         <b>生成轮换推送密钥</b>         <p>进入「密钥轮换」，填入管理主密钥 SEND_TOKEN，点「生成新密钥」得到轮换推送密钥。之后所有软件、脚本只填这把轮换密钥。</p>       </div></div>       <div class="help-step"><span class="help-step-no">03</span><div class="help-step-body">         <b>发送第一条通知</b>         <p>把下面命令里的域名和 <code>&lt;轮换密钥&gt;</code> 换成自己的，回车即可发送；消息会立刻出现在「最近通知」。</p>         <div class="help-code"><code>curl "https://你的域名/send?token=&lt;轮换密钥&gt;&amp;title=构建完成&amp;content=耗时23秒"</code></div>       </div></div>     </div>   </div>    <div class="help-group">     <div class="help-group-head"><span class="help-sec-ico c-red">2</span><b>三把密钥，各司其职</b></div>     <div class="help-kv">       <div class="help-kv-row"><span class="help-key-tag t-admin">SEND_TOKEN</span><span>管理主密钥：仅用于生成/轮换密钥与保存配置，<b>切勿填进任何客户端或软件</b>。</span></div>       <div class="help-kv-row"><span class="help-key-tag t-rotate">轮换推送密钥</span><span>填进软件、Webhook、脚本的发送密钥；泄露可一键作废并重新生成，无需改其它配置。</span></div>       <div class="help-kv-row"><span class="help-key-tag t-read">READ_TOKEN</span><span>查看密钥：登录网页收件箱阅读消息用，与发送端分离。</span></div>     </div>   </div>    <div class="help-group">     <div class="help-group-head"><span class="help-sec-ico c-green">3</span><b>常见接入方式</b></div>     <div class="help-grid">       <div class="help-card"><span class="help-card-ico i-blue">↗</span><div><b>Webhook</b><p>把「推送接入」中的发送地址填入软件通知设置；报文格式固定时配合「JSON 报文适配器」映射字段。</p></div></div>       <div class="help-card"><span class="help-card-ico i-orange">&lt;/&gt;</span><div><b>脚本 / CI/CD</b><p>调用 <code>examples/notify.py</code>（零依赖标准库），或在流水线末尾加一条 HTTP 请求、密钥由 Secret 注入。</p></div></div>       <div class="help-card"><span class="help-card-ico i-cyan">▣</span><div><b>手机直达</b><p>配置 Bark / PushDeer / Telegram，通知实时推到手机；也可把收件箱地址收藏到桌面。</p></div></div>       <div class="help-card"><span class="help-card-ico i-purple">◈</span><div><b>群机器人</b><p>企微 / 钉钉 / 飞书可同时启用；消息始终存入收件箱，静默时段只暂停外部推送。</p></div></div>     </div>   </div>    <div class="help-group">     <div class="help-group-head"><span class="help-sec-ico c-orange">4</span><b>功能菜单速览</b></div>     <div class="help-menu">       <div><b>推送接入</b><span>11 种方式的可复制示例</span></div>       <div><b>密钥轮换</b><span>生成 / 查看 / 作废密钥</span></div>       <div><b>通知渠道</b><span>企微 / 钉钉 / 飞书配置</span></div>       <div><b>测试通知</b><span>一键验证推送链路</span></div>       <div><b>手机直达</b><span>Bark / PushDeer / TG</span></div>       <div><b>规则模板</b><span>静默 / 模板 / 适配器</span></div>       <div><b>使用帮助</b><span>本页快速上手指南</span></div>     </div>   </div>    <div class="help-group">     <div class="help-group-head"><span class="help-sec-ico c-gray">5</span><b>遇到问题？</b></div>     <div class="help-faq">       <div><b>消息没收到？</b><span>先用「测试通知」验证链路，再用快捷工具栏的「配置自检」「服务状态」定位密钥或网络问题。</span></div>       <div><b>群机器人推送失败？</b><span>所有消息都会保留在「最近通知」中，可在页面补看，不影响数据完整性。</span></div>     </div>   </div>',
       'status.connecting': '正在连接…', 'status.live': '已连接', 'status.error': '连接失败',
       'sec.integration': '推送接入', 'sec.channels': '通知渠道', 'sec.rules': '规则与模板',
       'sec.keys': '密钥与轮换', 'sec.send': '发送测试通知', 'sec.list': '最近通知', 'sec.stats': '统计看板',
@@ -1882,10 +1976,7 @@ const I18N_JS = `
       'header.theme': 'Theme', 'header.diag': 'Diagnostics', 'header.health': 'Service status', 'header.logout': 'Sign out', 'header.lang': '中文', 'header.more': 'More',
       'header.github': 'GitHub repository', 'header.backTop': 'Back to top',
       'tips.title': 'Quick tips', 'tips.badge': 'Getting started', 'tips.selfhost': 'Single file · Self-hosted',
-      'tips.1': 'Put only the rotating key in your apps. SEND_TOKEN is the admin key — never paste it into clients.',
-      'tips.2': 'If a key leaks, generate a new one under Keys & rotation. The old key is revoked instantly, no other changes needed.',
-      'tips.3': 'WeCom / DingTalk / Feishu can be enabled together. Messages are always stored; quiet hours only pause outbound pushes.',
-      'tips.4': 'Add the notification center to your phone home screen, or copy the curl above into existing scripts to migrate in seconds.',
+      'tips.help': '<p class="help-lead">Welcome to <b>Cloudflare Notify</b> — a single-file notification center backed by your own Cloudflare KV. Follow a few steps below to get started in minutes.</p>    <div class="help-group">     <div class="help-group-head"><span class="help-sec-ico c-blue">1</span><b>Quick start in 3 steps</b></div>     <div class="help-steps">       <div class="help-step"><span class="help-step-no">01</span><div class="help-step-body">         <b>Sign in to the notification center</b>         <p>Open your deployed domain and enter the Read Token (READ_TOKEN) to access the inbox. The read token is configured in your Cloudflare Worker environment variables.</p>       </div></div>       <div class="help-step"><span class="help-step-no">02</span><div class="help-step-body">         <b>Generate a rotating send key</b>         <p>Open "Keys &amp; rotation", enter the admin master key SEND_TOKEN, and click "Generate new key" to get a rotating send key. Use only this rotating key in all apps and scripts.</p>       </div></div>       <div class="help-step"><span class="help-step-no">03</span><div class="help-step-body">         <b>Send your first notification</b>         <p>Replace the domain and <code>&lt;rotating key&gt;</code> below with your own, then hit Enter to send; the message appears instantly in "Recent notifications".</p>         <div class="help-code"><code>curl "https://your-domain/send?token=&lt;rotating key&gt;&amp;title=Build%20done&amp;content=23s"</code></div>       </div></div>     </div>   </div>    <div class="help-group">     <div class="help-group-head"><span class="help-sec-ico c-red">2</span><b>Three keys, three roles</b></div>     <div class="help-kv">       <div class="help-kv-row"><span class="help-key-tag t-admin">SEND_TOKEN</span><span>Admin master key: only for generating / rotating keys and saving settings, <b>never paste it into any client or app</b>.</span></div>       <div class="help-kv-row"><span class="help-key-tag t-rotate">Rotating key</span><span>The send key for apps, Webhooks and scripts; if leaked, revoke and regenerate with one click, no other changes needed.</span></div>       <div class="help-kv-row"><span class="help-key-tag t-read">READ_TOKEN</span><span>Read token: for signing in to the web inbox to read messages, kept separate from sending.</span></div>     </div>   </div>    <div class="help-group">     <div class="help-group-head"><span class="help-sec-ico c-green">3</span><b>Common integrations</b></div>     <div class="help-grid">       <div class="help-card"><span class="help-card-ico i-blue">↗</span><div><b>Webhook</b><p>Paste the send address from "Integrations" into your app notification settings; for fixed payloads, use the JSON payload adapter to map fields.</p></div></div>       <div class="help-card"><span class="help-card-ico i-orange">&lt;/&gt;</span><div><b>Scripts / CI/CD</b><p>Use <code>examples/notify.py</code> (stdlib only), or add an HTTP request at the end of your pipeline with the key injected from a Secret.</p></div></div>       <div class="help-card"><span class="help-card-ico i-cyan">▣</span><div><b>Phone push</b><p>Configure Bark / PushDeer / Telegram for real-time phone alerts; you can also bookmark the inbox on your home screen.</p></div></div>       <div class="help-card"><span class="help-card-ico i-purple">◈</span><div><b>Group bots</b><p>WeCom / DingTalk / Feishu can be enabled together; messages are always stored in the inbox, quiet hours only pause outbound pushes.</p></div></div>     </div>   </div>    <div class="help-group">     <div class="help-group-head"><span class="help-sec-ico c-orange">4</span><b>Menu at a glance</b></div>     <div class="help-menu">       <div><b>Integrations</b><span>11 copy-ready examples</span></div>       <div><b>Keys &amp; rotation</b><span>Generate / view / revoke</span></div>       <div><b>Channels</b><span>WeCom / DingTalk / Feishu</span></div>       <div><b>Test notification</b><span>Verify the push chain</span></div>       <div><b>Phone push</b><span>Bark / PushDeer / TG</span></div>       <div><b>Rules &amp; templates</b><span>Quiet / template / adapter</span></div>       <div><b>Help</b><span>This quick-start guide</span></div>     </div>   </div>    <div class="help-group">     <div class="help-group-head"><span class="help-sec-ico c-gray">5</span><b>Troubleshooting</b></div>     <div class="help-faq">       <div><b>Message not received?</b><span>First use "Test notification" to verify the chain, then use "Diagnostics" and "Service status" in the quick toolbar to pinpoint key or network issues.</span></div>       <div><b>Group bot push failed?</b><span>All messages are kept in "Recent notifications" and can be read on the page — no data loss.</span></div>     </div>   </div>',
       'status.connecting': 'Connecting…', 'status.live': 'Connected', 'status.error': 'Connection failed',
       'sec.integration': 'Push integrations', 'sec.channels': 'Channels', 'sec.rules': 'Rules & templates',
       'sec.keys': 'Keys & rotation', 'sec.send': 'Send a test', 'sec.list': 'Recent messages', 'sec.stats': 'Statistics',
@@ -1965,6 +2056,8 @@ const I18N_JS = `
     for (var j = 0; j < b.length; j++) b[j].setAttribute('placeholder', t(b[j].getAttribute('data-i18n-ph')));
     var c = scope.querySelectorAll('[data-i18n-title]');
     for (var k = 0; k < c.length; k++) c[k].setAttribute('title', t(c[k].getAttribute('data-i18n-title')));
+    var e = scope.querySelectorAll('[data-i18n-html]');
+    for (var m = 0; m < e.length; m++) e[m].innerHTML = t(e[m].getAttribute('data-i18n-html'));
     document.documentElement.lang = lang() === 'en' ? 'en' : 'zh-CN';
   }
   w.I18N = { t: t, apply: apply, lang: lang, setLang: setLang, dict: D };
@@ -2359,11 +2452,67 @@ window.__CFN_THEME_CFG__ = {
             <h2 data-i18n="tips.title">使用小贴士</h2>
             <span class="tool-badge" data-i18n="tips.badge">快速上手</span>
           </div>
-          <div class="tips-list">
-            <div class="tips-item"><span class="tips-ico">1</span><span class="tips-txt" data-i18n="tips.1">软件里只填轮换推送密钥；SEND_TOKEN 是管理主密钥，不要填进任何客户端或软件。</span></div>
-            <div class="tips-item"><span class="tips-ico">2</span><span class="tips-txt" data-i18n="tips.2">密钥泄露后在「密钥与轮换」一键生成新密钥，旧密钥立即作废，无需改动其它配置。</span></div>
-            <div class="tips-item"><span class="tips-ico">3</span><span class="tips-txt" data-i18n="tips.3">企微 / 钉钉 / 飞书可同时启用；消息默认存入通知中心，静默时段只暂停外部推送。</span></div>
-            <div class="tips-item"><span class="tips-ico">4</span><span class="tips-txt" data-i18n="tips.4">把「通知中心」地址收藏到手机桌面，或复制上方 curl 接入现有脚本，几秒即可完成迁移。</span></div>
+          <div class="help-body" data-i18n-html="tips.help">
+            <p class="help-lead">欢迎使用 <b>Cloudflare Notify</b> —— 数据存于自有 Cloudflare KV 的单文件通知中心。按下面几步，几分钟即可完成上手。</p>
+
+              <div class="help-group">
+                <div class="help-group-head"><span class="help-sec-ico c-blue">1</span><b>三步快速开始</b></div>
+                <div class="help-steps">
+                  <div class="help-step"><span class="help-step-no">01</span><div class="help-step-body">
+                    <b>登录通知中心</b>
+                    <p>打开部署后的域名，输入「查看密钥（READ_TOKEN）」即可进入收件箱；该查看密钥在 Cloudflare Worker 环境变量中配置。</p>
+                  </div></div>
+                  <div class="help-step"><span class="help-step-no">02</span><div class="help-step-body">
+                    <b>生成轮换推送密钥</b>
+                    <p>进入「密钥轮换」，填入管理主密钥 SEND_TOKEN，点「生成新密钥」得到轮换推送密钥。之后所有软件、脚本只填这把轮换密钥。</p>
+                  </div></div>
+                  <div class="help-step"><span class="help-step-no">03</span><div class="help-step-body">
+                    <b>发送第一条通知</b>
+                    <p>把下面命令里的域名和 <code>&lt;轮换密钥&gt;</code> 换成自己的，回车即可发送；消息会立刻出现在「最近通知」。</p>
+                    <div class="help-code"><code>curl "https://你的域名/send?token=&lt;轮换密钥&gt;&amp;title=构建完成&amp;content=耗时23秒"</code></div>
+                  </div></div>
+                </div>
+              </div>
+
+              <div class="help-group">
+                <div class="help-group-head"><span class="help-sec-ico c-red">2</span><b>三把密钥，各司其职</b></div>
+                <div class="help-kv">
+                  <div class="help-kv-row"><span class="help-key-tag t-admin">SEND_TOKEN</span><span>管理主密钥：仅用于生成/轮换密钥与保存配置，<b>切勿填进任何客户端或软件</b>。</span></div>
+                  <div class="help-kv-row"><span class="help-key-tag t-rotate">轮换推送密钥</span><span>填进软件、Webhook、脚本的发送密钥；泄露可一键作废并重新生成，无需改其它配置。</span></div>
+                  <div class="help-kv-row"><span class="help-key-tag t-read">READ_TOKEN</span><span>查看密钥：登录网页收件箱阅读消息用，与发送端分离。</span></div>
+                </div>
+              </div>
+
+              <div class="help-group">
+                <div class="help-group-head"><span class="help-sec-ico c-green">3</span><b>常见接入方式</b></div>
+                <div class="help-grid">
+                  <div class="help-card"><span class="help-card-ico i-blue">↗</span><div><b>Webhook</b><p>把「推送接入」中的发送地址填入软件通知设置；报文格式固定时配合「JSON 报文适配器」映射字段。</p></div></div>
+                  <div class="help-card"><span class="help-card-ico i-orange">&lt;/&gt;</span><div><b>脚本 / CI/CD</b><p>调用 <code>examples/notify.py</code>（零依赖标准库），或在流水线末尾加一条 HTTP 请求、密钥由 Secret 注入。</p></div></div>
+                  <div class="help-card"><span class="help-card-ico i-cyan">▣</span><div><b>手机直达</b><p>配置 Bark / PushDeer / Telegram，通知实时推到手机；也可把收件箱地址收藏到桌面。</p></div></div>
+                  <div class="help-card"><span class="help-card-ico i-purple">◈</span><div><b>群机器人</b><p>企微 / 钉钉 / 飞书可同时启用；消息始终存入收件箱，静默时段只暂停外部推送。</p></div></div>
+                </div>
+              </div>
+
+              <div class="help-group">
+                <div class="help-group-head"><span class="help-sec-ico c-orange">4</span><b>功能菜单速览</b></div>
+                <div class="help-menu">
+                  <div><b>推送接入</b><span>11 种方式的可复制示例</span></div>
+                  <div><b>密钥轮换</b><span>生成 / 查看 / 作废密钥</span></div>
+                  <div><b>通知渠道</b><span>企微 / 钉钉 / 飞书配置</span></div>
+                  <div><b>测试通知</b><span>一键验证推送链路</span></div>
+                  <div><b>手机直达</b><span>Bark / PushDeer / TG</span></div>
+                  <div><b>规则模板</b><span>静默 / 模板 / 适配器</span></div>
+                  <div><b>使用帮助</b><span>本页快速上手指南</span></div>
+                </div>
+              </div>
+
+              <div class="help-group">
+                <div class="help-group-head"><span class="help-sec-ico c-gray">5</span><b>遇到问题？</b></div>
+                <div class="help-faq">
+                  <div><b>消息没收到？</b><span>先用「测试通知」验证链路，再用快捷工具栏的「配置自检」「服务状态」定位密钥或网络问题。</span></div>
+                  <div><b>群机器人推送失败？</b><span>所有消息都会保留在「最近通知」中，可在页面补看，不影响数据完整性。</span></div>
+                </div>
+              </div>
           </div>
           <div class="tips-foot">
             <a href="/docs" data-i18n="nav.docs">API 文档</a>
@@ -7619,7 +7768,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.39';
+const VERSION = '3.8.40';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

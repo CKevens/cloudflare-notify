@@ -4,7 +4,7 @@ if ((await (await import('node:fs/promises')).readFile(new URL('../../worker.js'
   console.log('SKIP: v3.8.31 已移除 Turnstile 美化/说明文字，本历史专项不适用');
   process.exit(0);
 }
-// v3.8.39 专项测试：按确认设计落地登录页 —— 居中对称、去「访问验证」标题与说明段、
+// v3.8.40 专项测试：按确认设计落地登录页 —— 居中对称、去「访问验证」标题与说明段、
 // 占位符「请输入查看密钥（READ_TOKEN）」、头部饱满、Turnstile 自适应、底部栏与登录卡片等宽对齐。
 import { webcrypto } from 'node:crypto';
 import { createRequire } from 'node:module';
@@ -22,8 +22,8 @@ const css = (loginHtml.match(/<style[^>]*>([\s\S]*?)<\/style>/) || [])[1] || '';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name + (extra ? ' → ' + extra : '')); } };
 
-console.log('=== v3.8.39 登录页确认设计专项 ===');
-ok('版本 3.8.39', loginHtml.includes('3.8.39'));
+console.log('=== v3.8.40 登录页确认设计专项 ===');
+ok('版本 3.8.40', loginHtml.includes('3.8.40'));
 ok('占位符为「请输入查看密钥（READ_TOKEN）」', loginHtml.includes('placeholder="请输入查看密钥（READ_TOKEN）"') && loginHtml.includes("'login.token.ph': '请输入查看密钥（READ_TOKEN）'"));
 ok('英文占位符同步', loginHtml.includes("'login.token.ph': 'Enter your read token (READ_TOKEN)'"));
 ok('隐藏 access-verification 标题与说明段', /\.login-title \{ display: none; \}/.test(css) && /\.login-lead \{ display: none; \}/.test(css));

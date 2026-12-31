@@ -122,7 +122,7 @@ ok('单列 grid 无内部滚动条', !src.includes('height: calc(100vh - 240px)'
 ok('主区统计与通知各独占一行全宽', src.includes('.panel-main {\n    display: grid; grid-template-columns: minmax(0, 1fr);\n    gap: 16px; align-items: start;'));
 ok('消息从卡片顶部开始排列', src.includes('#list { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; }'));
 // v3.7.0：左列顺序改为 接入/密钥/渠道/发送测试/直达/规则/贴士，发送测试仍在左列（panel-main 之前）
-ok('发送测试与使用贴士在左列', /id="sec-send"[\s\S]{0,9000}class="panel-main"/.test(html)
+ok('发送测试与使用贴士在左列', /id="sec-send"[\s\S]{0,20000}class="panel-main"/.test(html)
   && html.indexOf('id="sec-send"') < html.indexOf('class="panel-main"'));
 ok('窄屏回退单列', src.includes('.panel-cols { grid-template-columns: 1fr; align-items: start; }'));
 

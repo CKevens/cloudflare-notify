@@ -29,7 +29,7 @@ await page.route('**/*', r => {
   const u = r.request().url();
   if (u === 'https://example.com/' || u === 'https://example.com')
     return r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html });
-  return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"messages":[],"total":0,"settings":null,"version":"3.8.39","adminMode":false}' });
+  return r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"messages":[],"total":0,"settings":null,"version":"3.8.40","adminMode":false}' });
 });
 await page.goto('https://example.com/');
 await page.waitForTimeout(400);
