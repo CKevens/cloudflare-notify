@@ -1,4 +1,4 @@
-// v3.8.43 专项测试：统计看板 Apple UI 图标卡
+// v3.8.44 专项测试：统计看板 Apple UI 图标卡
 // 1) 4 个 KPI 卡片：彩色顶条 + 图标徽章 + 标签 + 30px 大号等宽数字（statCard 辅助函数）
 // 2) 来源分布/渠道投递：浅灰分组卡 + 胶囊渐变进度条，修复 .fill 原 inline 无宽高缺陷
 // 3) badge 胶囊化、采样脚注居中、真实浏览器几何与进度条渲染
@@ -35,8 +35,8 @@ const stats = {
 let pass = 0, fail = 0;
 const ok = (name, cond) => { if (cond) { pass++; console.log('  ✓ ' + name); } else { fail++; console.log('  ✗ ' + name); } };
 
-console.log('=== v3.8.43 统计看板 Apple UI 图标卡 ===');
-ok('版本 3.8.43', src.includes("const VERSION = '3.8.43';") && html.includes('3.8.43'));
+console.log('=== v3.8.44 统计看板 Apple UI 图标卡 ===');
+ok('版本 3.8.44', src.includes("const VERSION = '3.8.44';") && html.includes('3.8.44'));
 
 // 1) KPI 卡片结构
 ok('statCard 辅助函数含彩色顶条变量与图标徽章',

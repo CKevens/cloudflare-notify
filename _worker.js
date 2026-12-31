@@ -1336,7 +1336,7 @@ const UI_CSS = `
     .quick-nav .nav-status { flex:1 1 100%; margin-left:0; padding-left:2px; }
   }
 
-  /* ---------- 配置自检 / 服务状态：Apple UI 双排分组卡弹窗（v3.8.43） ---------- */
+  /* ---------- 配置自检 / 服务状态：Apple UI 双排分组卡弹窗（v3.8.41 / v3.8.42） ---------- */
   #sec-diag, #sec-health { padding: 2px 2px 0; }
   .side-popup-body #sec-diag.active,
   .side-popup-body #sec-health.active { display: block; animation: apple-pop-in .26s var(--ease-spring) both; }
@@ -1655,7 +1655,7 @@ const UI_CSS = `
     .section { padding:18px 16px; }
     .panel-cols { grid-template-columns:1fr; }
     .intg-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); }
-    .code-body { max-height:200px; font-size:12px; }
+    .code-body { max-height:240px; font-size:12.5px; line-height:1.75; }
     .row { flex-direction:column; align-items:stretch; }
     .row button { width:100%; }
     input, textarea { font-size:16px; }
@@ -1695,21 +1695,24 @@ const UI_CSS = `
   @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
 
   /* ---------- v2.1：U4 语法高亮 / E7 登录页 / L4 统计 / L5 文档 ---------- */
-  /* v3.8.7：代码自动换行（pre-wrap 保留缩进、按词边界折行、超长 URL 才断行），去掉行号列避免折行错位 */
-  .code-body { overflow:auto; max-height:230px;
-    border-radius:8px; border:var(--line); background:rgba(127,127,127,.08);
-    font-family:var(--font-mono);
-    font-size:11px; line-height:1.65; }
-  .intg-code { margin:0; padding:10px 34px 10px 11px;
+  /* v3.8.44：示例代码块 Apple UI 字体美化——正体注释、加大字号行高、提高对比度、Xcode 语义配色 */
+  .code-body { overflow:auto; max-height:280px;
+    border-radius:12px; border:var(--line); background:var(--fill);
+    font-family:"SF Mono", SFMono-Regular, ui-monospace, Menlo, Monaco, Consolas,
+                "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", monospace;
+    font-size:12.5px; line-height:1.78; letter-spacing:.01em;
+    font-variant-ligatures:none; -webkit-font-smoothing:antialiased; }
+  .intg-code { margin:0; padding:12px 46px 12px 14px;
     white-space:pre-wrap; word-break:normal; overflow-wrap:anywhere; }
-  .tok-kw { color:#c678dd; font-weight:600; }
-  .tok-str { color:#3b9b6b; }
-  .tok-com { color:#8b949e; font-style:italic; }
-  .tok-num { color:#d19a66; }
-  :root[data-theme="light"] .tok-kw { color:#a626a4; }
-  :root[data-theme="light"] .tok-str { color:#0a7a45; }
-  :root[data-theme="light"] .tok-com { color:#7a7f87; }
-  :root[data-theme="light"] .tok-num { color:#b8641b; }
+  /* 默认（暗色背景）：Apple Xcode 深色配色，注释正体且清晰 */
+  .tok-kw { color:#BF5AF2; font-weight:600; }
+  .tok-str { color:#30D158; }
+  .tok-com { color:#A1A1A6; font-style:normal; }
+  .tok-num { color:#FF9F0A; }
+  :root[data-theme="light"] .tok-kw { color:#AF52DE; }
+  :root[data-theme="light"] .tok-str { color:#248A3D; }
+  :root[data-theme="light"] .tok-com { color:#6E6E73; }
+  :root[data-theme="light"] .tok-num { color:#C86A00; }
   .code-more { display:inline-block; margin-top:6px; font-size:11px; color:var(--primary); cursor:pointer; }
   .code-more:hover { text-decoration:underline; }
 
@@ -4133,7 +4136,7 @@ ${SITE_FOOTER_HTML}
       state.idlePolls = 0;
       loadMessages().then(function () { loadStats(); }).then(function () { toast(T('quick.refreshed')); });
     });
-    // v3.8.43：配置自检 / 服务状态改为 Apple UI 弹窗，复用功能菜单弹窗
+    // v3.8.41：配置自检 / 服务状态改为 Apple UI 弹窗，复用功能菜单弹窗
     var btnDiag = $('btnDiag'), btnHealth = $('btnHealth');
     if (btnDiag) btnDiag.addEventListener('click', function () { openSidePopup('sec-diag'); });
     if (btnHealth) btnHealth.addEventListener('click', function () { openSidePopup('sec-health'); });
@@ -7854,7 +7857,7 @@ export class RouterHookSensorDO extends DOBase {
   }
 }
 
-const VERSION = '3.8.43';
+const VERSION = '3.8.44';
 
 // ============================== L5 开放 API 描述 ==============================
 function apiOp(summary, parameters, extra) {

@@ -30,11 +30,11 @@ ok('不再有强制拆词的 break-all', !/word-break:break-all/.test(css));
 ok('去掉行号列 .code-ln 与 #intgLn（避免折行后行号错位）',
   !/\.code-ln\s*\{/.test(css) && !html.includes('id="intgLn"'));
 ok('.code-body 为单列垂直滚动容器（长代码折叠滚动，无横向 flex 行号）',
-  /\.code-body\s*\{[^}]*overflow:auto[^}]*max-height:230px/.test(css) && !/\.code-body\s*\{[^}]*display:flex/.test(css));
-ok('.intg-code 右侧留白避让复制按钮（padding-right 34px）',
-  /\.intg-code\s*\{[^}]*padding:10px 34px 10px 11px/.test(css));
-ok('移动端滚动容器同步为 .code-body 且字号 12px',
-  /\.code-body\s*\{\s*max-height:200px;\s*font-size:12px/.test(css));
+  /\.code-body\s*\{[^}]*overflow:auto[^}]*max-height:280px/.test(css) && !/\.code-body\s*\{[^}]*display:flex/.test(css));
+ok('.intg-code 右侧留白避让复制按钮（padding-right 46px）',
+  /\.intg-code\s*\{[^}]*padding:12px 46px 12px 14px/.test(css));
+ok('移动端滚动容器同步为 .code-body 且字号 12.5px',
+  /\.code-body\s*\{\s*max-height:240px;\s*font-size:12\.5px/.test(css));
 
 console.log('== 2. DOM 渲染 ==');
 const vc = new VirtualConsole();
